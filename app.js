@@ -331,6 +331,13 @@ function show(i){
     }
     state.answers[q.id] = {value, note: $('note').value};
     persist();
+    // live cockpit feedback: indicator lamp + tachometer bar
+    const ok = window.answerStatus(q, state.answers) !== 'unanswered';
+    const lamp = document.querySelector('.flowctx .lamp');
+    if(lamp){ lamp.classList.toggle('on', ok); lamp.textContent = ok ? 'ANSWERED' : 'PENDING'; }
+    const fill = document.querySelector('article .bar div');
+    if(fill){ const done = group.filter(x => window.answerStatus(x, state.answers) !== 'unanswered').length;
+      fill.style.width = (group.length ? 100*done/group.length : 0) + '%'; }
   };
   document.querySelectorAll('input[name=answer]').forEach(x => {
     x.onchange = () => {
