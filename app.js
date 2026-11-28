@@ -1,1 +1,414 @@
-const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const key='auto-discovery-v1';let state={person:{},answers:{},pos:0};try{state=JSON.parse(localStorage.getItem(key))||state}catch{};let saved=true;function save(){try{localStorage.setItem(key,JSON.stringify(state));saved=true}catch{saved=false}if($('status'))$('status').textContent=saved?'Saved on this device':'Local saving unavailable — download a backup'};const sections=[...new Set(questions.map(q=>q.section))];function active(q){const a=state.answers.Q002?.value||[],b=state.answers.Q011?.value||[];if(q.section==='Own-stock operations'&&a.length&&a.every(x=>x==='Pure marketplace'||x==='Enquiry only'))return false;if(['Quality','Refurbished grading','Provenance and fraud'].includes(q.section)&&b.length&&b.every(x=>x==='Genuine OEM'||x==='OES aftermarket'))return false;return true}function list(){return questions.filter(active)}function answered(q){let a=state.answers[q.id];return !!(a&&(a.value?.length||a.note?.trim()))}function welcome(){$('app').innerHTML=`<article><div class="eyebrow">Discovery engagement</div><h1>Let’s understand your business vision.</h1><p>Share your preferences one question at a time. There are no right or wrong answers. You can skip questions, ask for our recommendation and return later.</p><p class="note">Your details and answers stay in this browser. Download a backup if you change devices. When ready, download your report and share it with our team.</p><form id="intro"><label>Full name<input name="name" required value="${esc(state.person.name)}"></label><label>Email<input name="email" type="email" required value="${esc(state.person.email)}"></label><label>Phone (including country code)<input name="phone" type="tel" required value="${esc(state.person.phone)}"></label><label>Company (optional)<input name="company" value="${esc(state.person.company)}"></label><label class="option"><input type="checkbox" required> I agree to use these details for this discovery exercise.</label><button>Begin discovery →</button></form><nav><button class="secondary" onclick="restore()">Restore backup</button></nav></article>`;$('intro').onsubmit=e=>{e.preventDefault();state.person=Object.fromEntries(new FormData(e.target));save();dashboard()}}function dashboard(){if(!state.person.name)return welcome();let l=list(),n=l.filter(answered).length;$('app').innerHTML=`<article><div class="eyebrow">Your discovery journey</div><h1>Welcome, ${esc(state.person.name)}</h1><p>${n} of ${l.length} relevant questions answered. Complete the sections at your convenience.</p><div class="bar"><div style="width:${100*n/l.length}%"></div></div><nav><button onclick="show(state.pos)">Resume discovery →</button><button class="secondary" onclick="review()">Review & export</button></nav><h2>Business areas</h2><div class="grid">${sections.map(s=>{let a=l.filter(q=>q.section===s);return a.length?`<button onclick="show(${l.indexOf(a[0])})"><b>${esc(s)}</b><br><small>${a.filter(answered).length} / ${a.length} answered</small></button>`:''}).join('')}</div><nav><button class="secondary" onclick="backup()">Download backup</button><button class="secondary" onclick="restore()">Restore backup</button><button class="secondary" onclick="reset('all')">Reset all</button><button class="secondary" onclick="welcome()">Edit contact details</button></nav></article>`}function show(i){let l=list();if(i>=l.length)return review();i=Math.max(0,i);state.pos=i;let q=l[i],a=state.answers[q.id]||{value:[],note:''},group=l.filter(x=>x.section===q.section),opts=[...q.options,'Other — please specify','I would like your recommendation','Discuss during our meeting'];$('app').innerHTML=`<article><div class="eyebrow">${esc(q.section)} · ${group.indexOf(q)+1} of ${group.length}</div><div class="bar"><div style="width:${100*group.filter(answered).length/group.length}%"></div></div>${flows[q.section]&&group.indexOf(q)===0?`<div class="note"><small>OUR PROPOSED WORKFLOW · FOR DISCUSSION</small><div class="flow">${flows[q.section].map(x=>`<span>${esc(x)}</span>`).join(' → ')}</div></div>`:''}<h1>${esc(q.text)}</h1>${q.options.length?`<p class="muted">${q.multi?'Select all that apply.':'Select one option.'}</p>${opts.map((o,j)=>`<label class="option"><input name="answer" type="${q.multi?'checkbox':'radio'}" value="${esc(o)}" ${a.value.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}`:''}<label>${q.options.length?'Anything else you have in mind? (Optional)':'Your thoughts'}<textarea id="note" rows="4" placeholder="Share your ideas in your own words…">${esc(a.note)}</textarea></label><small id="status"></small><nav><button class="secondary" onclick="show(${i-1})" ${i===0?'disabled':''}>← Previous</button><span class="spacer"></span><button class="secondary" onclick="show(${i+1})">Skip</button><button onclick="show(${i+1})">${i===l.length-1?'Review':'Next question →'}</button></nav><nav><button class="secondary" onclick="dashboard()">Save & exit</button><button class="secondary" onclick="reset('question')">Reset answer</button><button class="secondary" onclick="reset('section')">Reset section</button></nav></article>`;function update(){state.answers[q.id]={value:[...document.querySelectorAll('input[name=answer]:checked')].map(x=>x.value),note:$('note').value};save()}document.querySelectorAll('input[name=answer]').forEach(x=>x.onchange=update);$('note').oninput=update;save();window.scrollTo(0,0)}function reset(scope){if(!confirm('Clear '+scope+' responses? This cannot be undone without a backup.'))return;if(scope==='all'){state={person:{},answers:{},pos:0};save();welcome();return}let q=list()[state.pos];if(!q)return dashboard();if(scope==='question')delete state.answers[q.id];else questions.filter(x=>x.section===q.section).forEach(x=>delete state.answers[x.id]);save();show(state.pos)}function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}function backup(){download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'automotive-discovery-backup.json')}function restore(){let f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{let x=JSON.parse(await f.files[0].text());if(!x.person||!x.answers||!Object.values(x.answers).every(a=>Array.isArray(a.value)&&typeof a.note==='string'))throw Error();if(confirm('Replace current responses with this backup?')){state=x;state.pos=Number.isInteger(x.pos)?x.pos:0;save();dashboard()}}catch{alert('Invalid backup file')}};f.click()}function response(q){let a=state.answers[q.id];return [a?.value?.join('; '),a?.note].filter(Boolean).join(' — ')||'Not answered'}function review(){let l=list();$('app').innerHTML=`<article><div class="eyebrow">Response review</div><h1>Your business discovery report</h1><p>${l.filter(answered).length} of ${l.length} relevant questions answered. You may share a partial report.</p><nav><button onclick="directPDF()">Download PDF</button><button class="secondary" onclick="sharePDF()">Share PDF</button><button class="secondary" onclick="pdf()">Print / Unicode PDF</button><a class="button" href="mailto:shanker001@gmail.com?subject=Automotive%20Marketplace%20Discovery%20Responses&body=Please%20find%20attached%20my%20discovery%20report.">Email responses</a><button class="secondary" onclick="backup()">Backup</button></nav><p class="note">Download the PDF and attach it to your email, or use Share PDF on supported devices. For non-English text use Print / Unicode PDF. No email is sent automatically.</p>${l.map((q,i)=>`<div class="review"><small>${esc(q.section)} · ${q.id}</small><br><b>${esc(q.text)}</b><p>${esc(response(q))}</p><button class="secondary" onclick="show(${i})">Edit</button></div>`).join('')}</article>`}function pdf(){let l=list();$('report').innerHTML=`<div class="cover"><p>CONFIDENTIAL · CLIENT DISCOVERY</p><h1>Business & Application Discovery</h1><h2>India Automobile Spare Parts Marketplace</h2><p>Client response report</p><hr>${Object.entries(state.person).map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join('')}<p>Generated: ${esc(new Date().toLocaleString())}</p><p>${l.filter(answered).length} of ${l.length} relevant questions answered.</p><p>For requirements discovery only; not an agreed development scope.</p></div>${sections.map(s=>`<h2>${esc(s)}</h2>${questions.filter(q=>q.section===s).map(q=>`<div class="review"><b>${q.id} · ${esc(q.text)}</b><p>${esc(active(q)?response(q):'Not applicable under current selections'+(answered(q)?' — earlier response: '+response(q):''))}</p></div>`).join('')}`).join('')}`;window.print()}dashboard();
+// app.js - application interface: welcome, dashboard with dual progress,
+// module view with workflow confirmation, question flow for all question
+// types, review with filters and conflict advisories.
+(function(){
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPECIALS = window.SPECIAL_TAIL;
+const PRIORITY_OPTS = ['Mandatory for launch','Important for launch','Desirable','Subsequent phase','Not required','Yet to be decided'];
+
+let state = window.state = window.STORE.load();
+let view = {name:'welcome'};
+let lastSave = true;
+
+function replaceState(x){
+  // never swap the object identity: report.js and others hold references
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, x);
+  window.state = state;
+}
+
+function persist(){
+  lastSave = window.STORE.save(state);
+  const el = $('status'); if(el) el.textContent = lastSave ? 'Saved on this device' : 'Local saving unavailable - download a backup';
+}
+
+// ---------- bank helpers ----------
+const bank = () => window.QBANK;
+const modules = () => Object.entries(window.MODULES);
+function inScope(q){ return state.mode === 'core' ? q.core : true; }
+function scopeList(){ return bank().filter(q => inScope(q) && window.qActive(q, state.answers)); }
+function modQuestions(code){ return bank().filter(q => q.mod === code); }
+function modScope(code){ return modQuestions(code).filter(q => inScope(q) && window.qActive(q, state.answers)); }
+function modFlows(code){ return window.FLOWS.filter(f => f.mod === code); }
+function qIndex(id){ return scopeList().findIndex(q => q.id === id); }
+function prog(){ return window.computeProgress(state.answers, state.mode); }
+
+// ---------- header ----------
+function renderHeader(){
+  $('brand').textContent = 'Automotive marketplace';
+  $('subbrand').textContent = 'Client discovery / India';
+  $('refchip').textContent = state.ref;
+}
+
+// ---------- welcome ----------
+function welcome(){
+  view = {name:'welcome'};
+  const p = state.person;
+  $('app').innerHTML = `
+  <article>
+    <div class="eyebrow">Discovery engagement</div>
+    <h1>Let's understand your business vision.</h1>
+    <p>This structured discovery helps our consulting and engineering teams understand the marketplace you intend to build - how it will operate, serve customers, generate revenue and handle real-world situations - so we can prepare a focused requirements workshop and a commercially defensible proposal.</p>
+    <p class="note">Your details and answers stay in this browser - nothing is transmitted to any server. You can complete this across multiple sessions; progress is saved automatically on this device. Uncertain questions can be deferred for discussion using the options provided. When ready, download your report and share it with our team.</p>
+    <form id="intro">
+      <label>Full name<input name="name" required value="${esc(p.name)}"></label>
+      <label>Email<input name="email" type="email" required value="${esc(p.email)}"></label>
+      <label>Phone (including country code)<input name="phone" type="tel" required value="${esc(p.phone)}"></label>
+      <label>Organisation name<input name="org" value="${esc(p.org)}"></label>
+      <label>Designation<input name="designation" value="${esc(p.designation)}"></label>
+      <label>Discovery start date<input name="start" type="date" value="${esc(p.start)}"></label>
+      <label class="option"><input type="checkbox" required> I agree to use these details for this discovery exercise.</label>
+      <button>Begin discovery →</button>
+    </form>
+    <nav><button class="secondary" onclick="restoreBackup()">Restore backup</button></nav>
+  </article>`;
+  $('intro').onsubmit = e => {
+    e.preventDefault();
+    state.person = Object.fromEntries(new FormData(e.target));
+    persist();
+    dashboard();
+  };
+}
+
+// ---------- dashboard ----------
+function dashboard(){
+  view = {name:'dashboard'};
+  if(!state.person.name) return welcome();
+  const pr = prog();
+  const domains = modules().reduce((acc,[code,m]) => { (acc[m.domain] = acc[m.domain] || []).push([code,m]); return acc; }, {});
+  $('app').innerHTML = `
+  <article>
+    <div class="eyebrow">Your discovery journey</div>
+    <h1>Welcome, ${esc(state.person.name)}</h1>
+    <div class="statgrid">
+      <div class="stat"><b>${pr.completionPct}%</b><small>Questionnaire completion</small></div>
+      <div class="stat"><b>${pr.resolutionPct}%</b><small>Business decision resolution</small></div>
+      <div class="stat"><b>${pr.resolved}</b><small>Decisions confirmed of ${pr.applicable} applicable</small></div>
+      <div class="stat"><b>${pr.deferred + pr.recommendation}</b><small>Deferred or need recommendation</small></div>
+    </div>
+    <div class="bar"><div style="width:${pr.completionPct}%"></div></div>
+    <p class="muted">Scope: ${state.mode === 'core' ? 'Core business discovery' : 'Detailed operational discovery'} - ${pr.inScope} of ${pr.total} questions. A question marked "to be discussed" is captured but remains an unresolved business decision.</p>
+    <nav>
+      <button onclick="show(${state.pos})">Resume discovery →</button>
+      <button class="secondary" onclick="review()">Review & export</button>
+    </nav>
+    ${Object.entries(domains).map(([d,codes]) => `
+      <h2>${window.DOMAINS[d]}</h2>
+      <div class="grid">${codes.map(([code,m]) => {
+        const list = modScope(code);
+        if(!list.length && modQuestions(code).length) return '';
+        const ansd = list.filter(q => window.answerStatus(q, state.answers) !== 'unanswered').length;
+        return `<button onclick="moduleView('${code}')"><b>${esc(m.name)}</b><br><small>${ansd} / ${list.length} answered</small></button>`;
+      }).join('')}</div>`).join('')}
+    <nav>
+      <button class="secondary" onclick="backup()">Download backup</button>
+      <button class="secondary" onclick="restoreBackup()">Restore backup</button>
+      <button class="secondary" onclick="resetAll()">Reset all</button>
+      <button class="secondary" onclick="welcome()">Edit contact details</button>
+    </nav>
+  </article>`;
+  window.scrollTo(0,0);
+}
+window.welcome = welcome;
+window.dashboard = dashboard;
+
+// ---------- module view ----------
+function moduleView(code){
+  view = {name:'module', code};
+  const m = window.MODULES[code];
+  const list = modScope(code);
+  const all = modQuestions(code);
+  const ansd = list.filter(q => window.answerStatus(q, state.answers) !== 'unanswered').length;
+  const flows = modFlows(code);
+  $('app').innerHTML = `
+  <article>
+    <div class="eyebrow">${esc(window.DOMAINS[m.domain])} · ${esc(m.name)}</div>
+    <h1>${esc(m.name)}</h1>
+    <p>${ansd} of ${list.length} applicable questions answered in this module${all.length !== list.length ? ` (${all.length - list.length} hidden as not applicable under current selections)` : ''}.</p>
+    <div class="bar"><div style="width:${list.length ? 100*ansd/list.length : 0}%"></div></div>
+    <nav>
+      <button onclick="show(${scopeList().findIndex(q => q.mod === code)})">${ansd ? 'Continue module →' : 'Begin module →'}</button>
+      <button class="secondary" onclick="dashboard()">Back to overview</button>
+    </nav>
+    ${flows.map(flowCard).join('')}
+  </article>`;
+  window.scrollTo(0,0);
+}
+window.moduleView = moduleView;
+
+function flowCard(f){
+  const st = state.workflows[f.mod + '|' + f.name] || {};
+  const status = st.status || '';
+  const badge = status === 'confirmed' ? ' <span class="tag ok">Confirmed</span>'
+    : status === 'modified' ? ' <span class="tag mod">Changes requested</span>'
+    : status === 'deferred' ? ' <span class="tag def">Deferred</span>' : '';
+  const rows = f.lanes.map((lane, li) => {
+    const chips = f.steps.filter(s => s[0] === li).map((s, i, arr) => {
+      const dec = s[2] === 1;
+      const exc = s[3] ? `<div class="excn">${esc(s[3])}</div>` : '';
+      return `<span class="chip${dec ? ' dec' : ''}" title="${dec ? 'Decision point' : ''}">${dec ? '◆ ' : ''}${esc(s[1])}${exc}</span><span class="arrow">→</span>`;
+    }).join('').replace(/<span class="arrow">→<\/span>$/, '');
+    return `<div class="lrow"><div class="lname">${esc(lane)}</div><div class="lsteps">${chips || '<span class="muted">-</span>'}</div></div>`;
+  }).join('');
+  return `
+  <section class="flowcard">
+    <h2>Proposed workflow: ${esc(f.name)}${badge}</h2>
+    <p class="muted">Our proposed business process for this module - for discussion. Confirm as proposed, request changes, or defer.</p>
+    <div class="lanes">${rows}</div>
+    ${st.note ? `<p class="note">Your note: ${esc(st.note)}</p>` : ''}
+    <nav>
+      <button class="secondary ${status==='confirmed'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','confirmed')">Confirm as proposed</button>
+      <button class="secondary ${status==='modified'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','modified')">Request changes</button>
+      <button class="secondary ${status==='deferred'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','deferred')">Defer decision</button>
+    </nav>
+  </section>`;
+}
+window.flowSet = function(mod, name, status){
+  const key = mod + '|' + name;
+  let note = '';
+  if(status === 'modified'){
+    note = prompt('Describe the changes you would like to this workflow:', (state.workflows[key]||{}).note || '') || '';
+    if(!note.trim()) return;
+  }
+  state.workflows[key] = {status, note, when:new Date().toISOString()};
+  persist();
+  moduleView(mod);
+};
+
+// ---------- question view ----------
+function show(i){
+  const l = scopeList();
+  if(i >= l.length) return review();
+  i = Math.max(0, i);
+  state.pos = i;
+  const q = l[i];
+  const a = state.answers[q.id] || {value:[], note:''};
+  const m = window.MODULES[q.mod];
+  const group = l.filter(x => x.mod === q.mod);
+  const gIdx = group.indexOf(q);
+  const opts = [...(q.o || []), ...(q.t === 'single' || q.t === 'multi' ? SPECIALS : [])];
+  const typeLabel = {single:'Select one option', multi:'Select all that apply', rank:'Click options in order of importance (click again to remove)', num:'Enter a number', priority:'Select the phase for each capability', text:'Share your thoughts'};
+  let body = '';
+  if(q.t === 'single' || q.t === 'multi' || q.t === 'priority'){
+    const po = q.t === 'priority' ? PRIORITY_OPTS : opts;
+    body = `<p class="muted">${q.t === 'priority' ? 'Choose the delivery phase.' : typeLabel[q.t] + '.'}</p>` +
+      po.map(o => `<label class="option"><input name="answer" type="${q.t==='multi'?'checkbox':'radio'}" value="${esc(o)}" ${a.value.includes(o)?'checked':''} ${isSpecial(o)?'data-sp="1"':''}><span>${esc(o)}</span></label>`).join('');
+  } else if(q.t === 'multi'){
+    body = '';
+  } else if(q.t === 'rank'){
+    body = `<p class="muted">${typeLabel[q.t]}.</p>` + (q.o||[]).map(o => {
+      const idx = a.value.indexOf(o);
+      return `<label class="option rank${idx >= 0 ? ' picked' : ''}" data-v="${esc(o)}"><span class="rbadge">${idx >= 0 ? idx+1 : ''}</span><span>${esc(o)}</span></label>`;
+    }).join('');
+  } else if(q.t === 'num'){
+    body = `<label>${q.unit ? 'Value (' + esc(q.unit) + ')' : 'Value'}<input id="numval" type="number" step="any" inputmode="decimal" value="${esc(a.value[0] ?? '')}"></label>`;
+  } else {
+    body = '';
+  }
+  const noteLabel = q.o && q.o.length ? 'Anything else you have in mind? (Optional)' : 'Your thoughts';
+  $('app').innerHTML = `
+  <article>
+    <div class="eyebrow">${esc(window.DOMAINS[m.domain])} · ${esc(m.name)} · ${q.id}${q.core ? ' · CORE' : ''}${q.sc ? ' · SCENARIO' : ''}</div>
+    <div class="bar"><div style="width:${100*group.filter(x => window.answerStatus(x, state.answers) !== 'unanswered').length/group.length}%"></div></div>
+    <div class="flowctx"><small>${gIdx+1} of ${group.length} in this module</small>
+    <select onchange="jumpTo(this.value)" aria-label="Jump to module question">
+      <option value="">Jump to question…</option>
+      ${group.map((x,xi) => `<option value="${x.id}">${xi+1}. ${esc(x.text.slice(0,60))}${window.answerStatus(x,state.answers)!=='unanswered'?' ✓':''}</option>`).join('')}
+    </select></div>
+    ${q.bg ? `<div class="note"><small>OUR UNDERSTANDING / CONTEXT</small><div>${esc(q.bg)}</div></div>` : ''}
+    ${q.sc ? `<div class="scenario"><small>BUSINESS SCENARIO</small></div>` : ''}
+    <h1>${esc(q.text)}</h1>
+    ${body}
+    <label>${noteLabel}<textarea id="note" rows="4" placeholder="Share your ideas in your own words…">${esc(a.note)}</textarea></label>
+    <small id="status"></small>
+    <nav>
+      <button class="secondary" onclick="show(${i-1})" ${i===0?'disabled':''}>← Previous</button>
+      <span class="spacer"></span>
+      <button class="secondary" onclick="show(${i+1})">Skip</button>
+      <button onclick="show(${i+1})">${i === l.length-1 ? 'Review' : 'Next question →'}</button>
+    </nav>
+    <nav>
+      <button class="secondary" onclick="dashboard()">Save & exit</button>
+      <button class="secondary" onclick="moduleView('${q.mod}')">Module overview</button>
+      <button class="secondary" onclick="resetAnswer()">Reset answer</button>
+      <button class="secondary" onclick="resetSection('${q.mod}')">Reset module</button>
+    </nav>
+  </article>`;
+  // wire inputs
+  const upd = () => {
+    let value;
+    if(q.t === 'num'){
+      value = [$('numval').value].filter(Boolean);
+    } else if(q.t === 'rank'){
+      const picked = [...document.querySelectorAll('.option.rank')].filter(el => el.classList.contains('picked'));
+      value = picked.length ? picked.map(el => el.dataset.v) : ((state.answers[q.id]||{}).value || []);
+    } else {
+      value = [...document.querySelectorAll('input[name=answer]:checked')].map(x => x.value);
+    }
+    state.answers[q.id] = {value, note: $('note').value};
+    persist();
+  };
+  document.querySelectorAll('input[name=answer]').forEach(x => {
+    x.onchange = () => {
+      if(x.dataset.sp && x.checked){
+        document.querySelectorAll('input[name=answer]').forEach(y => { if(y !== x) y.checked = false; });
+      } else if(x.checked){
+        document.querySelectorAll('input[name=answer][data-sp]').forEach(y => { y.checked = false; });
+      }
+      upd();
+    };
+  });
+  if(q.t === 'rank'){
+    document.querySelectorAll('.option.rank').forEach(el => {
+      el.onclick = (e) => {
+        e.preventDefault();
+        const v = el.dataset.v;
+        const cur = (state.answers[q.id] || {value:[]}).value;
+        const next = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
+        state.answers[q.id] = {value: next, note: $('note').value};
+        persist();
+        show(i);
+      };
+    });
+  }
+  if(q.t === 'num'){ $('numval').oninput = upd; }
+  $('note').oninput = upd;
+  const sEl = $('status'); if(sEl) sEl.textContent = lastSave ? 'Saved on this device' : 'Local saving unavailable - download a backup';
+  window.scrollTo(0,0);
+}
+window.show = show;
+window.jumpTo = id => { if(id) show(qIndex(id)); };
+function isSpecial(o){ return SPECIALS.includes(o); }
+
+// ---------- resets ----------
+window.resetAnswer = function(){
+  const q = scopeList()[state.pos];
+  if(!q) return;
+  if(!confirm('Clear the response to this question? This cannot be undone without a backup.')) return;
+  delete state.answers[q.id];
+  persist(); show(state.pos);
+};
+window.resetSection = function(mod){
+  if(!confirm('Clear all responses in this module? This cannot be undone without a backup.')) return;
+  modQuestions(mod).forEach(q => delete state.answers[q.id]);
+  persist(); show(state.pos);
+};
+window.resetAll = function(){
+  if(!confirm('Clear ALL responses and contact details? This cannot be undone without a backup.')) return;
+  replaceState(window.STORE.blank());
+  persist(); welcome();
+};
+
+// ---------- review ----------
+let reviewFilter = 'all';
+function review(){
+  view = {name:'review'};
+  const l = bank().filter(q => window.qActive(q, state.answers));
+  const all = bank();
+  const pr = prog();
+  const conflicts = window.detectConflicts(state.answers);
+  const filters = [
+    ['all','All'],['unanswered','Unanswered'],['deferred','Deferred'],['recommendation','Needs our recommendation'],
+    ['na','Not applicable'],['inactive','Inactive under selections'],['conflict','Conflict-related']
+  ];
+  const statusChip = {unanswered:'<span class="tag">Unanswered</span>',answered:'<span class="tag ok">Answered</span>',
+    recommendation:'<span class="tag rec">Recommendation needed</span>',deferred:'<span class="tag def">Deferred</span>',
+    na:'<span class="tag na">Not applicable</span>'};
+  const conflictIds = new Set(conflicts.flatMap(c => [c.clarify]));
+  const rows = l.filter(q => {
+    const st = window.answerStatus(q, state.answers);
+    if(reviewFilter === 'all') return true;
+    if(reviewFilter === 'unanswered') return st === 'unanswered';
+    if(reviewFilter === 'deferred') return st === 'deferred';
+    if(reviewFilter === 'recommendation') return st === 'recommendation';
+    if(reviewFilter === 'na') return st === 'na';
+    if(reviewFilter === 'inactive') return false;
+    if(reviewFilter === 'conflict') return conflictIds.has(q.id);
+    return true;
+  });
+  const inactiveRows = reviewFilter === 'inactive'
+    ? all.filter(q => !window.qActive(q, state.answers) && state.answers[q.id] && ((state.answers[q.id].value||[]).length || (state.answers[q.id].note||'').trim()))
+    : [];
+  $('app').innerHTML = `
+  <article>
+    <div class="eyebrow">Response review</div>
+    <h1>Your business discovery report</h1>
+    <div class="statgrid">
+      <div class="stat"><b>${pr.completionPct}%</b><small>Completion</small></div>
+      <div class="stat"><b>${pr.resolutionPct}%</b><small>Decision resolution</small></div>
+      <div class="stat"><b>${pr.unanswered}</b><small>Unanswered</small></div>
+      <div class="stat"><b>${pr.inactive}</b><small>Inactive answers</small></div>
+    </div>
+    ${conflicts.length ? `<div class="conflicts"><h2>Advisory - possible inconsistencies</h2>${conflicts.map(c => `
+      <div class="note warn"><b>${esc(c.name)}</b><br>${esc(c.msg)}<br><button class="secondary" onclick="jumpTo('${c.clarify}')">Review question ${esc(c.clarify)}</button></div>`).join('')}
+      <p class="muted">These checks are advisory only; your answers are never overridden.</p></div>` : ''}
+    <nav class="chips">${filters.map(([k,lab]) => `<button class="chipbtn ${reviewFilter===k?'sel':''}" onclick="setFilter('${k}')">${lab}</button>`).join('')}</nav>
+    <nav>
+      <button onclick="directPDF()">Download PDF report</button>
+      <button class="secondary" onclick="sharePDF()">Share PDF</button>
+      <button class="secondary" onclick="printReport()">Print / Unicode PDF</button>
+      <a class="button secondary" href="mailto:shanker001@gmail.com?subject=${encodeURIComponent('Automotive Marketplace - Business Discovery Response - ' + state.ref)}&body=${encodeURIComponent('Please find attached my discovery report.')}">Email responses</a>
+      <button class="secondary" onclick="backup()">Backup</button>
+    </nav>
+    <p class="note">Download the PDF and attach it to your email, or use Share PDF on supported devices. For non-English text use Print / Unicode PDF. No email is sent automatically.</p>
+    <h2>Workflows</h2>
+    <p class="muted">${Object.values(state.workflows).filter(w => w.status === 'confirmed').length} confirmed, ${Object.values(state.workflows).filter(w => w.status === 'modified').length} change requests, ${Object.values(state.workflows).filter(w => w.status === 'deferred').length} deferred, ${window.FLOWS.length - Object.keys(state.workflows).length} not yet reviewed.</p>
+    <h2>Responses</h2>
+    ${rows.map(q => {
+      const st = window.answerStatus(q, state.answers);
+      const a = state.answers[q.id];
+      const resp = st === 'unanswered' ? '<span class="muted">Not answered</span>'
+        : esc([(a.value||[]).join('; '), a.note].filter(Boolean).join(' — '));
+      return `<div class="review"><small>${esc(window.MODULES[q.mod].name)} · ${q.id}${q.sc ? ' · scenario' : ''}</small>${statusChip[st] || ''}<br><b>${esc(q.text)}</b><p>${resp}</p><button class="secondary" onclick="jumpTo('${q.id}')">Edit</button></div>`;
+    }).join('')}
+    ${inactiveRows.map(q => `<div class="review inactive"><small>${esc(window.MODULES[q.mod].name)} · ${q.id} · INACTIVE UNDER CURRENT SELECTIONS</small><br><b>${esc(q.text)}</b><p>${esc((state.answers[q.id].value||[]).join('; '))}</p><p class="muted">Retained and reactivates automatically if earlier answers change.</p></div>`).join('')}
+    ${!rows.length && !inactiveRows.length ? '<p class="muted">No questions in this filter.</p>' : ''}
+  </article>`;
+  window.scrollTo(0,0);
+}
+window.review = review;
+window.setFilter = f => { reviewFilter = f; review(); };
+
+// ---------- backup / restore ----------
+function download(blob, name){
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+}
+window.backup = () => download(new Blob([window.STORE.exportJSON(state)], {type:'application/json'}), 'automotive-discovery-backup-' + state.ref + '.json');
+window.restoreBackup = function(){
+  const f = document.createElement('input');
+  f.type = 'file'; f.accept = '.json';
+  f.onchange = async () => {
+    try{
+      const x = JSON.parse(await f.files[0].text());
+      const err = window.STORE.validateBackup(x);
+      if(err) throw Error(err);
+      if(confirm('Replace current responses with this backup?')){
+        replaceState(x);
+        state.pos = Number.isInteger(x.pos) ? x.pos : 0;
+        persist(); dashboard();
+      }
+    }catch(e){ alert('Invalid backup file: ' + e.message); }
+  };
+  f.click();
+};
+
+// ---------- mode toggle ----------
+window.setMode = function(m){
+  state.mode = m;
+  persist();
+  syncModeButtons();
+  dashboard();
+};
+function syncModeButtons(){
+  const c = $('modecore'), d = $('modedet');
+  if(c && d){ c.classList.toggle('sel', state.mode === 'core'); d.classList.toggle('sel', state.mode === 'detailed'); }
+}
+
+// ---------- boot ----------
+renderHeader();
+syncModeButtons();
+if(state.person.name){ dashboard(); } else { welcome(); }
+})();
