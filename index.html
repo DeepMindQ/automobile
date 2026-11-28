@@ -1,2 +1,59 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Automotive | Business Discovery</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142d43;font:16px/1.55 system-ui,sans-serif}header{background:#10283f;color:white;padding:24px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}header small{color:#b9d0df;letter-spacing:2px}main{max-width:850px;margin:32px auto;padding:0 18px}article{background:white;border:1px solid #dbe4ea;border-radius:16px;padding:clamp(20px,4vw,42px);box-shadow:0 8px 30px #18384a0a}h1{font-size:clamp(25px,4vw,36px);line-height:1.2}h2{line-height:1.3}small,.muted{color:#526b7d}label.option{display:flex;gap:12px;align-items:center;border:1px solid #d5e0e7;border-radius:9px;padding:13px;margin:9px 0;cursor:pointer}label.option:has(input:checked){background:#eaf7f5;border-color:#087f80}input,textarea,select,button{font:inherit}input:not([type=radio]):not([type=checkbox]),textarea,select{width:100%;padding:12px;border:1px solid #b9cbd6;border-radius:7px;margin:6px 0 16px}input[type=radio],input[type=checkbox]{accent-color:#087f80;width:19px;height:19px;flex-shrink:0}button,.button{border:1px solid #10283f;background:#10283f;color:white;border-radius:8px;padding:11px 17px;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:white;color:#10283f;border-color:#c5d3dc}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #26a6a1}nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px;align-items:center}.spacer{flex:1}.bar{height:7px;background:#dce5eb;border-radius:8px;overflow:hidden;margin:12px 0 24px}.bar div{height:100%;background:#087f80}.eyebrow{color:#087f80;font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.grid button{text-align:left;background:#fff;color:#10283f;border-color:#d5e0e7}.note{background:#edf5f7;padding:15px;border-left:3px solid #087f80;border-radius:5px}footer{text-align:center;color:#526b7d;padding:20px;font-size:12px}.review{border-bottom:1px solid #dce5eb;padding:12px 0;overflow-wrap:anywhere}.review button{padding:5px 10px}#report{display:none}@media print{header,main,footer{display:none}#report{display:block;color:#142d43;background:white;font:11pt/1.45 Arial}#report h2{break-after:avoid}#report .review{break-inside:avoid}#report .cover{break-after:page} @page{size:A4;margin:17mm}} .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.flow span{background:white;border:1px solid #c5d3dc;border-radius:6px;padding:7px 10px}button:disabled{opacity:.45;cursor:default}</style><header><div><small>CLIENT DISCOVERY / INDIA</small><div style="font-size:22px;font-weight:650">Automotive marketplace</div></div><button class="secondary" onclick="dashboard()">Overview</button></header><main id="app"></main><footer>Business & application discovery · Responses stay on this device until you share them.</footer><div id="report"></div><script src="questions.js"></script><script src="pdf.js"></script><script src="app.js"></script></html>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142d43;font:16px/1.55 system-ui,sans-serif}
+header{background:#10283f;color:white;padding:20px max(5vw,20px);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+header small{color:#b9d0df;letter-spacing:2px}#refchip{background:#0b1c2e;border:1px solid #2c4a63;color:#8fb4cc;border-radius:6px;padding:3px 9px;font-size:11px;letter-spacing:1px}
+.hgroup{display:flex;flex-direction:column;gap:2px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mode{display:flex;border:1px solid #2c4a63;border-radius:8px;overflow:hidden}
+.mode button{background:transparent;border:none;color:#b9d0df;padding:7px 12px;cursor:pointer;font-size:12.5px}
+.mode button.sel{background:#087f80;color:white}
+main{max-width:900px;margin:32px auto;padding:0 18px}
+article{background:white;border:1px solid #dbe4ea;border-radius:16px;padding:clamp(20px,4vw,42px);box-shadow:0 8px 30px #18384a0a}
+h1{font-size:clamp(23px,3.6vw,34px);line-height:1.25;margin:10px 0 18px}h2{line-height:1.3;margin:26px 0 10px;font-size:19px}h3{margin:16px 0 6px;font-size:15.5px}
+small,.muted{color:#526b7d}label.option{display:flex;gap:12px;align-items:flex-start;border:1px solid #d5e0e7;border-radius:9px;padding:13px;margin:9px 0;cursor:pointer;background:white}
+label.option:has(input:checked),label.option.picked{background:#eaf7f5;border-color:#087f80}
+input,textarea,select,button{font:inherit}
+input:not([type=radio]):not([type=checkbox]):not([type=number]),textarea,select{width:100%;padding:12px;border:1px solid #b9cbd6;border-radius:7px;margin:6px 0 16px}
+input[type=number]{width:100%;padding:12px;border:1px solid #b9cbd6;border-radius:7px;margin:6px 0 16px}
+input[type=radio],input[type=checkbox]{accent-color:#087f80;width:19px;height:19px;flex-shrink:0;margin-top:2px}
+button,.button{border:1px solid #10283f;background:#10283f;color:white;border-radius:8px;padding:11px 17px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:white;color:#10283f;border-color:#c5d3dc}
+button.secondary.sel{border-color:#087f80;color:#087f80;background:#eaf7f5}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.option:focus-visible{outline:3px solid #26a6a1}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px;align-items:center}.spacer{flex:1}
+.bar{height:7px;background:#dce5eb;border-radius:8px;overflow:hidden;margin:12px 0 20px}.bar div{height:100%;background:#087f80}
+.eyebrow{color:#087f80;font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.grid button{text-align:left;background:#fff;color:#10283f;border-color:#d5e0e7}
+.note{background:#edf5f7;padding:14px 15px;border-left:3px solid #087f80;border-radius:5px;margin:14px 0}
+.note.warn{border-left-color:#c27803;background:#fdf6ec}
+.scenario{margin-top:12px}
+footer{text-align:center;color:#526b7d;padding:20px;font-size:12px}
+.review{border-bottom:1px solid #dce5eb;padding:12px 0;overflow-wrap:anywhere}.review button{padding:5px 10px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid #dbe4ea;border-radius:10px;padding:12px;text-align:center;background:#f8fafc}
+.stat b{font-size:22px;display:block;color:#087f80}.stat small{font-size:11.5px}
+.tag{display:inline-block;border-radius:5px;font-size:10.5px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.tag.ok{background:#e2f3ee;color:#0b6e4f}.tag.mod{background:#fdf0dd;color:#9a6700}.tag.def{background:#e8ecf4;color:#41527a}.tag.rec{background:#efe3f5;color:#6b3fa0}.tag.na{background:#eceff2;color:#5b6770}.tag{background:#eceff2;color:#5b6770}
+.flowctx{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.flowctx select{width:auto;max-width:60%;margin:0;padding:7px 9px;font-size:13px}
+.lanes{border:1px solid #dbe4ea;border-radius:10px;overflow:hidden;margin:12px 0}
+.lrow{display:flex;border-bottom:1px solid #e4ebf0}.lrow:last-child{border-bottom:none}
+.lname{flex:0 0 130px;background:#f4f8fa;padding:10px;font-size:12.5px;font-weight:650;border-right:1px solid #e4ebf0;display:flex;align-items:center}
+.lsteps{flex:1;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-x:auto}
+.chip{background:white;border:1px solid #c5d3dc;border-radius:6px;padding:6px 9px;font-size:12px;max-width:340px}
+.chip.dec{border-color:#087f80;background:#eaf7f5;font-weight:600}
+.excn{font-size:10.5px;color:#526b7d;font-weight:400;margin-top:2px}
+.arrow{color:#8aa5b8;font-size:12px}
+.chips{gap:7px}.chipbtn{border:1px solid #c5d3dc;background:white;color:#10283f;border-radius:20px;padding:6px 13px;font-size:13px}
+.chipbtn.sel{background:#10283f;color:white;border-color:#10283f}
+.conflicts{margin:16px 0}
+.rbadge{display:inline-flex;min-width:26px;height:26px;border-radius:50%;background:#dce5eb;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+label.option.picked .rbadge{background:#087f80;color:white}
+.review.unanswered p{color:#526b7d}.review.inactive{opacity:.7}
+#report{display:none}
+@media print{header,main,footer{display:none}#report{display:block;color:#142d43;background:white;font:11pt/1.45 Arial}#report h2{break-after:avoid;margin-top:18px}#report h3{break-after:avoid}#report .review{break-inside:avoid}#report .cover{break-after:page}@page{size:A4;margin:17mm}}
+@media (max-width:640px){.lname{flex-basis:92px;font-size:11px}.lsteps{flex-direction:column;align-items:stretch}.arrow{display:none}.chip{max-width:100%}}
+button:disabled{opacity:.45;cursor:default}
+</style>
+<header><div class="hgroup"><small id="subbrand">CLIENT DISCOVERY / INDIA</small><div style="font-size:21px;font-weight:650" id="brand">Automotive marketplace</div><span id="refchip"></span></div><div class="hbtns"><div class="mode" role="group" aria-label="Discovery mode"><button id="modecore" onclick="setMode('core')">Core</button><button id="modedet" onclick="setMode('detailed')">Detailed</button></div><button class="secondary" onclick="dashboard()">Overview</button></div></header><main id="app"></main><footer>Business & application discovery · Responses stay on this device until you share them.</footer><div id="report"></div>
+<script src="rules.js"></script><script src="bank.js"></script><script src="bank-extra.js"></script><script src="flows.js"></script><script src="store.js"></script><script src="app.js"></script><script src="report.js"></script></html>
