@@ -26,7 +26,7 @@ function blueprintCar(){
   const lbl = (x,y,w,txt) => `<rect x="${x}" y="${y}" width="${w}" height="22" rx="6" fill="rgba(12,33,56,.85)" stroke="rgba(255,106,43,.45)"/><text x="${x+10}" y="${y+15}" class="bp-lbl">${txt}</text>`;
   const dot = (x,y,cls) => `<circle cx="${x}" cy="${y}" r="5" fill="#FF6A2B" class="bp-dot ${cls||""}"/><circle cx="${x}" cy="${y}" r="1.8" fill="#0B1D33"/>`;
   const line = d => `<path d="${d}" fill="none" stroke="rgba(255,106,43,.55)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-  const wheel = cx => `<circle cx="${cx}" cy="200" r="36" fill="rgba(255,255,255,.03)" stroke="#AFC2D8" stroke-width="3"/><circle cx="${cx}" cy="200" r="15" fill="none" stroke="#AFC2D8" stroke-width="2"/><circle cx="${cx}" cy="200" r="4" fill="#AFC2D8"/>${[0,72,144,216,288].map(a=>{const r=a*Math.PI/180;return `<line x1="${cx+Math.cos(r)*4}" y1="${200+Math.sin(r)*4}" x2="${cx+Math.cos(r)*14}" y2="${200+Math.sin(r)*14}" stroke="#AFC2D8" stroke-width="1.7"/>`}).join("")}`;
+  const wheel = cx => `<g class="wheel"><circle cx="${cx}" cy="200" r="36" fill="rgba(255,255,255,.03)" stroke="#AFC2D8" stroke-width="3"/><circle cx="${cx}" cy="200" r="15" fill="none" stroke="#AFC2D8" stroke-width="2"/><circle cx="${cx}" cy="200" r="4" fill="#AFC2D8"/>${[0,72,144,216,288].map(a=>{const r=a*Math.PI/180;return `<line x1="${cx+Math.cos(r)*4}" y1="${200+Math.sin(r)*4}" x2="${cx+Math.cos(r)*14}" y2="${200+Math.sin(r)*14}" stroke="#AFC2D8" stroke-width="1.7"/>`}).join("")}</g>`;
   return `<svg class="car" viewBox="0 0 560 274" role="img" aria-label="Blueprint of a car showing part locations">
     <path d="M20 230h520" stroke="#3A5573" stroke-width="2" stroke-dasharray="12 10" opacity=".55"/>
     ${wheel(150)}${wheel(430)}
@@ -67,12 +67,12 @@ function vHome(){
         <a class="veh-chip" href="#/garage">+ Add vehicle</a>
       </div>
       <div class="hero-stats">
-        <div><b>34</b><span>${t("stats_sellers")}</span></div>
-        <div><b>2,860</b><span>${t("stats_skus")}</span></div>
-        <div><b>100%</b><span>${t("stats_fit")}</span></div>
+        <div><b data-count="34">34</b><span>${t("stats_sellers")}</span></div>
+        <div><b data-count="2,860">2,860</b><span>${t("stats_skus")}</span></div>
+        <div><b data-count="100%">100%</b><span>${t("stats_fit")}</span></div>
       </div>
     </div>
-    <div class="blueprint">${blueprintCar()}</div>
+    <div class="blueprint"><div class="hero-orbs" aria-hidden="true"><i></i><i></i><i></i></div>${blueprintCar()}</div>
   </div></section>
 
   <section class="sect" id="cats"><div class="wrap">

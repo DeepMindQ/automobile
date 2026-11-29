@@ -40,6 +40,30 @@ buyer journey is persisted in the browser's localStorage only.
 - Buyer role defaults to a Maruti Swift 2018 (petrol) saved in My Garage.
 - Prices are INR, GST-inclusive, with HSN codes on listings.
 
+## Localization
+
+- **Full trilingual UI**: English / हिंदी / मराठी — every screen (buyer journey,
+  garage, RFQ, seller portal, admin console, footer, toasts and the italic-i
+  policy tooltips) switches language, not just the header.
+- Marathi is genuine मराठी भाषा (आहे / करा / तुमचे / पहा), not Devanagari-scripted
+  Hindi. Catalogue data (part names, brands, OEM numbers) and trade acronyms
+  (GST, SLA, Buy Box, KYC, SKU) stay in English, as is standard on Indian
+  marketplaces.
+- Implemented as a DOM post-render pass (`DEMO.loc` in data.js + `localize()`
+  in core.js): ~340 exact strings + ~40 pattern rules per language,
+  whitespace-safe around inline elements.
+
+## Motion & polish
+
+- Branded splash (once per session, skippable, honours prefers-reduced-motion)
+- Scroll-reveal system with per-grid stagger, page transitions, count-up stats
+  and KPIs, animated hero (floating car, spinning wheels, pulsing hotspots,
+  drifting orbs, typewriter search placeholder)
+- Micro-interactions: button ripples, card shine sweep, hover lifts, spring
+  toasts, cart-badge bump, step pops, confetti on order confirmation
+- Accessibility: focus-visible rings, localized aria labels, and a
+  prefers-reduced-motion kill-switch for every animation
+
 ## Files
 
 | File | Purpose |

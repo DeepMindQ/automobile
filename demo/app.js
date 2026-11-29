@@ -22,13 +22,15 @@ function render(){
   window.scrollTo({top:0});
   if(view==="seller") startSla();
   updateChrome();
+  localize(document.body);   /* after updateChrome so role label & nav also localize */
+  enhance();
 }
 function startSla(){
   const tick = () => $$(".sla[data-sla]").forEach(el => {
     let m = parseInt(el.dataset.sla,10); if(isNaN(m)) return;
     const end = Date.now() + m*60000;
     const upd = () => { const left = Math.max(0, Math.round((end-Date.now())/60000));
-      el.textContent = left<=0 ? "SLA at risk" : `Accept within ${Math.floor(left/60)}h ${String(left%60).padStart(2,"0")}m`;
+      el.textContent = locStr(left<=0 ? "SLA at risk" : `Accept within ${Math.floor(left/60)}h ${String(left%60).padStart(2,"0")}m`);
       el.classList.toggle("ok", false); };
     upd(); _slaTimer = setInterval(upd, 30000);
   });
@@ -131,6 +133,7 @@ const ACTIONS = {
     S.orders = [o, ...(S.orders||[])];
     S.cart = []; S.checkout = null; save(); updateChrome();
     location.hash = "#/order/" + id + "?new=1";
+    _confetti();
     toast("Order placed — " + id);
   },
 
@@ -223,5 +226,22 @@ document.addEventListener("click", e => {  /* close role menu on outside click *
 /* ---------- init ---------- */
 S = load();
 window.addEventListener("hashchange", render);
+
+/* splash: once per session, skippable, respects reduced motion */
+(() => {
+  const sp = $("#splash"); if(!sp) return;
+  let seen = false; try{ seen = sessionStorage.getItem("sh-splash") === "1"; }catch(e){}
+  if(seen){ sp.remove(); return; }
+  try{ sessionStorage.setItem("sh-splash", "1"); }catch(e){}
+  const kill = () => { sp.remove(); };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ kill(); return; }
+  addEventListener("pointerdown", kill, { once: true, passive: true });
+  requestAnimationFrame(() => sp.classList.add("out"));
+  setTimeout(kill, 1400);
+})();
+
+/* header shadow on scroll */
+addEventListener("scroll", () => { const tb = $("#topbar"); if(tb) tb.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+
 if(!location.hash) location.hash = "#/home";
 render();

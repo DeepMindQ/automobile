@@ -35,6 +35,7 @@ function t(k){ const d = DEMO.i18n[S.lang] || DEMO.i18n.en; return d[k] || DEMO.
 
 /* ---------- toast ---------- */
 function toast(msg, err){
+  msg = locStr(msg);
   const w = $("#toasts"); if(!w) return;
   const dup = [...w.children].find(c => c.dataset.msg === msg);
   if(dup) dup.remove();
@@ -205,4 +206,177 @@ function fitsActive(p){
   const v = veh(S.activeVeh);
   if(v && p.fit && p.fit.includes(v.id)) return { fit:true, label:`Fits ${v.model} '${String(v.year).slice(2)}`, cls:"b-green" };
   return { fit:false, label:"Check fitment", cls:"b-gray" };
+}
+
+/* ================= LOCALIZATION ENGINE (DOM post-render pass) =================
+   Translates every visible string via DEMO.loc exact map + regex rules.
+   English is a no-op. Runs after each render — see app.js. */
+function locStr(str){
+  if(!str || S.lang === "en") return str;
+  const L = DEMO.loc && DEMO.loc[S.lang]; if(!L) return str;
+  const key = String(str).trim().replace(/\s+/g, " ");
+  if(!key || key.length > 200) return str;
+  if(L.exact && Object.prototype.hasOwnProperty.call(L.exact, key)) return L.exact[key];
+  if(L.rx) for(const [rx, rep] of L.rx){ if(rx.test(key)) return key.replace(rx, rep); }
+  return str;
+}
+function localize(root){
+  if(S.lang === "en" || !DEMO.loc || !DEMO.loc[S.lang]) return;
+  root = root || document.body;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){ return n.textContent && n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+  });
+  let n;
+  while((n = walk.nextNode())){
+    const raw = n.textContent;
+    const m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if(!m || !m[2]) continue;
+    const v = locStr(m[2]);
+    if(v !== m[2]) n.textContent = m[1] + v + m[3];
+  }
+  root.querySelectorAll("[placeholder],[title],[aria-label],[data-tip]").forEach(el => {
+    ["placeholder","title","aria-label","data-tip"].forEach(a => {
+      const val = el.getAttribute(a); if(!val) return;
+      const v = locStr(val); if(v !== val) el.setAttribute(a, v);
+    });
+  });
+}
+
+/* ================= MOTION SYSTEM =================
+   Scroll reveals, count-ups, ripples, typewriter, confetti, gauges. */
+let _revealObs = null, _typeTimer = null;
+
+function _easing(t){ return 1 - Math.pow(1 - t, 3); }
+
+function _countUp(el){
+  const raw = el.dataset.count || el.textContent.trim();
+  const m = String(raw).match(/^([^\d]*)([\d,.]+)(.*)$/); if(!m) return;
+  const [, pre, numStr, post] = m;
+  const target = parseFloat(numStr.replace(/,/g, "")); if(isNaN(target)) return;
+  const decimals = (numStr.split(".")[1] || "").length;
+  const dur = 950, t0 = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / dur), v = target * _easing(p);
+    el.textContent = pre + v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + post;
+    if(p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function _ripple(e){
+  const b = e.currentTarget; if(b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 1.15;
+  const s = document.createElement("span");
+  s.className = "ripple";
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 650);
+}
+
+function _typewriter(input){
+  clearInterval(_typeTimer);
+  const phrases = (DEMO.typePhrases && DEMO.typePhrases[S.lang]) || DEMO.typePhrases.en;
+  let pi = 0, ci = 0, deleting = false;
+  const step = () => {
+    if(document.activeElement === input){ return; } /* don't fight the user */
+    const ph = phrases[pi];
+    if(!deleting){
+      ci++;
+      input.placeholder = "“" + ph.slice(0, ci) + "”" + (ci < ph.length ? "|" : "");
+      if(ci >= ph.length){ deleting = true; return; }
+    } else {
+      ci -= 2; if(ci <= 0){ ci = 0; deleting = false; pi = (pi + 1) % phrases.length; }
+      input.placeholder = "“" + ph.slice(0, Math.max(0, ci)) + "”";
+    }
+  };
+  input.placeholder = "“" + phrases[0].slice(0, 1) + "”";
+  _typeTimer = setInterval(step, deleting ? 40 : 75);
+}
+
+function _confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#FF6A2B","#2BD98B","#3F6EFB","#FFC53D","#ffffff"];
+  const wrap = document.createElement("div");
+  wrap.className = "confetti-wrap"; wrap.setAttribute("aria-hidden", "true");
+  for(let i = 0; i < 90; i++){
+    const c = document.createElement("i");
+    const x = Math.random() * 100, delay = Math.random() * .35, dur = 1.9 + Math.random() * 1.4;
+    const rot = Math.random() * 720 - 360, drift = (Math.random() * 2 - 1) * 160;
+    c.style.cssText = `left:${x}vw;background:${colors[i % colors.length]};animation-delay:${delay}s;--dur:${dur}s;--rot:${rot}deg;--drift:${drift}px`;
+    wrap.appendChild(c);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 3600);
+}
+
+/* called after every render — wires up all motion */
+function enhance(){
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* page transition */
+  const view = $("#view");
+  if(view && !reduced){
+    view.classList.remove("page-in"); void view.offsetWidth; view.classList.add("page-in");
+  }
+
+  /* tag reveal targets + stagger */
+  const groups = [".cat-grid > *", ".p-grid > *", ".how-steps > *", ".trust-band > *",
+                  ".rail .p-card", ".offer", ".kpi", ".co-card", ".garage-veh", ".dtable tbody tr",
+                  ".q-row", ".cart-row", ".sect-head", ".foot-col", ".step"];
+  const targets = [];
+  groups.forEach(g => $$(g).forEach(el => { if(!el.classList.contains("rv")){ el.classList.add("rv"); targets.push(el); } }));
+  /* NOTE: hero elements use their own heroRise keyframes — no .rv needed */
+  /* stagger within each parent */
+  const byParent = new Map();
+  targets.forEach(el => {
+    const p = el.parentElement, i = byParent.get(p) || 0;
+    byParent.set(p, i + 1);
+    el.style.transitionDelay = Math.min(i * 55, 440) + "ms";
+  });
+
+  /* observe + fire */
+  if(_revealObs) _revealObs.disconnect();
+  if(reduced){ $$(".rv").forEach(el => el.classList.add("in")); }
+  else {
+    _revealObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(!en.isIntersecting) return;
+        const el = en.target;
+        el.classList.add("in"); _revealObs.unobserve(el);
+        setTimeout(() => { el.classList.remove("rv", "in"); el.style.transitionDelay = ""; }, 800);
+      });
+    }, { threshold: .08, rootMargin: "0px 0px -6% 0px" });
+    $$(".rv").forEach(el => _revealObs.observe(el));
+  }
+
+  /* count-ups */
+  if(!reduced){
+    $$("#view .hero-stats b, #view .kpi .val, #view [data-count]").forEach(el => {
+      if(el.dataset.countDone) return;
+      el.dataset.countDone = "1";
+      if(!el.dataset.count && /^[^\d]*[\d,]+/.test(el.textContent)) el.dataset.count = el.textContent.trim();
+      _countUp(el);
+    });
+  }
+
+  /* ripples on buttons */
+  $$(".btn:not([data-rip])").forEach(b => { b.dataset.rip = "1"; b.addEventListener("pointerdown", _ripple); });
+
+  /* hero typewriter */
+  const hq = $("#heroQ");
+  if(hq && !reduced) _typewriter(hq); else clearInterval(_typeTimer);
+
+  /* image fade-in */
+  if(!reduced) $$("img.phw-img, .p-art img, .pd-gallery img").forEach(img => {
+    if(img.complete) return;
+    img.classList.add("img-fade");
+    img.addEventListener("load", () => img.classList.add("ld"), { once: true });
+    img.addEventListener("error", () => img.classList.add("ld"), { once: true });
+  });
+
+  /* gauges + bars animate when visible */
+  $$(".gauge circle.val, .bar i").forEach(el => el.classList.add("anim"));
+
+  /* header shadow on scroll */
+  const tb = $("#topbar");
+  if(tb){ const onScroll = () => tb.classList.toggle("scrolled", scrollY > 8); onScroll(); }
 }
