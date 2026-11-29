@@ -7,7 +7,10 @@ function card(p){
   const lo = Math.min(...p.offers.map(o => o.price));
   const d = discount(0, p.mrp, lo);
   const cat = DEMO.categories.find(c => c.id === p.cat);
-  return `<a class="p-card" href="#/product/${p.id}">
+  const wished = (S.wishlist||[]).includes(p.id);
+  const cmp = (S.compare||[]).includes(p.id);
+  return `<div class="p-card-w">
+  <a class="p-card" href="#/product/${p.id}">
     <div class="p-art">${partPhoto(p)}
       <span class="p-fit badge ${f.cls}">${f.fit ? ic("check") + " " + f.label : ic("eye") + " " + f.label}</span>
       ${d >= 8 ? `<span class="p-off badge b-green">${d}% OFF</span>` : ""}
@@ -19,7 +22,75 @@ function card(p){
       <div class="p-price-row"><span class="p-price">${inr(lo)}</span><span class="p-mrp">${inr(p.mrp)}</span><span class="p-off2">−${d}%</span></div>
       <div class="p-meta"><span>from</span> <b>${p.offers.length} verified seller${p.offers.length>1?"s":""}</b></div>
     </div>
-  </a>`;
+  </a>
+  <button class="p-heart ${wished?"on":""}" data-action="wish" data-pid="${p.id}" aria-label="Add to wishlist" title="Wishlist">${ic(wished?"heartOn":"heart","ic-16")}</button>
+  <button class="p-cmp ${cmp?"on":""}" data-action="cmp" data-pid="${p.id}" aria-label="Add to compare" title="Compare">${ic("scale","ic-14")}</button>
+  </div>`;
+}
+
+/* recently-viewed rail */
+function recentRail(){
+  const ids = (S.recent||[]).filter(id => id !== (parseHash().arg||""));
+  if(!ids.length) return "";
+  const items = ids.map(part).filter(Boolean);
+  if(!items.length) return "";
+  return `<section class="sect" style="padding-top:0"><div class="wrap">
+    <div class="sect-head"><div><h2>${ic("clock","ic-20")} Recently viewed</h2><p class="sub">Pick up where you left off</p></div></div>
+    <div class="rail"><div class="hscroll">${items.map(card).join("")}</div>
+      <button class="rail-btn prev" data-action="rail-prev" aria-label="Scroll left">${ic("chevL","ic-18")}</button>
+      <button class="rail-btn next" data-action="rail-next" aria-label="Scroll right">${ic("chevR","ic-18")}</button></div>
+  </div></section>`;
+}
+
+/* deal of the day section (top discounts + countdown) */
+function dealSection(){
+  const deals = [...DEMO.parts].map(p => ({p, d:discount(0, p.mrp, Math.min(...p.offers.map(o=>o.price)))}))
+    .sort((a,b) => b.d - a.d).slice(0,4);
+  if(!deals.length) return "";
+  return `<section class="sect deal-sect" style="padding-top:0"><div class="wrap">
+    <div class="deal-head">
+      <h2>${ic("flame","ic-20")} Deal of the day</h2>
+      <div class="deal-timer" id="dealTimer" aria-label="Deal ends in">
+        <span class="dt-lbl">Ends in</span>
+        <span class="dt-cell"><b>00</b><small>hrs</small></span><span class="dt-sep">:</span>
+        <span class="dt-cell"><b>00</b><small>min</small></span><span class="dt-sep">:</span>
+        <span class="dt-cell"><b>00</b><small>sec</small></span>
+      </div>
+    </div>
+    <div class="deal-grid">
+      ${deals.map(({p,d}) => { const lo = Math.min(...p.offers.map(o=>o.price));
+        const seed = [...p.id].reduce((a,c)=>a+c.charCodeAt(0),0);
+        const claimed = 34 + (seed % 55);
+        return `<a class="deal-card" href="#/product/${p.id}">
+        <div class="p-art">${partPhoto(p)}<span class="p-off badge b-green">${d}% OFF</span></div>
+        <div class="d-body">
+          <div class="p-name" style="font-size:13.5px">${esc(p.name)}</div>
+          <div class="p-price-row"><span class="p-price">${inr(lo)}</span><span class="p-mrp">${inr(p.mrp)}</span></div>
+          <div class="claim"><i style="width:${claimed}%"></i></div>
+          <div class="claim-txt">${claimed}% claimed <span>· ${p.offers[0].stock} left at this price</span></div>
+        </div></a>`; }).join("")}
+    </div>
+  </div></section>`;
+}
+
+/* brand marquee band */
+function brandMarquee(){
+  const brands = ["Maruti Genuine","Bosch","Uno Minda","Denso","SKF","NGK","TRW","Valeo","Gates","Moog","FAG","Mahle","Subros","Amaron","Philips","Brembo","Würth","Gabriel","Autopal","Motul","Shell Spirax","Roots","Saint-Gobain","Corteco"];
+  const strip = brands.map(b => `<span class="mq-item">${esc(b)}</span>`).join("");
+  return `<div class="marquee" aria-hidden="true"><div class="mq-track"><span>${strip}</span><span>${strip}</span></div></div>`;
+}
+
+/* FAQ accordion */
+function faqSection(){
+  return `<section class="sect" style="padding-top:0" id="faq"><div class="wrap wrap-n">
+    <div class="sect-head"><div><h2>Frequently asked questions</h2><p class="sub">Everything about fitment, returns, refurbished parts and GST invoicing</p></div></div>
+    <div class="faq-list">
+      ${(DEMO.faq||[]).map((f,i) => `<details class="accord faq-item" ${i===0?"open":""}>
+        <summary>${esc(f.q)}<svg class="chev ic ic-16" viewBox="0 0 24 24">${ICONS.chevD}</svg></summary>
+        <div class="inner"><p style="font-size:13.5px;color:var(--ink-2);line-height:1.7">${esc(f.a)}</p></div>
+      </details>`).join("")}
+    </div>
+  </div></section>`;
 }
 
 function blueprintCar(){
@@ -74,6 +145,7 @@ function vHome(){
     </div>
     <div class="blueprint"><div class="hero-orbs" aria-hidden="true"><i></i><i></i><i></i></div>${blueprintCar()}</div>
   </div></section>
+  ${brandMarquee()}
 
   <section class="sect" id="cats"><div class="wrap">
     <div class="sect-head"><div><h2>${t("shop_by")}</h2><p class="sub">Day-one catalogue: fast-moving service parts. Engines, gearboxes and bulky parts join after freight and inspection processes are proven.</p></div>
@@ -86,6 +158,8 @@ function vHome(){
     </div>
   </div></section>
 
+  ${dealSection()}
+
   <section class="sect" style="padding-top:0"><div class="wrap">
     <div class="sect-head"><div><h2>${t("featured")}</h2><p class="sub">Ranked by fitment verification, landed price, delivery and seller performance.</p></div></div>
     <div class="rail">
@@ -94,6 +168,8 @@ function vHome(){
       <button class="rail-btn next" data-action="rail-next" aria-label="Scroll right">${ic("chevR","ic-18")}</button>
     </div>
   </div></section>
+
+  ${recentRail()}
 
   <section class="sect" style="padding-top:0" id="how"><div class="wrap">
     <div class="sect-head"><div><h2>${t("how_it_works")}</h2></div></div>
@@ -112,6 +188,8 @@ function vHome(){
       <div class="t">${ic("doc","ic")}<div><b>GST invoice, always</b><span>HSN-wise GST invoice on every order. Garage accounts get input-credit-ready B2B billing.</span></div></div>
     </div>
   </div></section>
+
+  ${faqSection()}
 
   <section class="sect" style="padding-top:0"><div class="wrap">
     <div class="cta-band tint">
@@ -134,26 +212,47 @@ function vSearch(_arg, prm){
   const cats = prm.getAll("cat"); const brands = prm.getAll("brand");
   const cond = prm.get("cond")||""; const sort = prm.get("sort")||"rel";
   const fit = prm.get("fit")==="1"; const vehSel = prm.get("veh");
+  const price = prm.get("price")||""; const rating = prm.get("rating")||"";
+  const stock = prm.get("stock")==="1"; const off15 = prm.get("off")==="1";
   if(vehSel){ S.activeVeh = vehSel; save(); }
   const v = veh(S.activeVeh);
+  const [pMin, pMax] = price ? price.split("-").map(Number) : [0, Infinity];
 
   let list = DEMO.parts.filter(p => {
-    if(q && !(p.name+" "+p.brand+" "+p.oem+" "+p.cat).toLowerCase().includes(q)) return false;
+    if(q && !(p.name+" "+p.brand+" "+p.oem+" "+p.cat+" "+(DEMO.categories.find(c=>c.id===p.cat)||{}).name).toLowerCase().includes(q)) return false;
     if(cats.length && !cats.includes(p.cat)) return false;
     if(brands.length && !brands.includes(p.brand)) return false;
     if(cond && !p.offers.some(o => cond==="REFURB" ? o.cond==="REFURB" : o.cond===cond)) return false;
-    if(fit && v && !(p.universal || (p.fit||[]).includes(v.id))) return false;
+    if(fit && v && !fitsVeh(p, v).fit) return false;
+    const lo = Math.min(...p.offers.map(o=>o.price));
+    if(price && (lo < pMin || lo > pMax)) return false;
+    if(rating && p.rating < parseFloat(rating)) return false;
+    if(stock && !p.offers.some(o=>o.stock>0)) return false;
+    if(off15 && discount(0, p.mrp, lo) < 15) return false;
     return true;
   });
   const by = { rel:(a,b)=>b.rating*Math.log(b.reviews+2)-a.rating*Math.log(a.reviews+2),
     lo:(a,b)=>Math.min(...a.offers.map(o=>o.price))-Math.min(...b.offers.map(o=>o.price)),
     hi:(a,b)=>Math.min(...b.offers.map(o=>o.price))-Math.min(...a.offers.map(o=>o.price)),
-    pop:(a,b)=>b.reviews-a.reviews };
+    pop:(a,b)=>b.reviews-a.reviews, rating:(a,b)=>b.rating-a.rating };
   list.sort(by[sort]||by.rel);
 
   const catCounts = {}; DEMO.parts.forEach(p => catCounts[p.cat]=(catCounts[p.cat]||0)+1);
   const allBrands = [...new Set(DEMO.parts.map(p => p.brand))].sort();
   const ck = (type,val) => { const cur = type==="cat"?cats:type==="brand"?brands:[]; return cur.includes(val)?"checked":""; };
+  const PRICE_OPTS = [["","Any price"],["0-500","Under ₹500"],["500-1000","₹500 – ₹1,000"],["1000-3000","₹1,000 – ₹3,000"],["3000-7000","₹3,000 – ₹7,000"],["7000-999999","₹7,000 & above"]];
+
+  /* active filter chips */
+  const chips = [];
+  if(q) chips.push(["q", `“${prm.get("q")}”`]);
+  cats.forEach(c => chips.push(["cat:"+c, (DEMO.categories.find(x=>x.id===c)||{}).name||c]));
+  brands.forEach(b => chips.push(["brand:"+b, b]));
+  if(cond) chips.push(["cond", ({OEM:"Genuine OEM",OES:"OES",REFURB:"Refurbished"})[cond]]);
+  if(price) chips.push(["price", (PRICE_OPTS.find(o=>o[0]===price)||[,""])[1]]);
+  if(rating) chips.push(["rating", rating+"★ & up"]);
+  if(stock) chips.push(["stock", "In stock"]);
+  if(off15) chips.push(["off", "15%+ off"]);
+  if(fit && v) chips.push(["fit", `Fits ${v.model}`]);
 
   return `<div class="wrap">
   <div class="crumbs"><a href="#/home">Home</a> ${ic("chevR","ic-12")} <b>${q ? `Results for “${esc(prm.get("q"))}”` : "Catalogue"}</b></div>
@@ -167,6 +266,15 @@ function vSearch(_arg, prm){
       <div class="fgrp"><h4 style="padding:0 0 8px">Category</h4>
         ${DEMO.categories.map(c => `<label class="frow"><input type="checkbox" class="fCat" value="${c.id}" ${ck("cat",c.id)}>${esc(c.name)}<span class="cnt">${catCounts[c.id]||0}</span></label>`).join("")}
       </div>
+      <div class="fgrp"><h4 style="padding:0 0 8px">Price</h4>
+        ${PRICE_OPTS.map(([val,lab]) => `<label class="frow"><input type="radio" name="fPrice" value="${val}" ${price===val?"checked":""}>${lab}</label>`).join("")}
+      </div>
+      <div class="fgrp"><h4 style="padding:0 0 8px">Customer rating</h4>
+        <label class="frow"><input type="radio" name="fRate" value="" ${!rating?"checked":""}>Any rating</label>
+        <label class="frow"><input type="radio" name="fRate" value="4.5" ${rating==="4.5"?"checked":""}>${ic("star","ic-14")} 4.5 & up</label>
+        <label class="frow"><input type="radio" name="fRate" value="4" ${rating==="4"?"checked":""}>${ic("star","ic-14")} 4.0 & up</label>
+        <label class="frow"><input type="radio" name="fRate" value="3" ${rating==="3"?"checked":""}>${ic("star","ic-14")} 3.0 & up</label>
+      </div>
       <div class="fgrp"><h4 style="padding:0 0 8px">Brand</h4>
         ${allBrands.map(b => `<label class="frow"><input type="checkbox" class="fBrand" value="${esc(b)}" ${ck("brand",b)}>${esc(b)}</label>`).join("")}
       </div>
@@ -176,19 +284,24 @@ function vSearch(_arg, prm){
         <label class="frow"><input type="radio" name="fCond" value="OES" ${cond==="OES"?"checked":""}>OES aftermarket</label>
         <label class="frow"><input type="radio" name="fCond" value="REFURB" ${cond==="REFURB"?"checked":""}>Certified refurbished</label>
       </div>
+      <div class="fgrp"><h4 style="padding:0 0 8px">More</h4>
+        <label class="frow"><input type="checkbox" id="fStock" ${stock?"checked":""}>In stock only</label>
+        <label class="frow"><input type="checkbox" id="fOff" ${off15?"checked":""}>15% off or more</label>
+      </div>
+      <button class="btn btn-line btn-sm btn-block" data-action="fit-off" style="margin-top:4px">Clear all filters</button>
     </aside>
     <div>
       ${fit && v ? `<div class="fit-banner">${ic("shield","ic-18")}<span class="fb-t">Showing parts that fit your <b>&nbsp;${esc(vehName(v))}</b>&nbsp;. Universal-fit parts are included with clear labels.</span> <button data-action="fit-off">Clear fitment filter</button></div>`:""}
+      ${chips.length ? `<div class="chip-row">${chips.map(([k,lab]) => `<button class="fchip" data-action="chip-off" data-k="${esc(k)}">${esc(lab)} ${ic("x","ic-12")}</button>`).join("")}</div>`:""}
       <div class="tool-row">
         <div class="left"><b style="font-size:14.5px">${list.length} part${list.length!==1?"s":""}</b>
-          ${q?`<span class="badge b-gray">q: ${esc(prm.get("q"))}</span>`:""}
-          ${cats.map(c=>`<span class="badge b-blue">${esc((DEMO.categories.find(x=>x.id===c)||{}).name||c)}</span>`).join("")}
         </div>
         <select class="sort-sel" id="sortSel" aria-label="Sort">
           <option value="rel" ${sort==="rel"?"selected":""}>Sort: Relevance</option>
           <option value="pop" ${sort==="pop"?"selected":""}>Sort: Popularity</option>
           <option value="lo" ${sort==="lo"?"selected":""}>Price: low to high</option>
           <option value="hi" ${sort==="hi"?"selected":""}>Price: high to low</option>
+          <option value="rating" ${sort==="rating"?"selected":""}>Sort: Rating</option>
         </select>
       </div>
       ${list.length ? `<div class="p-grid">${list.map(card).join("")}</div>`
@@ -201,7 +314,7 @@ function vSearch(_arg, prm){
 function vProduct(id, prm){
   const p = part(id); if(!p) return `<div class="wrap"><div class="empty"><b>Part not found</b><a class="btn btn-acc btn-sm" href="#/search">Back to catalogue</a></div></div>`;
   const v = veh(S.activeVeh);
-  const fitsV = p.universal || (v && (p.fit||[]).includes(v.id));
+  const fitsV = fitsVeh(p, v).fit;
   const lo = Math.min(...p.offers.map(o=>o.price));
   const org = p.offers.filter(o=>!o.sponsored).map(o => ({...o, s:seller(o.seller)}))
     .sort((a,b) => (b.stock>0)-(a.stock>0) || (a.price+lineFreight(a.price,1))-(b.price+lineFreight(b.price,1)) || a.eta-b.eta || b.s.rating-a.s.rating);
@@ -266,7 +379,12 @@ function vProduct(id, prm){
             ${p.universal
               ? `<p><b>Universal fit</b> — trim-to-fit; verify dimensions before ordering. ${tip("Universal parts are permitted only where the manufacturer specifies universal fitment, with dimensions and limitations clearly stated.")}</p>`
               : `<table class="fit-table"><tr><th>Make & model</th><th>Years</th><th>Fuel</th><th>Variant</th></tr>
-                 ${p.fit.map(fid => { const fv=veh(fid); return fv?`<tr><td><b>${esc(fv.make)} ${esc(fv.model)}</b></td><td>${fv.year}${fv.yearEnd?"–"+fv.yearEnd:""}</td><td>${esc(fv.fuel)}</td><td>${esc(fv.variant)}</td></tr>`:""; }).join("")}</table>`}
+                 ${(p.fit||[]).map(fid => { const fv=veh(fid); return fv?`<tr><td><b>${esc(fv.make)} ${esc(fv.model)}</b></td><td>${fv.year}${fv.yearEnd?"–"+fv.yearEnd:""}</td><td>${esc(fv.fuel)}</td><td>${esc(fv.variant)}</td></tr>`:""; }).join("")}
+                 ${(p.fm||[]).map(mm => { const [mk,mo]=mm.split("|");
+                    const rec=(DEMO.carDB[mk]||[]).find(x=>x.m===mo);
+                    return `<tr><td><b>${esc(mk)} ${esc(mo)}</b></td><td>${rec?rec.y[0]+"–"+rec.y[1]:"All"}</td><td>${esc(p.fuel||"Petrol & Diesel")}</td><td>All variants</td></tr>`; }).join("")}
+                 </table>
+                 ${(p.fit||[]).length + (p.fm||[]).length === 0 ? `<p style="color:var(--ink-3);font-size:13px">Variant mapping in progress — raise an RFQ and our sourcing team will confirm fitment for your car.</p>`:""}`}
           </div>
         </details>
         <details class="accord"><summary>${ic("doc","ic-16")} Specifications <svg class="chev ic ic-16" viewBox="0 0 24 24">${ICONS.chevD}</svg></summary>
@@ -289,9 +407,13 @@ function vProduct(id, prm){
       </div>
 
       <div class="buybox">
-        <div style="display:flex;align-items:baseline;gap:10px">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
           <span style="font-family:var(--disp);font-size:26px;font-weight:700">${inr(lo)}</span>
           <span style="font-size:13px;color:var(--ink-3)">lowest of ${p.offers.length} offer${p.offers.length>1?"s":""}</span>
+          <span style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-line btn-sm ${ (S.wishlist||[]).includes(p.id)?"wish-on":""}" data-action="wish" data-pid="${p.id}" title="Wishlist">${ic((S.wishlist||[]).includes(p.id)?"heartOn":"heart","ic-14")} ${(S.wishlist||[]).includes(p.id)?"Saved":"Wishlist"}</button>
+            <button class="btn btn-line btn-sm ${(S.compare||[]).includes(p.id)?"wish-on":""}" data-action="cmp" data-pid="${p.id}" title="Compare">${ic("scale","ic-14")} Compare</button>
+          </span>
         </div>
         ${org.map(offerHTML).join("")}
         ${spn.map(o=>offerHTML(o,-1)).join("")}
@@ -299,6 +421,48 @@ function vProduct(id, prm){
         <a class="btn btn-line btn-md btn-block" href="#/rfq">${ic("phone","ic-16")} Can't find your variant? Request it</a>
       </div>
     </div>
+
+    <section class="pd-reviews">
+      <div class="rv-summary">
+        <div class="rv-big"><b>${p.rating}</b><span>${ic("star","ic-16")}</span><small>(${p.reviews} verified purchases)</small></div>
+        <div class="rv-bars">
+          ${ratingDist(p).map((pct,i) => `<div class="rv-bar"><span>${5-i}★</span><div class="rv-track"><i style="width:${pct}%"></i></div><em>${pct}%</em></div>`).join("")}
+        </div>
+        <button class="btn btn-line btn-sm" data-action="write-review">${ic("quote","ic-14")} Write a review</button>
+      </div>
+      <div class="rv-list">
+        <h3 style="font-size:15.5px;margin-bottom:12px">${ic("chat","ic-16")} Customer reviews</h3>
+        ${partReviews(p).map(r => `<div class="rv-card">
+          <div class="rv-head"><b>${esc(r.name)}</b>${r.verified?`<span class="badge b-green">${ic("check","ic-12")} Verified purchase</span>`:""}<span style="margin-left:auto;font-size:11.5px;color:var(--ink-3)">${r.days}d ago</span></div>
+          <div class="rv-stars">${[1,2,3,4,5].map(i => ic(i<=r.stars?"star":"star","ic-14")).join("")}</div>
+          <p>${esc(r.text)}</p>
+          <button class="rv-help" data-action="rv-help">${ic("check","ic-12")} Helpful (${r.helpful})</button>
+        </div>`).join("")}
+      </div>
+    </section>
+
+    ${(function(){
+      const buddies = DEMO.parts.filter(x => x.id!==p.id && x.cat===p.cat).sort((a,b)=>b.rating-a.rating).slice(0,2);
+      if(buddies.length<2) return "";
+      const lo1 = Math.min(...buddies[0].offers.map(o=>o.price));
+      const lo2 = Math.min(...buddies[1].offers.map(o=>o.price));
+      const tot = lo+lo1+lo2;
+      return `<section class="pd-bundle">
+        <h3 style="font-size:15.5px;margin-bottom:14px">${ic("cart","ic-16")} Frequently bought together</h3>
+        <div class="bundle-row">
+          <div class="b-item on">${partPhoto(p)}<span>${esc(p.name)}</span><b>${inr(lo)}</b></div>
+          <span class="b-plus">+</span>
+          <div class="b-item">${partPhoto(buddies[0])}<span>${esc(buddies[0].name)}</span><b>${inr(lo1)}</b></div>
+          <span class="b-plus">+</span>
+          <div class="b-item">${partPhoto(buddies[1])}<span>${esc(buddies[1].name)}</span><b>${inr(lo2)}</b></div>
+          <div class="b-buy">
+            <span>Bundle total <b>${inr(tot)}</b></span>
+            <button class="btn btn-acc btn-md" data-action="bundle-add" data-pids="${p.id},${buddies[0].id},${buddies[1].id}">${ic("cart","ic-16")} Add all 3 to cart</button>
+          </div>
+        </div>
+      </section>`; })()}
+
+    ${recentRail()}
   </div>`;
 }
 function catio(cat){ return (DEMO.categories.find(c=>c.id===cat)||{}).icon || "filter"; }
@@ -327,16 +491,23 @@ function vGarage(){
       <button class="add-veh" data-action="veh-add">${addOpen?ic("x","ic-16")+" Close":ic("plus","ic-16")+" Add a vehicle"}</button>
     </div>
     ${addOpen?`
-    <div class="pd-card" style="margin-top:18px;padding:24px;max-width:640px">
-      <h3 style="margin-bottom:16px;font-size:16.5px">Add a vehicle</h3>
+    <div class="pd-card veh-add-card" style="margin-top:18px;padding:24px;max-width:760px">
+      <h3 style="margin-bottom:4px;font-size:16.5px">Add a vehicle</h3>
+      <p style="font-size:12.5px;color:var(--ink-3);margin-bottom:16px">${ic("spark","ic-14")} Pick from <b>${Object.keys(DEMO.carDB).length} makes · ${Object.values(DEMO.carDB).reduce((a,b)=>a+b.length,0)} models</b> — fitment is matched to your exact model, year, fuel and variant.</p>
       <div class="form-grid">
-        <div class="field"><label>Make *</label><input id="vMake" placeholder="e.g. Maruti Suzuki"></div>
-        <div class="field"><label>Model *</label><input id="vModel" placeholder="e.g. Swift"></div>
-        <div class="field"><label>Year *</label><input id="vYear" type="number" min="1995" max="2026" placeholder="2018"></div>
-        <div class="field"><label>Fuel</label><select id="vFuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Hybrid</option></select></div>
-        <div class="field"><label>Variant</label><input id="vVar" placeholder="e.g. VXi"></div>
+        <div class="field"><label>Make *</label>
+          <select id="vMake"><option value="">Select make…</option>${Object.keys(DEMO.carDB).map(m=>`<option>${esc(m)}</option>`).join("")}</select></div>
+        <div class="field"><label>Model *</label>
+          <select id="vModel" disabled><option value="">Select make first…</option></select></div>
+        <div class="field"><label>Year *</label>
+          <select id="vYear" disabled><option value="">Select model first…</option></select></div>
+        <div class="field"><label>Fuel *</label>
+          <select id="vFuel" disabled><option value="">Select year first…</option></select></div>
+        <div class="field"><label>Variant</label>
+          <select id="vVar" disabled><option value="">Select fuel first…</option></select></div>
         <div class="field"><label>Registration (optional)</label><input id="vPlate" placeholder="MH 12 AB 1234"></div>
       </div>
+      <div class="veh-preview" id="vehPreview" hidden></div>
       <div style="display:flex;gap:10px;margin-top:16px">
         <button class="btn btn-acc btn-md" data-action="veh-save">${ic("check","ic-16")} Save vehicle</button>
         <button class="btn btn-ghost btn-md" data-action="veh-add">Cancel</button>
@@ -366,10 +537,25 @@ function cartTotals(){
     const gsub = g.reduce((a,l)=>a+l.price*l.qty,0);
     freight += lineFreight(gsub,1) || (gsub>=FREE_SHIP?0:SHIP_FEE);
   });
-  return { lines, groups, items, freight, whsl, total: items+freight };
+  const cpn = S.coupon ? couponCalc(S.coupon, {items, freight}) : null;
+  const couponOff = cpn && cpn.ok ? cpn.off : 0;
+  const shipOff  = cpn && cpn.ok ? cpn.shipOff : 0;
+  return { lines, groups, items, freight, whsl, cpn, couponOff, shipOff, total: items+freight-couponOff-shipOff };
+}
+function couponBox(){
+  const { cpn, items, freight } = cartTotals();
+  if(cpn && cpn.ok) return `<div class="coupon-applied">${ic("coupon","ic-16")}
+    <div><b>${cpn.code}</b><small>${esc(cpn.label)}</small></div>
+    <button class="rm" data-action="coupon-rm" title="Remove coupon">${ic("x","ic-14")}</button></div>`;
+  return `<div class="cpn-lbl">${ic("coupon","ic-14")} Have a coupon?</div>
+  <div class="coupon-box">
+    <input id="couponIn" placeholder="Coupon code — try WELCOME10" autocomplete="off">
+    <button class="btn btn-navy btn-sm" data-action="coupon-apply">${ic("coupon","ic-14")} Apply</button>
+  </div>
+  <div class="coupon-hints">${(DEMO.coupons||[]).map(c => `<button class="cpn-hint" data-action="coupon-hint" data-code="${c.code}">${ic("tag","ic-12")} <b>${c.code}</b> · ${esc(c.label)}</button>`).join("")}</div>`;
 }
 function vCart(){
-  const { lines, groups, items, freight, whsl, total } = cartTotals();
+  const { lines, groups, items, freight, whsl, total, couponOff, shipOff } = cartTotals();
   if(!lines.length) return `<div class="wrap"><div class="empty" style="padding-top:90px">
     <svg viewBox="0 0 24 24" class="ic" style="width:60px;height:60px">${ICONS.cart}</svg>
     <b>${t("empty_cart")}</b><p>${t("keep_shopping")} — save your car in My Garage for exact fitment.</p>
@@ -405,6 +591,10 @@ function vCart(){
         <div class="sumrow"><span>${t("subtotal")}</span><b>${inr(items+whsl)}</b></div>
         ${whsl>0?`<div class="sumrow"><span>Garage wholesale discount</span><b style="color:var(--green)">−${inr(whsl)}</b></div>`:""}
         <div class="sumrow"><span>${t("freight")} ${tip("Estimated per seller package; free above ₹999 per seller. Final freight shown at checkout.")}</span><b class="${freight===0?"free":""}">${freight===0?"FREE":inr(freight)}</b></div>
+        ${couponOff>0?`<div class="sumrow"><span>Coupon (${S.coupon})</span><b style="color:var(--green)">−${inr(couponOff)}</b></div>`:""}
+        ${shipOff>0?`<div class="sumrow"><span>Coupon freight waiver</span><b style="color:var(--green)">−${inr(shipOff)}</b></div>`:""}
+        ${couponOff+shipOff>0?`<div class="sumrow saved-row"><span>${ic("spark","ic-14")} You save</span><b style="color:var(--green)">${inr(couponOff+shipOff+whsl)}</b></div>`:""}
+        ${couponBox()}
         <div class="gst-note">${ic("doc","ic-14")} Prices are <b>inclusive of GST</b>. Tax breakup (CGST + SGST) appears on your GST invoice with HSN codes.</div>
         <div class="sumrow total"><span>${t("total")}</span><b>${inr(total)}</b></div>
         <button class="btn btn-acc btn-lg btn-block" style="margin-top:14px" data-action="go-checkout">${t("checkout")} ${ic("chevR","ic-18")}</button>
@@ -537,6 +727,7 @@ function vOrders(){
           <div style="font-size:12.5px;color:var(--ink-3);margin-top:4px">${o.items.length} seller package${o.items.length>1?"s":""} · ${inr(tot)}</div>
         </div>
         <a class="btn btn-line btn-sm" href="#/order/${o.id}">${ic("truck","ic-14")} Track order</a>
+        <button class="btn btn-ghost btn-sm" data-action="reorder" data-id="${o.id}">${ic("redo","ic-14")} Reorder</button>
         <button class="btn btn-ghost btn-sm" data-action="invoice" data-id="${o.id}">${ic("doc","ic-14")} Invoice</button>
       </div>
     </div>`; }).join("")}
@@ -665,6 +856,17 @@ const SELLER_LISTINGS = [
   {name:"Tail Lamp Assembly — Right",   sku:"TL-33500",  price:3150, stock:2,  sync:"1 hr ago",   bb:true},
   {name:"Cabin Air Filter — Carbon",    sku:"CF-2740K",  price:649,  stock:0,  sync:"1 hr ago",   bb:false}
 ];
+/* deterministic demo series */
+function demoSeries(days, seed, base, spread){
+  const out = [];
+  let x = seed;
+  for(let i = 0; i < days; i++){
+    x = (x * 9301 + 49297) % 233280;
+    const wave = Math.sin(i / 4.2) * spread * .4;
+    out.push(Math.round(base + wave + (x / 233280) * spread));
+  }
+  return out;
+}
 function vSeller(){
   const done = S.accepted||[];
   const rows = SELLER_ROWS.filter(r => !done.includes(r.id));
@@ -702,6 +904,14 @@ function vSeller(){
           <div class="mini-gauge">${gauge(.92,"var(--blue)")}<div class="gv">92%</div><div class="gl">On-time dispatch</div></div>
           <div class="mini-gauge">${gauge(.41,"var(--acc)")}<div class="gv">41%</div><div class="gl">Buy Box win rate</div></div>
         </div></div>
+        <div class="pb" style="border-top:1px solid var(--line-2)">${ic("tag","ic-16")} <b>Category mix — units sold (30d)</b>
+        ${chartDonut([ {l:"Filters",v:38},{l:"Brakes",v:26},{l:"Electrical",v:14},{l:"Suspension",v:9},{l:"Lamps",v:7} ], {label:"Category mix", center:"94", sub:"units"})}</div>
+      </div>
+    </div>
+    <div class="dash-grid" style="margin-top:16px">
+      <div class="panel" style="grid-column:1/-1">
+        <div class="ph">${ic("speed","ic-16")} Revenue — last 14 days <span class="right" style="color:var(--green)">₹1.84L total · ▲ 12%</span></div>
+        <div class="pb" style="padding-bottom:6px">${chartBars(demoSeries(14, 77, 11500, 7200).map((v,i) => ({l: i%2===0 ? String(i+1) : "", v, t:"₹"+(v/1000).toFixed(1)+"k"})), {label:"Revenue last 14 days", h:180})}</div>
       </div>
     </div>
     <div class="dash-grid" style="margin-top:16px">
@@ -756,6 +966,9 @@ const ZERO_ROWS = [ ["wiper blade Nexon",34], ["turbo hose Ertiga",21], ["i20 fo
 const OPS_ROWS = [ ["Orders today",96],["Payment failures",6],["Seller acceptance (SLA)",94],["Dispatch delays",3],["Cancellations",5],["Returns raised",8],["Support backlog",21] ];
 function vAdmin(){
   const done = S.adminDone||[];
+  const gmvSeries = demoSeries(30, 41, 52000, 26000);
+  const topSellers = [...DEMO.sellers].map((s,i) => ({...s, gmv: Math.round(920000/(i+1.4))})).slice(0,6);
+  const maxG = topSellers[0].gmv;
   return `<div class="wrap dash">
     <div class="dash-head">
       <div><h1>Admin console</h1>
@@ -767,6 +980,12 @@ function vAdmin(){
       <div class="kpi g2"><span class="lbl">Orders</span><span class="val">1,240</span><span class="chg up">▲ 9% MTD</span></div>
       <div class="kpi g3"><span class="lbl">Active sellers</span><span class="val">34</span><span class="chg up">Target 25–40 by day 90</span></div>
       <div class="kpi g4"><span class="lbl">Live SKUs</span><span class="val">2,860</span><span class="chg up">Path to 5,000+</span></div>
+    </div>
+    <div class="dash-grid" style="margin-top:16px">
+      <div class="panel" style="grid-column:1/-1">
+        <div class="ph">${ic("speed","ic-16")} GMV trend — last 30 days <span class="right">${ic("doc","ic-14")} ₹ thousands / day</span></div>
+        <div class="pb">${chartArea(gmvSeries.map((v,i) => ({l:"Day "+(i+1), v, t:"₹"+(v/1000).toFixed(1)+"k"})), {label:"GMV trend 30 days", h:200})}</div>
+      </div>
     </div>
     <div class="dash-grid">
       <div class="panel">
@@ -805,6 +1024,60 @@ function vAdmin(){
         </table>
       </div>
     </div>
+    <div class="dash-grid" style="margin-top:16px">
+      <div class="panel" style="grid-column:1/-1">
+        <div class="ph">${ic("star","ic-16")} Top sellers — GMV leaderboard <span class="right">Last 30 days</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:11px">
+          ${topSellers.map((s,i) => `<div class="lb-row">
+            <span class="lb-rank r${i+1}">${i+1}</span>
+            <div style="flex:1;min-width:0"><b>${esc(s.name)}</b><small style="color:var(--ink-3)"> · ${esc(s.city)} · ★ ${s.rating}</small>
+              <div class="lb-track"><i style="width:${Math.round(s.gmv/maxG*100)}%"></i></div></div>
+            <b style="font-family:var(--disp)">₹${(s.gmv/100000).toFixed(2)}L</b>
+          </div>`).join("")}
+        </div>
+      </div>
+    </div>
     <div class="bb-note" style="margin-top:16px">${ic("doc","ic-14")} <b>Compliance notes:</b> GST TCS 0.5% shown anywhere in console is <b>indicative only</b> pending tax-adviser sign-off. Prohibited-parts list enforced on all refurbished listings: airbag modules, seat-belt pretensioners, used brake hydraulics. High-value refunds, bank changes and seller reinstatements require dual approval.</div>
+  </div>`;
+}
+
+/* ---------- WISHLIST ---------- */
+function vWishlist(){
+  const items = (S.wishlist||[]).map(part).filter(Boolean);
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Home</a> ${ic("chevR","ic-12")} <b>Wishlist</b></div>
+    <div class="sect-head" style="margin-top:4px"><div><h2 style="font-family:var(--disp);font-size:26px">${ic("heartOn","ic-22")} Wishlist</h2>
+      <p class="sub">${items.length} saved part${items.length!==1?"s":""} — price drops and stock alerts would appear here in production.</p></div>
+      ${items.length?`<button class="btn btn-acc btn-sm" data-action="wish-all-cart">${ic("cart","ic-14")} Add all to cart</button>`:""}</div>
+    ${items.length ? `<div class="p-grid">${items.map(card).join("")}</div>`
+      : `<div class="empty">${ic("heart","ic-22")}<b>Your wishlist is empty</b><p>Tap the heart on any part to save it here for later.</p><a class="btn btn-acc btn-sm" href="#/search">Browse catalogue</a></div>`}
+  </div>`;
+}
+
+/* ---------- COMPARE ---------- */
+function vCompare(){
+  const items = (S.compare||[]).map(part).filter(Boolean);
+  const v = veh(S.activeVeh);
+  const row = (label, cells) => `<tr><th>${label}</th>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+  return `<div class="wrap-n">
+    <div class="crumbs"><a href="#/home">Home</a> ${ic("chevR","ic-12")} <b>Compare</b></div>
+    <div class="sect-head" style="margin-top:4px"><div><h2 style="font-family:var(--disp);font-size:26px">${ic("scale","ic-22")} Compare parts</h2>
+      <p class="sub">Up to 3 parts side by side — fitment for your <b>${esc(v ? vehName(v) : "—")}</b> is highlighted.</p></div>
+      ${items.length?`<button class="btn btn-line btn-sm" data-action="cmp-clear">${ic("trash","ic-14")} Clear all</button>`:""}</div>
+    ${items.length ? `<div style="overflow-x:auto"><table class="cmp-table">
+      ${row("Part", items.map(p=>`<div class="cmp-art">${partPhoto(p)}</div><b style="font-size:13.5px">${esc(p.name)}</b><div><button class="rm" data-action="cmp" data-pid="${p.id}">${ic("x","ic-12")} Remove</button></div>`))}
+      ${row("Best price", items.map(p=>`<b style="font-family:var(--disp);font-size:17px;color:var(--acc)">${inr(Math.min(...p.offers.map(o=>o.price)))}</b> <small style="color:var(--ink-3)">MRP ${inr(p.mrp)}</small>`))}
+      ${row("Rating", items.map(p=>stars(p.rating,p.reviews)))}
+      ${row("Brand", items.map(p=>esc(p.brand)))}
+      ${row("OEM number", items.map(p=>esc(p.oem)))}
+      ${row("Category", items.map(p=>esc((DEMO.categories.find(c=>c.id===p.cat)||{}).name||"")))}
+      ${row("Fits your car", items.map(p=>{ const f=fitsVeh(p,v); return f.fit?`<span class="badge b-green">${ic("check","ic-14")} Fits</span>`:f.why==="fuel"?`<span class="badge b-gold">${ic("x","ic-14")} ${esc(p.fuel)} only</span>`:`<span class="badge b-gray">${ic("x","ic-14")} Not listed</span>`; }))}
+      ${row("Offers", items.map(p=>`${p.offers.length} sellers`))}
+      ${row("Fastest delivery", items.map(p=>`${Math.min(...p.offers.map(o=>o.eta))} day${Math.min(...p.offers.map(o=>o.eta))>1?"s":""}`))}
+      ${row("Warranty", items.map(p=>esc(p.warranty)))}
+      ${row("Conditions", items.map(p=>[...new Set(p.offers.map(o=>o.cond))].join(" + ")))}
+      ${row("Buy", items.map(p=>`<a class="btn btn-acc btn-sm" href="#/product/${p.id}" style="width:100%">View offers</a>`))}
+    </table></div>`
+    : `<div class="empty">${ic("scale","ic-22")}<b>Nothing to compare yet</b><p>Tap the balance icon on any part card to add it here (up to 3).</p><a class="btn btn-acc btn-sm" href="#/search">Browse catalogue</a></div>`}
   </div>`;
 }

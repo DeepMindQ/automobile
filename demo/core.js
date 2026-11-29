@@ -22,7 +22,7 @@ function defaultState(){
     pay:"UPI", newFlag:false,
     totals:{ items:o.items.reduce((a,b)=>a+b.price*b.qty,0) }
   }));
-  return { lang:"en", role:"buyer", activeVeh:"v1", saved:["v1"], garageVeh:[], cart:[], orders, checkout:null, ribbon:true, accepted:[], rejected:[], adminDone:[] };
+  return { lang:"en", role:"buyer", activeVeh:"v1", saved:["v1"], garageVeh:[], cart:[], orders, checkout:null, ribbon:true, accepted:[], rejected:[], adminDone:[], wishlist:[], compare:[], recent:[], coupon:null };
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
@@ -91,7 +91,21 @@ const ICONS = {
   speed:P("M5 17a8 8 0 1 1 14 0M12 12l3.5-3.5")+`<circle cx="12" cy="14" r="1.5" fill="currentColor"/>`,
   eye:P("M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"),
   image:P("M4 5.5h16A1.5 1.5 0 0 1 21.5 7v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5Z")+P("m3.5 16 4.5-4 3.5 3 4-3.5 5.5 4.5")+`<circle cx="15.5" cy="9.5" r="1.6" fill="currentColor"/>`,
-  cash:P("M3 7h18v10H3zm9 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 10h.01M18 14h.01")
+  cash:P("M3 7h18v10H3zm9 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 10h.01M18 14h.01"),
+  heart:P("M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9Z"),
+  heartOn:`<path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9Z" fill="currentColor"/>`,
+  scale:P("M12 4v16M6 20h12M12 6l-6 3 1.6 4.4A3.4 3.4 0 0 0 12 12M12 6l6 3-1.6 4.4A3.4 3.4 0 0 1 12 12"),
+  chat:P("M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H6a2 2 0 0 1-2-2Z"),
+  send:P("M4 12 20 4l-3.4 16-4.2-5.4L4 12Zm8.4 2.6L20 4"),
+  engine:P("M7 8h6l2 3h3v6h-3l-2 2H8l-2-2H4v-7h3Zm9 3h4M5 8V5h3v3m-3 0v9"),
+  snow:P("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 7l2.5-2.5M12 7 9.5 4.5M12 17l2.5 2.5M12 17l-2.5 2.5"),
+  wiper:P("M4 18a8 8 0 0 1 16 0M12 10a10.5 10.5 0 0 1 8 3.5M12 10a10.5 10.5 0 0 0-8 3.5M12 4.5v3"),
+  wheel:P("M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 13 6 7m6 6 6-6m-6 6v7"),
+  coupon:P("M4 8V6h16v2a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4v0a2 2 0 0 0 0-4Zm5-2v12M9 12h.01"),
+  flame:P("M12 3c1 3-2 4-2 7a2.2 2.2 0 0 0 4.4 0c0-1-.6-1.8-.6-1.8S16 10 16 12.6A4.4 4.4 0 0 1 7 13c0-4 4-5.4 5-10Z"),
+  top:P("M12 19V5m0 0L6 11m12-6-6 6"),
+  redo:P("M20 8a8 8 0 1 0 .6 5M20 3v5h-5"),
+  quote:P("M8 6C5.5 7.5 4 9.8 4 13v5h6v-6H7c0-2 1-3.4 3-4.4L8 6Zm10 0c-2.5 1.5-4 3.8-4 7v5h6v-6h-3c0-2 1-3.4 3-4.4L18 6Z")
 };
 function ic(name, cls){ return `<svg viewBox="0 0 24 24" class="ic ${cls||""}" aria-hidden="true">${ICONS[name]||""}</svg>`; }
 
@@ -159,6 +173,29 @@ function prodArt(cat){
       <rect x="27" y="25" width="66" height="42" rx="7" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 4"/>
       ${[0,1,2].map(r=>[0,1,2,3,4].map(cQ=>`<circle cx="${41+cQ*10}" cy="${35+r*11}" r="1.9" fill="${INK}" opacity=".55"/>`).join("")).join("")}
       <path d="M27 60c8 0 12-8 20-8" fill="none" stroke="${ACC2}" stroke-width="2.2" stroke-linecap="round" opacity=".6"/></svg>`;
+    case "engine": return `<svg viewBox="0 0 120 90" aria-hidden="true">
+      ${s("M34 36h24l8 10h12v22H62l-8 8H40l-8-8H22V46h12z",2.5)}
+      ${s("M34 36V28h10v8M86 46h12M86 54h8",2)}
+      ${[44,52,60,68].map(x=>s(`M${x} 46v16`,1.6)).join("")}
+      <circle cx="102" cy="50" r="6" fill="none" stroke="${ACC2}" stroke-width="2.2"/>
+      <rect x="18" y="44" width="8" height="14" rx="2" fill="${SOFT}" stroke="${INK}" stroke-width="2"/></svg>`;
+    case "ac": return `<svg viewBox="0 0 120 90" aria-hidden="true">
+      <circle cx="52" cy="45" r="26" fill="none" stroke="${INK}" stroke-width="2.5"/>
+      <circle cx="52" cy="45" r="8" fill="${SOFT}" stroke="${INK}" stroke-width="2.2"/>
+      ${[0,60,120,180,240,300].map(a=>{const r=a*Math.PI/180;return `<line x1="${52+Math.cos(r)*10}" y1="${45+Math.sin(r)*10}" x2="${52+Math.cos(r)*23}" y2="${45+Math.sin(r)*23}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`}).join("")}
+      ${s("M88 28c8 6 8 28 0 34M94 22c12 9 12 37 0 46",2.2)}
+      ${s("M30 20c-6 4-6 10 0 14",1.6)}</svg>`;
+    case "wipers": return `<svg viewBox="0 0 120 90" aria-hidden="true">
+      ${s("M18 68a42 42 0 0 1 84 0",2.5)}
+      ${s("M28 68a32 32 0 0 1 40-30",2.5)}
+      ${s("M36 68a24 24 0 0 1 30-22",2.5)}
+      ${s("M60 68V46l38-16",2)}
+      <circle cx="60" cy="68" r="5" fill="${SOFT}" stroke="${INK}" stroke-width="2.2"/>
+      <path d="M96 50l4 8" stroke="${ACC2}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    case "steering": return `<svg viewBox="0 0 120 90" aria-hidden="true">
+      ${c(60,45,30)}${c(60,45,10,2.2)}
+      ${[90,210,330].map(a=>{const r=a*Math.PI/180;return `<line x1="${60+Math.cos(r)*12}" y1="${45+Math.sin(r)*12}" x2="${60+Math.cos(r)*28}" y2="${45+Math.sin(r)*28}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`}).join("")}
+      ${[0,1,2,3].map(i=>{const r=(i*90+20)*Math.PI/180;return `<circle cx="${60+Math.cos(r)*20}" cy="${45+Math.sin(r)*20}" r="2.2" fill="${ACC2}" opacity=".8"/>`}).join("")}</svg>`;
     default: return `<svg viewBox="0 0 120 90" aria-hidden="true">${c(60,45,26)}${s("M48 45h24M60 33v24",2)}</svg>`;
   }
 }
@@ -201,11 +238,122 @@ function condBadge(cond, grade){
   if(cond === "REFURB") return `<span class="badge b-gold">${ic("wrench")} Refurb · Grade ${grade||"A"}</span>`;
   return "";
 }
+/* ---------- fitment engine ----------
+   Works for pilot vehicles (fit: ["v1"…]) AND any carDB vehicle added by the
+   user (fm: ["Make|Model"]). Legacy fit ids are expanded to make|model so old
+   parts match newly-added cars of the same model line. Optional p.fuel makes
+   a part fuel-specific (e.g. diesel-only filters). */
+function fitsVeh(p, v){
+  if(!v) return { fit:false, why:"noveh" };
+  if(p.universal) return { fit:true, universal:true };
+  const mm = v.make + "|" + v.model;
+  let ok = false;
+  if(Array.isArray(p.fit) && p.fit.includes(v.id)) ok = true;
+  if(Array.isArray(p.fm) && p.fm.includes(mm)) ok = true;
+  if(Array.isArray(p.fit)) for(const fid of p.fit){
+    const fv = DEMO.vehicles.find(x => x.id === fid);
+    if(fv && fv.make + "|" + fv.model === mm) ok = true;
+  }
+  if(ok && p.fuel && v.fuel !== p.fuel) return { fit:false, why:"fuel" };
+  return { fit:ok };
+}
 function fitsActive(p){
-  if(p.universal) return { fit:true, label:"Universal fit", cls:"b-blue" };
   const v = veh(S.activeVeh);
-  if(v && p.fit && p.fit.includes(v.id)) return { fit:true, label:`Fits ${v.model} '${String(v.year).slice(2)}`, cls:"b-green" };
+  const r = fitsVeh(p, v);
+  if(r.universal) return { fit:true, label:"Universal fit", cls:"b-blue" };
+  if(r.fit) return { fit:true, label:`Fits ${v.model} '${String(v.year).slice(2)}`, cls:"b-green" };
+  if(r.why === "fuel") return { fit:false, label:`${v.fuel} variant not listed`, cls:"b-gold" };
   return { fit:false, label:"Check fitment", cls:"b-gray" };
+}
+
+/* ---------- deterministic reviews ---------- */
+function partReviews(p){
+  if(p._rev) return p._rev;
+  const seed = [...p.id].reduce((a,c) => a + c.charCodeAt(0), 0);
+  const names = DEMO.reviewNames, txt = DEMO.reviewTexts;
+  const n = 3 + seed % 3;
+  const out = [];
+  for(let i = 0; i < n; i++){
+    const star = i === 0 ? Math.round(p.rating)
+      : i === 1 ? Math.max(3, Math.round(p.rating) - 1)
+      : 3 + ((seed + i*7) % 3);
+    const bank = txt[Math.min(5, Math.max(3, star))] || txt[4];
+    const days = 6 + ((seed*3 + i*11) % 160);
+    out.push({ name:names[(seed + i*5) % names.length], stars:Math.min(5, star),
+      text:bank[(seed + i*3) % bank.length], days, verified:true,
+      helpful:2 + ((seed + i*13) % 24) });
+  }
+  p._rev = out; return out;
+}
+function ratingDist(p){
+  const r5 = Math.round((p.rating >= 4.5 ? .68 : p.rating >= 4 ? .58 : .48) * 100);
+  const r4 = Math.round(.22 * (100 - r5)); const r3 = Math.round(.5 * (100 - r5 - r4));
+  const r2 = Math.round(.6 * (100 - r5 - r4 - r3)); const r1 = 100 - r5 - r4 - r3 - r2;
+  return [r5, r4, r3, r2, r1];
+}
+
+/* ---------- coupons ---------- */
+function couponCalc(code, totals){
+  const c = (DEMO.coupons||[]).find(x => x.code === code);
+  if(!c) return { ok:false, msg:"Invalid coupon code" };
+  const items = totals.items, freight = totals.freight;
+  const base = items;
+  if(base < c.min) return { ok:false, msg:`Add ${inr(c.min - base)} more to use ${c.code}` };
+  let off = 0, shipOff = 0;
+  if(c.pct) off = Math.min(Math.round(base * c.pct / 100), c.cap || Infinity);
+  if(c.flat) off = c.flat;
+  if(c.ship) shipOff = freight;
+  return { ok:true, off, shipOff, code:c.code, label:c.label };
+}
+
+/* ---------- SVG chart builders (no libraries) ---------- */
+function chartBars(data, opts){
+  opts = opts || {};
+  const W = opts.w || 560, H = opts.h || 170, pad = 26;
+  const max = Math.max(...data.map(d => d.v), 1);
+  const bw = (W - pad*2) / data.length;
+  const bars = data.map((d,i) => {
+    const h = (d.v / max) * (H - pad*1.6);
+    const x = pad + i*bw + bw*.18, y = H - pad*.7 - h;
+    return `<g class="cbar"><title>${esc(d.l)}: ${esc(String(d.t || d.v))}</title>
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="3.5" fill="url(#gbar)" style="--i:${i}"></rect>
+      ${d.l ? `<text x="${(x + bw*.32).toFixed(1)}" y="${H - pad*.32}" text-anchor="middle">${esc(d.l)}</text>` : ""}</g>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(opts.label||"bar chart")}" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6A2B"/><stop offset="1" stop-color="#E8590C"/></linearGradient></defs>
+    ${bars}</svg>`;
+}
+function chartArea(data, opts){
+  opts = opts || {};
+  const W = opts.w || 560, H = opts.h || 190, pad = 30;
+  const max = Math.max(...data.map(d => d.v), 1), min = Math.min(...data.map(d => d.v));
+  const X = i => pad + i * ((W - pad*2) / (data.length - 1));
+  const Y = v => H - pad*.8 - ((v - min) / (max - min || 1)) * (H - pad*1.7);
+  const pts = data.map((d,i) => `${X(i).toFixed(1)},${Y(d.v).toFixed(1)}`).join(" ");
+  const dots = data.map((d,i) => `<g><title>${esc(d.l)}: ${esc(String(d.t || d.v))}</title><circle cx="${X(i).toFixed(1)}" cy="${Y(d.v).toFixed(1)}" r="3" fill="#fff" stroke="#E8590C" stroke-width="2"/></g>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart chart-area" role="img" aria-label="${esc(opts.label||"trend chart")}" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="garea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(232,89,12,.30)"/><stop offset="1" stop-color="rgba(232,89,12,.02)"/></linearGradient></defs>
+    <path d="M${pad},${H - pad*.8} L${pts.replaceAll(" ", " L")} L${X(data.length-1).toFixed(1)},${H - pad*.8} Z" fill="url(#garea)"/>
+    <polyline points="${pts}" fill="none" stroke="#E8590C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}</svg>`;
+}
+function chartDonut(items, opts){
+  opts = opts || {};
+  const total = items.reduce((a,b) => a + b.v, 0) || 1;
+  const colors = ["#E8590C","#1F6FEB","#0B8457","#DC6803","#7C3AED","#0E7490"];
+  let a0 = -Math.PI/2, segs = "";
+  items.forEach((it,i) => {
+    const a1 = a0 + (it.v / total) * Math.PI * 2;
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const [x0,y0] = [60 + Math.cos(a0)*44, 60 + Math.sin(a0)*44];
+    const [x1,y1] = [60 + Math.cos(a1)*44, 60 + Math.sin(a1)*44];
+    segs += `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A44,44 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="16"><title>${esc(it.l)}: ${it.v}</title></path>`;
+    a0 = a1;
+  });
+  const legend = items.map((it,i) => `<span class="dleg"><i style="background:${colors[i % colors.length]}"></i>${esc(it.l)} <b>${Math.round(it.v/total*100)}%</b></span>`).join("");
+  return `<div class="donut-wrap"><svg viewBox="0 0 120 120" class="donut" role="img" aria-label="${esc(opts.label||"distribution")}">${segs}<text x="60" y="57" text-anchor="middle" class="dt">${opts.center || total}</text><text x="60" y="72" text-anchor="middle" class="dl2">${esc(opts.sub || "")}</text></svg><div class="dleg-wrap">${legend}</div></div>`;
 }
 
 /* ================= LOCALIZATION ENGINE (DOM post-render pass) =================
@@ -308,6 +456,30 @@ function _confetti(){
   setTimeout(() => wrap.remove(), 3600);
 }
 
+/* ---------- motion extras: fly-to-cart, tilt, parallax, back-to-top ---------- */
+function _flyToCart(fromEl){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cart = $("#navCart"); if(!cart || !fromEl) return;
+  const f = fromEl.getBoundingClientRect(), t = cart.getBoundingClientRect();
+  const ghost = document.createElement("div");
+  ghost.className = "fly-item";
+  ghost.style.left = f.left + f.width/2 - 17 + "px";
+  ghost.style.top = f.top + f.height/2 - 17 + "px";
+  const dx = t.left + t.width/2 - (f.left + f.width/2), dy = t.top + t.height/2 - (f.top + f.height/2);
+  ghost.style.setProperty("--dx", dx + "px");
+  ghost.style.setProperty("--dy", dy + "px");
+  document.body.appendChild(ghost);
+  setTimeout(() => ghost.remove(), 720);
+}
+function _tilt(el, e){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || e.pointerType === "touch") return;
+  const r = el.getBoundingClientRect();
+  const rx = ((e.clientY - r.top) / r.height - .5) * -5;
+  const ry = ((e.clientX - r.left) / r.width - .5) * 5;
+  el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+}
+function _tiltOff(el){ el.style.transform = ""; }
+
 /* called after every render — wires up all motion */
 function enhance(){
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -360,6 +532,44 @@ function enhance(){
 
   /* ripples on buttons */
   $$(".btn:not([data-rip])").forEach(b => { b.dataset.rip = "1"; b.addEventListener("pointerdown", _ripple); });
+
+  /* card tilt + shine (desktop pointers only) */
+  $$(".p-card, .cat-tile, .veh-card").forEach(c => {
+    if(c.dataset.tilt) return; c.dataset.tilt = "1";
+    c.addEventListener("pointermove", e => _tilt(c, e));
+    c.addEventListener("pointerleave", () => _tiltOff(c));
+  });
+
+  /* parallax orbs in hero */
+  const hero = $(".hero");
+  if(hero && !reduced){
+    const orbs = $(".hero-orbs");
+    if(orbs){
+      hero.onpointermove = e => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+        orbs.style.transform = `translate(${x*26}px,${y*18}px)`;
+      };
+    }
+  }
+
+  /* back-to-top FAB */
+  const fab = $("#toTop");
+  if(fab){
+    const ring = fab.querySelector(".ring-fg");
+    const upd = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, scrollY/max) : 0;
+      fab.classList.toggle("show", scrollY > 520);
+      if(ring) ring.style.strokeDashoffset = String(75.4 - p*75.4);
+    };
+    if(!window._fabWired){ window._fabWired = true; addEventListener("scroll", upd, { passive:true }); }
+    upd();
+  }
+
+  /* bar chart grow-in when visible */
+  $$(".chart rect").forEach(r => { r.classList.add("grow"); });
 
   /* hero typewriter */
   const hq = $("#heroQ");

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0B1D33">
 <title>SparesHub — Car Spare Parts Marketplace | Pune, India</title>
-<meta name="description" content="SparesHub demo prototype: India's multi-vendor car spare parts marketplace. Genuine, OES and certified refurbished parts with guaranteed fitment.">
+<meta name="description" content="SparesHub demo prototype: India's multi-vendor car spare parts marketplace. 71 parts across 14 categories, 106 car models, genuine/OES/certified-refurbished parts with guaranteed fitment. Wishlist, compare, coupons, reviews and live chat.">
 <meta property="og:title" content="SparesHub — Car Spare Parts Marketplace">
 <meta property="og:description" content="Multi-vendor car spare parts marketplace demo. The right part, guaranteed to fit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1D33'/%3E%3Cpath d='M10 17.5a6 6 0 0 1 12 0' fill='none' stroke='%23F4531D' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='18' r='2.6' fill='%23F4531D'/%3E%3Cpath d='M16 20.6V25' stroke='%23F4531D' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -59,6 +59,12 @@
         <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 8.5 12 4l8 4.5m-16 0v7L12 20l8-4.5v-7M4 8.5 12 13m8-4.5L12 13m0 7V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="navOrdersLbl">Orders</span>
       </a>
+      <a href="#/wishlist" class="nav-ico" id="navWish" title="Wishlist">
+        <span class="cart-badge-wrap">
+          <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b class="cart-count" id="wishCount" hidden>0</b>
+        </span>
+      </a>
       <a href="#/cart" class="nav-ico" title="Cart">
         <span class="cart-badge-wrap">
           <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 5h2l2.2 10.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20.6 9H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg>
@@ -97,7 +103,7 @@
       <p class="foot-tag">The right part.<br>Guaranteed to fit.</p>
       <p class="foot-note">Multi-vendor marketplace for car spare parts — Maharashtra pilot (Pune &amp; PCMC). English, हिंदी and मराठी supported.</p>
     </div>
-    <div class="foot-col"><h4>Shop</h4><a href="#/search">All categories</a><a href="#/search?cat=filters">Filters</a><a href="#/search?cat=brakes">Brakes</a><a href="#/search?cat=lamps">Lamps</a><a href="#/rfq">Request a part</a></div>
+    <div class="foot-col"><h4>Shop</h4><a href="#/search">All categories</a><a href="#/search?cat=filters">Filters</a><a href="#/search?cat=brakes">Brakes</a><a href="#/search?cat=engine">Engine &amp; cooling</a><a href="#/wishlist">Wishlist</a><a href="#/compare">Compare parts</a><a href="#/rfq">Request a part</a></div>
     <div class="foot-col"><h4>Partners</h4><a href="#/seller">Seller portal</a><a href="#/garage">Garage accounts</a><a href="#/admin">Admin console</a></div>
     <div class="foot-col"><h4>Company</h4><a href="#/home#how">How SparesHub works</a><a href="#/home#trust">Fitment guarantee</a><a href="#/rfq">Support</a></div>
   </div>
@@ -109,6 +115,44 @@
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 <div class="modal-root" id="modalRoot"></div>
+
+<!-- compare tray -->
+<div class="cmp-tray" id="cmpTray" hidden></div>
+
+<!-- chat widget -->
+<div class="chat-wrap">
+  <div class="chat-panel" id="chatPanel" hidden role="dialog" aria-label="Chat support">
+    <div class="ch-head">
+      <span class="ch-ava"><svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="ch-t"><b>SparesHub Support</b><small><i class="dot"></i> Online — replies instantly</small></span>
+      <button class="ch-x" data-action="chat-toggle" aria-label="Close chat">✕</button>
+    </div>
+    <div class="ch-body" id="chatBody"></div>
+    <div class="ch-quick">
+      <button data-action="chat-quick" data-q="Track my order">Track my order</button>
+      <button data-action="chat-quick" data-q="Fitment help">Fitment help</button>
+      <button data-action="chat-quick" data-q="Any coupons?">Coupons</button>
+      <button data-action="chat-quick" data-q="Talk to a human">Talk to a human</button>
+    </div>
+    <div class="ch-in">
+      <input id="chatIn" type="text" placeholder="Type your message…" autocomplete="off">
+      <button class="ch-send" data-action="chat-send" aria-label="Send message"><svg viewBox="0 0 24 24" class="ic ic-18"><path d="M4 12 20 4l-3.4 16-4.2-5.4L4 12Zm8.4 2.6L20 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <button class="chat-fab" id="chatFab" data-action="chat-toggle" aria-label="Chat support">
+    <svg class="ic-b" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <svg class="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<!-- back to top -->
+<button class="to-top" id="toTop" data-action="go-top" aria-label="Back to top">
+  <svg viewBox="0 0 28 28" class="ring">
+    <circle class="ring-bg" cx="14" cy="14" r="12"/>
+    <circle class="ring-fg" cx="14" cy="14" r="12"/>
+  </svg>
+  <svg viewBox="0 0 24 24" class="ic ic-14 arrow"><path d="M12 19V5m0 0L6 11m12-6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
 
 <script src="data.js"></script>
 <script src="core.js"></script>

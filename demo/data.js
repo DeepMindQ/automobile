@@ -13,18 +13,43 @@ vehicles: [
   {id:"v6", make:"Toyota",        model:"Glanza",year:2021, fuel:"Petrol", variant:"V",     plate:"MH 12 KL 3306"}
 ],
 
+/* Cascading vehicle database — powers Add Vehicle dropdowns and model-level fitment */
+carDB: {
+  "Maruti Suzuki":[{m:"Alto K10",y:[2010,2026],f:["Petrol", "CNG"],v:["LX", "VXi", "VXi AGS", "ZXI+"]},{m:"WagonR",y:[2005,2026],f:["Petrol", "CNG"],v:["LXi", "VXi", "ZXi", "ZXI+ AGS"]},{m:"Celerio",y:[2014,2026],f:["Petrol", "CNG"],v:["LXi", "VXi", "ZXi", "ZXi (O)"]},{m:"Swift",y:[2005,2026],f:["Petrol", "Diesel", "CNG"],v:["LXi", "VXi", "ZXi", "ZXi+", "ZXi+ AGS"]},{m:"Dzire",y:[2008,2026],f:["Petrol", "Diesel", "CNG"],v:["LXi", "VXi", "ZXi", "ZXi+"]},{m:"Baleno",y:[2015,2026],f:["Petrol", "Diesel", "CNG"],v:["Sigma", "Delta", "Zeta", "Alpha"]},{m:"Ignis",y:[2017,2026],f:["Petrol"],v:["Sigma", "Delta", "Zeta", "Alpha"]},{m:"S-Presso",y:[2019,2026],f:["Petrol", "CNG"],v:["STD", "LXI", "VXI", "VXI+"]},{m:"Fronx",y:[2023,2026],f:["Petrol", "CNG"],v:["Sigma", "Delta", "Delta+", "Zeta", "Alpha"]},{m:"Ertiga",y:[2012,2026],f:["Petrol", "Diesel", "CNG"],v:["LXi", "VXi", "ZXi", "ZXi+"]},{m:"XL6",y:[2019,2026],f:["Petrol", "CNG"],v:["Zeta", "Alpha"]},{m:"Brezza",y:[2016,2026],f:["Petrol", "Diesel"],v:["LXi", "VXi", "ZXi", "ZXi+"]},{m:"Ciaz",y:[2014,2026],f:["Petrol", "Diesel"],v:["Sigma", "Delta", "Zeta", "Alpha"]},{m:"Eeco",y:[2010,2026],f:["Petrol", "CNG"],v:["5-STR", "7-STR", "Cargo"]},{m:"Grand Vitara",y:[2022,2026],f:["Petrol", "Hybrid"],v:["Smart", "Delta", "Zeta", "Alpha"]},{m:"Jimny",y:[2023,2026],f:["Petrol"],v:["Zeta", "Alpha"]}],
+  "Hyundai":[{m:"Santro",y:[2018,2026],f:["Petrol", "CNG"],v:["Dlite", "Magna", "Sportz", "Asta"]},{m:"Grand i10 Nios",y:[2019,2026],f:["Petrol", "Diesel", "CNG"],v:["Era", "Magna", "Sportz", "Asta"]},{m:"i20",y:[2010,2026],f:["Petrol", "Diesel"],v:["Magna", "Sportz", "Asta", "Asta (O)"]},{m:"Aura",y:[2020,2026],f:["Petrol", "Diesel", "CNG"],v:["E", "S", "SX", "SX (O)"]},{m:"Verna",y:[2007,2026],f:["Petrol", "Diesel"],v:["S", "SX", "SX (O)", "Turbo SX"]},{m:"Venue",y:[2019,2026],f:["Petrol", "Diesel"],v:["E", "S", "SX", "SX (O)"]},{m:"Creta",y:[2015,2026],f:["Petrol", "Diesel"],v:["E", "S", "SX", "SX (O)"]},{m:"Alcazar",y:[2021,2026],f:["Petrol", "Diesel"],v:["Prestige", "Platinum", "Signature"]},{m:"Tucson",y:[2016,2026],f:["Petrol", "Diesel"],v:["GL", "GL (O)", "GLS"]},{m:"Exter",y:[2023,2026],f:["Petrol", "CNG"],v:["EX", "S", "SX", "SX (O)"]},{m:"Elantra",y:[2012,2022],f:["Petrol", "Diesel"],v:["S", "SX", "SX (O)"]}],
+  "Tata":[{m:"Tiago",y:[2016,2026],f:["Petrol", "Diesel", "CNG", "Electric"],v:["XE", "XM", "XZ", "XZ+"]},{m:"Tigor",y:[2017,2026],f:["Petrol", "Diesel", "CNG", "Electric"],v:["XE", "XM", "XZ", "XZ+"]},{m:"Altroz",y:[2020,2026],f:["Petrol", "Diesel", "CNG"],v:["XE", "XM", "XZ", "XZ+"]},{m:"Punch",y:[2021,2026],f:["Petrol", "CNG", "Electric"],v:["Pure", "Adventure", "Accomplished"]},{m:"Nexon",y:[2017,2026],f:["Petrol", "Diesel", "Electric"],v:["XE", "XM", "XZ", "XZ+", "XZ+ LUX"]},{m:"Harrier",y:[2019,2026],f:["Diesel"],v:["XZ", "XZ+", "XZA+", "Dark Edition"]},{m:"Safari",y:[2021,2026],f:["Diesel"],v:["XE", "XM", "XZ", "XZ+"]},{m:"Zest",y:[2014,2023],f:["Petrol", "Diesel"],v:["XE", "XM", "XMS", "XZ"]},{m:"Bolt",y:[2014,2020],f:["Petrol", "Diesel"],v:["XE", "XM", "XZ"]}],
+  "Mahindra":[{m:"Bolero",y:[2005,2026],f:["Diesel"],v:["B4", "B6", "Neo"]},{m:"Bolero Neo",y:[2021,2026],f:["Diesel"],v:["N4", "N8", "N10"]},{m:"XUV300",y:[2019,2026],f:["Petrol", "Diesel"],v:["W4", "W6", "W8", "W8 (O)"]},{m:"XUV700",y:[2021,2026],f:["Petrol", "Diesel"],v:["MX", "AX3", "AX5", "AX7"]},{m:"Scorpio Classic",y:[2005,2026],f:["Diesel"],v:["S", "S11", "S11 AT"]},{m:"Scorpio-N",y:[2022,2026],f:["Petrol", "Diesel"],v:["Z2", "Z4", "Z6", "Z8"]},{m:"Thar",y:[2010,2026],f:["Petrol", "Diesel"],v:["AX", "LX", "4x4"]},{m:"KUV100",y:[2016,2023],f:["Petrol", "Diesel"],v:["K2", "K4", "K6", "K8"]},{m:"Marazzo",y:[2018,2026],f:["Diesel"],v:["M2", "M4", "M6", "M8"]},{m:"XUV400",y:[2023,2026],f:["Electric"],v:["EC", "EL", "EL Pro"]}],
+  "Honda":[{m:"Brio",y:[2011,2020],f:["Petrol"],v:["E", "S", "V", "VX"]},{m:"Amaze",y:[2013,2026],f:["Petrol", "Diesel"],v:["E", "S", "V", "VX"]},{m:"Jazz",y:[2009,2023],f:["Petrol"],v:["E", "S", "V", "VX"]},{m:"City",y:[1998,2026],f:["Petrol", "Diesel"],v:["SV", "V", "VX", "ZX"]},{m:"WR-V",y:[2017,2024],f:["Petrol", "Diesel"],v:["S", "V", "VX"]},{m:"Elevate",y:[2023,2026],f:["Petrol"],v:["SV", "V", "VX", "ZX"]},{m:"Civic",y:[2006,2023],f:["Petrol", "Diesel"],v:["V", "VX", "ZX"]},{m:"CR-V",y:[2007,2023],f:["Petrol", "Diesel", "Hybrid"],v:["2WD", "4WD"]}],
+  "Toyota":[{m:"Etios",y:[2010,2020],f:["Petrol", "Diesel"],v:["J", "G", "V", "VX"]},{m:"Glanza",y:[2019,2026],f:["Petrol", "CNG"],v:["G", "V", "S"]},{m:"Urban Cruiser",y:[2020,2024],f:["Petrol"],v:["Mid", "High", "Premium"]},{m:"Urban Cruiser Hyryder",y:[2022,2026],f:["Petrol", "Hybrid"],v:["S", "G", "V"]},{m:"Rumion",y:[2023,2026],f:["Petrol", "CNG"],v:["S", "G", "V"]},{m:"Innova",y:[2005,2016],f:["Petrol", "Diesel"],v:["G", "VX", "ZX"]},{m:"Innova Crysta",y:[2016,2026],f:["Petrol", "Diesel"],v:["G", "VX", "ZX"]},{m:"Fortuner",y:[2009,2026],f:["Petrol", "Diesel"],v:["4x2", "4x4", "Legender"]},{m:"Corolla Altis",y:[2008,2021],f:["Petrol", "Diesel"],v:["G", "GL", "VL"]},{m:"Camry Hybrid",y:[2013,2026],f:["Hybrid"],v:["2.5 Hybrid"]}],
+  "Kia":[{m:"Seltos",y:[2019,2026],f:["Petrol", "Diesel"],v:["HTE", "HTK", "HTX", "HTK+", "GTX+"]},{m:"Sonet",y:[2020,2026],f:["Petrol", "Diesel"],v:["HTE", "HTK", "HTX", "GTX+"]},{m:"Carens",y:[2022,2026],f:["Petrol", "Diesel"],v:["Premium", "Prestige", "Luxury"]},{m:"Carnival",y:[2020,2026],f:["Diesel"],v:["Premium", "Prestige", "Limousine"]},{m:"EV6",y:[2022,2026],f:["Electric"],v:["GT Line", "GT Line AWD"]}],
+  "MG":[{m:"Hector",y:[2019,2026],f:["Petrol", "Diesel", "Hybrid"],v:["Style", "Super", "Sharp"]},{m:"Astor",y:[2021,2026],f:["Petrol"],v:["Style", "Super", "Sharp"]},{m:"ZS EV",y:[2020,2026],f:["Electric"],v:["Excite", "Exclusive"]},{m:"Gloster",y:[2020,2026],f:["Diesel"],v:["Super", "Sharp", "Savvy"]},{m:"Comet",y:[2023,2026],f:["Electric"],v:["Pace", "Play", "Plush"]}],
+  "Volkswagen":[{m:"Polo",y:[2010,2022],f:["Petrol", "Diesel"],v:["Comfortline", "Highline", "GT TSI"]},{m:"Vento",y:[2010,2022],f:["Petrol", "Diesel"],v:["Comfortline", "Highline", "Topline"]},{m:"Virtus",y:[2022,2026],f:["Petrol"],v:["Comfortline", "Highline", "GT"]},{m:"Taigun",y:[2021,2026],f:["Petrol"],v:["Comfortline", "Highline", "Topline"]}],
+  "Skoda":[{m:"Rapid",y:[2011,2021],f:["Petrol", "Diesel"],v:["Rider", "Ambition", "Style"]},{m:"Slavia",y:[2022,2026],f:["Petrol"],v:["Active", "Ambition", "Style"]},{m:"Kushaq",y:[2021,2026],f:["Petrol"],v:["Active", "Ambition", "Style"]},{m:"Kylaq",y:[2024,2026],f:["Petrol"],v:["Classic", "Signature", "Prestige"]},{m:"Octavia",y:[2010,2023],f:["Petrol", "Diesel"],v:["Ambition", "Style", "RS"]},{m:"Superb",y:[2010,2026],f:["Petrol", "Diesel"],v:["Ambition", "Style", "L&K"]}],
+  "Renault":[{m:"Kwid",y:[2015,2026],f:["Petrol"],v:["STD", "RXT", "Climber"]},{m:"Triber",y:[2019,2026],f:["Petrol"],v:["RXE", "RXS", "RXT"]},{m:"Kiger",y:[2021,2026],f:["Petrol"],v:["RXE", "RXS", "RXT"]},{m:"Duster",y:[2012,2023],f:["Petrol", "Diesel"],v:["RXE", "RXS", "RXZ"]}],
+  "Nissan":[{m:"Magnite",y:[2020,2026],f:["Petrol"],v:["XE", "XL", "XV", "XV Premium"]},{m:"Kicks",y:[2019,2025],f:["Petrol", "Diesel"],v:["XL", "XV", "XV Premium"]},{m:"Sunny",y:[2011,2019],f:["Petrol", "Diesel"],v:["XE", "XL", "XV"]}],
+  "Datsun":[{m:"GO",y:[2014,2020],f:["Petrol"],v:["D", "A", "T"]},{m:"GO+",y:[2014,2020],f:["Petrol"],v:["D", "A", "T"]},{m:"redi-GO",y:[2016,2020],f:["Petrol"],v:["D", "A", "T"]}],
+  "Ford":[{m:"Figo",y:[2010,2023],f:["Petrol", "Diesel"],v:["Ambiente", "Titanium", "Titanium+"]},{m:"EcoSport",y:[2013,2023],f:["Petrol", "Diesel"],v:["Ambiente", "Titanium", "Titanium+"]},{m:"Endeavour",y:[2009,2023],f:["Diesel"],v:["Trend", "Titanium", "Sport"]}],
+  "Fiat":[{m:"Punto",y:[2009,2018],f:["Petrol", "Diesel"],v:["Active", "Dynamic", "Emotion"]},{m:"Linea",y:[2008,2017],f:["Petrol", "Diesel"],v:["Active", "Dynamic", "Emotion"]},{m:"Avventura",y:[2014,2018],f:["Petrol", "Diesel"],v:["Active", "Dynamic"]}],
+  "Jeep":[{m:"Compass",y:[2017,2026],f:["Petrol", "Diesel"],v:["Sport", "Longitude", "Limited"]},{m:"Meridian",y:[2022,2026],f:["Diesel"],v:["Limited", "Limited (O)"]},{m:"Wrangler",y:[2009,2026],f:["Petrol"],v:["Unlimited", "Rubicon"]}],
+  "Citroen":[{m:"C3",y:[2022,2026],f:["Petrol"],v:["Live", "Feel", "Shine"]},{m:"C3 Aircross",y:[2023,2026],f:["Petrol"],v:["You", "Plus", "Max"]},{m:"Basalt",y:[2024,2026],f:["Petrol"],v:["You", "Plus", "Max"]}]
+},
+
 /* Day-one launch categories (from discovery answers) */
 categories: [
-  {id:"filters",  name:"Filters",          sub:"Oil, air, cabin, fuel",  icon:"filter",   n:412},
-  {id:"brakes",   name:"Brake System",     sub:"Pads, discs, calipers",  icon:"disc",     n:356},
-  {id:"clutch",   name:"Clutch",           sub:"Plates, bearings, flywheels", icon:"clutch", n:148},
-  {id:"belts",    name:"Belts & Hoses",    sub:"Timing, serpentine, coolant", icon:"belt", n:203},
-  {id:"sensors",  name:"Sensors",          sub:"O2, crank, ABS, MAF",    icon:"sensor",   n:187},
-  {id:"electrical",name:"Electrical",      sub:"Batteries, alternators, starters", icon:"battery", n:164},
-  {id:"lamps",    name:"Lamps",            sub:"Headlamps, tail lamps, fog", icon:"lamp",  n:142},
-  {id:"mirrors",  name:"Mirrors",          sub:"ORVM, IRVM, glass",      icon:"mirror",   n:96},
-  {id:"suspension",name:"Suspension",      sub:"Shocks, arms, bearings",  icon:"shock",   n:224},
-  {id:"body",     name:"Body & Exterior",  sub:"Bumpers, trims, mats",   icon:"body",     n:118}
+  {id:"filters", name:"Filters", sub:"Oil, air, cabin, fuel", icon:"filter", n:412},
+  {id:"brakes", name:"Brake System", sub:"Pads, discs, drums, fluids", icon:"disc", n:356},
+  {id:"clutch", name:"Clutch", sub:"Plates, bearings, cylinders", icon:"clutch", n:148},
+  {id:"belts", name:"Belts & Hoses", sub:"Timing, serpentine, coolant", icon:"belt", n:203},
+  {id:"sensors", name:"Sensors", sub:"O2, crank, ABS, MAF, MAP", icon:"sensor", n:187},
+  {id:"electrical", name:"Electrical", sub:"Batteries, coils, plugs, horns", icon:"battery", n:164},
+  {id:"lamps", name:"Lamps", sub:"Headlamps, tail lamps, fog, LED", icon:"lamp", n:142},
+  {id:"mirrors", name:"Mirrors", sub:"ORVM, IRVM, glass", icon:"mirror", n:96},
+  {id:"suspension", name:"Suspension", sub:"Shocks, arms, bearings, links", icon:"shock", n:224},
+  {id:"body", name:"Body & Exterior", sub:"Bumpers, trims, covers, visors", icon:"body", n:118},
+  {id:"engine", name:"Engine & Cooling", sub:"Radiators, pumps, mounts, chains", icon:"engine", n:176},
+  {id:"ac", name:"AC & Climate", sub:"Compressors, blowers, condensers", icon:"snow", n:88},
+  {id:"wipers", name:"Wipers & Washers", sub:"Blades, motors, washer pumps", icon:"wiper", n:64},
+  {id:"steering", name:"Steering", sub:"Tie rods, boots, racks", icon:"wheel", n:52}
 ],
 
 /* Verified sellers (pilot: Pune region anchor sellers + neighbouring cities) */
@@ -227,6 +252,320 @@ parts: [
    offers:[
      {seller:"s4", price:1199, stock:44, eta:2, cond:"OES"},
      {seller:"s5", price:1099, stock:18, eta:4, cond:"OES", sponsored:true}
+   ]},
+  {id:"P28", name:"Fuel Filter — Petrol, In-line Cartridge", brand:"Maruti Genuine", oem:"15410-M8000", cat:"filters", price:520, mrp:640, rating:4.5, reviews:142,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Toyota|Glanza","Maruti Suzuki|Fronx"],hsn:"8421", warranty:"6 months", weight:"90 g",
+   desc:"Genuine in-line fuel filter cartridge for K-series petrol engines. 10-micron media protects the fuel injectors from rust and particulates; replace every 40,000 km or as per service schedule.",
+   offers:[
+     {seller:"s1", price:520, stock:26, eta:1, cond:"OEM"},
+     {seller:"s4", price:495, stock:11, eta:2, cond:"OEM"},
+     {seller:"s7", price:509, stock:18, eta:3, cond:"OEM", sponsored:true}
+   ]},
+  {id:"P29", name:"Engine Oil 5W-30 Fully Synthetic (3.3 L)", brand:"Motul", oem:"MOT-5W30-33", cat:"filters", price:1499, mrp:1899, rating:4.7, reviews:588,
+   universal:true,hsn:"2710", warranty:"Sealed till 2029", weight:"2.9 kg",
+   desc:"100% synthetic API SP / dexos1 Gen3 engine oil for petrol and diesel cars. High-temperature film strength for Indian summers and stop-go traffic; pour spout included. One pack services most 1.0–1.5 L engines.",
+   offers:[
+     {seller:"s1", price:1499, stock:60, eta:1, cond:"OES"},
+     {seller:"s3", price:1449, stock:85, eta:2, cond:"OES"},
+     {seller:"s6", price:1469, stock:40, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P30", name:"Gear Oil 75W-90 GL-4 (1 L)", brand:"Shell Spirax", oem:"SHL-75W90", cat:"filters", price:649, mrp:780, rating:4.4, reviews:96,
+   universal:true,hsn:"2710", warranty:"Sealed till 2028", weight:"940 g",
+   desc:"Fully synthetic 75W-90 GL-4 manual gearbox and differential oil. Smooth cold-shift feel and stable shear strength over long drain intervals; suits most Indian manual gearboxes.",
+   offers:[
+     {seller:"s5", price:649, stock:22, eta:4, cond:"OES"},
+     {seller:"s2", price:629, stock:14, eta:2, cond:"OES"}
+   ]},
+  {id:"P31", name:"Air Filter Element — Diesel Engines", brand:"Mann-Filter", oem:"C 25 114", cat:"filters", price:749, mrp:920, rating:4.5, reviews:88,
+   fm:["Hyundai|i20","Hyundai|Verna","Hyundai|Creta","Hyundai|Venue"],fuel:"Diesel",hsn:"8421", warranty:"6 months", weight:"360 g",
+   desc:"Deep-pleat cellulose air filter for 1.4–1.6 CRDi diesel engines. High soot-holding capacity for dusty Indian roads; always replace the casing seal with the filter.",
+   offers:[
+     {seller:"s3", price:749, stock:17, eta:2, cond:"OES"},
+     {seller:"s6", price:715, stock:9, eta:3, cond:"OES"}
+   ]},
+  {id:"P32", name:"Rear Brake Drum — Pair, Machined", brand:"Uno Minda", oem:"55110-050", cat:"brakes", price:2890, mrp:3450, rating:4.4, reviews:74,
+   fm:["Maruti Suzuki|Alto K10","Maruti Suzuki|WagonR","Maruti Suzuki|Celerio","Maruti Suzuki|S-Presso"],hsn:"8708", warranty:"1 year", weight:"8.6 kg",
+   desc:"Precision-machined brake drum pair with anti-corrosive coating. Balanced within 10 g; replace in pairs and always with new shoes for even braking.",
+   offers:[
+     {seller:"s4", price:2890, stock:12, eta:2, cond:"OES"},
+     {seller:"s2", price:2799, stock:6, eta:2, cond:"OES"}
+   ]},
+  {id:"P33", name:"Brake Master Cylinder", brand:"TRW", oem:"PMB360", cat:"brakes", price:4650, mrp:5499, rating:4.6, reviews:52,
+   fm:["Honda|City","Honda|Amaze","Honda|Jazz"],hsn:"8708", warranty:"2 years", weight:"1.8 kg",
+   desc:"OES master cylinder with new primary and secondary cup seals. Bench-bleed before fitting; use only DOT 3 / DOT 4 fluid from a sealed bottle.",
+   offers:[
+     {seller:"s3", price:4650, stock:8, eta:2, cond:"OES"},
+     {seller:"s8", price:4399, stock:4, eta:4, cond:"REFURB", grade:"A"}
+   ]},
+  {id:"P34", name:"Rear Wheel Cylinder Kit (Both Sides)", brand:"Bosch", oem:"0 204 113 021", cat:"brakes", price:890, mrp:1120, rating:4.3, reviews:118,
+   fm:["Maruti Suzuki|WagonR","Maruti Suzuki|Celerio","Maruti Suzuki|Alto K10","Tata|Tiago"],hsn:"8708", warranty:"1 year", weight:"620 g",
+   desc:"Wheel cylinder pair with cups, springs and bleed screws. Double-lip seals resist brake fluid corrosion; hone the drum bore and check for leaks after 200 km.",
+   offers:[
+     {seller:"s1", price:890, stock:31, eta:1, cond:"OES"},
+     {seller:"s5", price:849, stock:15, eta:4, cond:"OES"}
+   ]},
+  {id:"P35", name:"Clutch Release Bearing", brand:"SKF", oem:"VKC 3526", cat:"clutch", price:1150, mrp:1399, rating:4.6, reviews:67,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Hyundai|i20"],hsn:"8482", warranty:"1 year", weight:"280 g",
+   desc:"Self-aligning release bearing with graphite-impregnated sleeve for quiet operation. Grease-packed and sealed for life; replace whenever the clutch assembly is opened.",
+   offers:[
+     {seller:"s3", price:1150, stock:23, eta:2, cond:"OES"},
+     {seller:"s2", price:1099, stock:10, eta:2, cond:"OES"}
+   ]},
+  {id:"P36", name:"Clutch Master Cylinder", brand:"Uno Minda", oem:"51010-1HA00", cat:"clutch", price:2340, mrp:2780, rating:4.4, reviews:41,
+   fm:["Hyundai|i20","Hyundai|Aura","Hyundai|Verna"],hsn:"8708", warranty:"1 year", weight:"740 g",
+   desc:"OES clutch master cylinder with push-rod and boot. Smooth pedal return; flush old fluid and bleed the system after fitting.",
+   offers:[
+     {seller:"s6", price:2340, stock:9, eta:3, cond:"OES"},
+     {seller:"s3", price:2249, stock:5, eta:2, cond:"OES"}
+   ]},
+  {id:"P37", name:"Timing Chain Kit with Tensioner & Guides", brand:"Gates", oem:"K015567XS", cat:"belts", price:5890, mrp:6999, rating:4.7, reviews:63,
+   fm:["Tata|Nexon","Tata|Punch","Tata|Altroz"],hsn:"8483", warranty:"2 years", weight:"2.2 kg",
+   desc:"Complete timing chain kit for Revotron turbo engines — chain, hydraulic tensioner, guides and crank sprocket. Replace as a set at the recommended interval to avoid valve-train damage.",
+   offers:[
+     {seller:"s3", price:5890, stock:11, eta:2, cond:"OES"},
+     {seller:"s6", price:5690, stock:6, eta:3, cond:"OES"}
+   ]},
+  {id:"P38", name:"Heater Hose — Lower, Pre-shaped", brand:"Mahle", oem:"CR 2441", cat:"belts", price:980, mrp:1190, rating:4.2, reviews:38,
+   fm:["Hyundai|Creta","Kia|Seltos","Hyundai|Verna"],hsn:"4009", warranty:"6 months", weight:"520 g",
+   desc:"EPDM heater hose pre-shaped for exact routing. Withstands -40°C to +125°C coolant temperatures and ozone exposure; do not substitute with generic fuel hose.",
+   offers:[
+     {seller:"s4", price:980, stock:13, eta:2, cond:"OES"},
+     {seller:"s5", price:945, stock:7, eta:4, cond:"OES"}
+   ]},
+  {id:"P39", name:"Oxygen Sensor (O2) — Upstream, Diesel", brand:"Bosch", oem:"0 258 017 032", cat:"sensors", price:3890, mrp:4599, rating:4.5, reviews:71,
+   fm:["Tata|Nexon","Tata|Harrier","Hyundai|Creta"],fuel:"Diesel",hsn:"9027", warranty:"1 year", weight:"130 g",
+   desc:"Bosch wideband upstream O2 sensor for diesel engines with planar element and laser-welded housing. Restores fuel efficiency and DPF regeneration; use sensor-safe anti-seize on threads only.",
+   offers:[
+     {seller:"s3", price:3890, stock:14, eta:2, cond:"OES"},
+     {seller:"s7", price:3779, stock:8, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P40", name:"MAP Sensor — Manifold Absolute Pressure", brand:"Denso", oem:"295000-2380", cat:"sensors", price:1690, mrp:1999, rating:4.4, reviews:57,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Toyota|Glanza"],hsn:"9027", warranty:"1 year", weight:"95 g",
+   desc:"Denso MAP sensor with temperature-compensated piezo element. A failing MAP sensor causes rough idle and poor mileage; ECU relearn completes after a warm-up drive cycle.",
+   offers:[
+     {seller:"s1", price:1690, stock:16, eta:1, cond:"OES"},
+     {seller:"s3", price:1629, stock:9, eta:2, cond:"OES"}
+   ]},
+  {id:"P41", name:"Coolant Temperature Sensor", brand:"Uno Minda", oem:"33420-87A00", cat:"sensors", price:749, mrp:920, rating:4.3, reviews:94,
+   fm:["Honda|City","Honda|Amaze","Honda|WR-V","Honda|Jazz"],hsn:"9027", warranty:"1 year", weight:"70 g",
+   desc:"Thermistor-type coolant temperature sensor with brass body and new O-ring. Feeds the fan and gauge circuits; drain a little coolant before removal.",
+   offers:[
+     {seller:"s1", price:749, stock:28, eta:1, cond:"OEM"},
+     {seller:"s4", price:719, stock:12, eta:2, cond:"OEM"}
+   ]},
+  {id:"P42", name:"Parking Sensor Kit — 4 Sensors + Display", brand:"Autopal", oem:"PS-4D-BLK", cat:"sensors", price:1290, mrp:1690, rating:4.1, reviews:203,
+   universal:true,hsn:"8512", warranty:"1 year", weight:"640 g",
+   desc:"Aftermarket parking sensor kit with 4 colour-matched sensors, buzzer display module, 22 mm hole saw and wiring. Audible distance alert from 2.5 m; professional bumper drilling recommended.",
+   offers:[
+     {seller:"s5", price:1290, stock:26, eta:4, cond:"OES"},
+     {seller:"s7", price:1190, stock:31, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P43", name:"Iridium Spark Plug — Set of 4", brand:"NGK", oem:"ILKAR7L11 (×4)", cat:"electrical", price:1890, mrp:2350, rating:4.8, reviews:447,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Baleno","Toyota|Glanza","Maruti Suzuki|Fronx","Hyundai|i20"],hsn:"8511", warranty:"1.5 years", weight:"240 g",
+   desc:"Genuine NGK irridium plugs for K-series and Kappa petrol engines — 0.6 mm iridium tip for stronger spark and 60,000+ km life. Gap pre-set; torque to 18–22 Nm, never over-tighten.",
+   offers:[
+     {seller:"s1", price:1890, stock:55, eta:1, cond:"OES"},
+     {seller:"s3", price:1819, stock:38, eta:2, cond:"OES"},
+     {seller:"s4", price:1849, stock:20, eta:2, cond:"OES"}
+   ]},
+  {id:"P44", name:"Ignition Coil — Rail Type", brand:"Bosch", oem:"0 221 604 115", cat:"electrical", price:2450, mrp:2990, rating:4.6, reviews:89,
+   fm:["Honda|City","Honda|Amaze","Honda|Elevate"],hsn:"8511", warranty:"2 years", weight:"410 g",
+   desc:"Bosch rail-type ignition coil with high-voltage epoxy potting and new seal. Fixes misfire / check-engine on i-VTEC engines; replace plugs together with the coil.",
+   offers:[
+     {seller:"s3", price:2450, stock:12, eta:2, cond:"OES"},
+     {seller:"s2", price:2359, stock:6, eta:2, cond:"OES"}
+   ]},
+  {id:"P45", name:"Battery 12V 45Ah — 5-Year Warranty", brand:"Amaron", oem:"AAM-AR-45", cat:"electrical", price:6850, mrp:8199, rating:4.5, reviews:312,
+   fm:["Hyundai|Creta","Kia|Seltos","Hyundai|Verna","Hyundai|Tucson"],hsn:"8507", warranty:"5 years (pro-rata)", weight:"11.8 kg",
+   desc:"Zero-maintenance 45Ah 12V battery with high cranking amps for diesel starts. Factory-charged, heat-resistant Ca-Ca alloy grids; free installation demo video and old-battery exchange note included.",
+   offers:[
+     {seller:"s1", price:6850, stock:19, eta:1, cond:"OEM"},
+     {seller:"s3", price:6699, stock:11, eta:2, cond:"OEM"},
+     {seller:"s6", price:6749, stock:8, eta:3, cond:"OEM"}
+   ]},
+  {id:"P46", name:"Windtone Horn Pair — High/Low Tone", brand:"Roots", oem:"WT-426", cat:"electrical", price:890, mrp:1150, rating:4.3, reviews:286,
+   universal:true,hsn:"8512", warranty:"1 year", weight:"560 g",
+   desc:"Classic windtone horn pair (high + low, 420/510 Hz) with relay and mounting hardware. Snail-shell design for a deep, road-presence tone; keep the relay to protect the stock circuit.",
+   offers:[
+     {seller:"s4", price:890, stock:34, eta:2, cond:"OES"},
+     {seller:"s5", price:849, stock:18, eta:4, cond:"OES"},
+     {seller:"s7", price:825, stock:22, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P47", name:"LED Headlight Bulb H4 — Pair, 6000K", brand:"Philips", oem:"X2 H4L", cat:"lamps", price:2290, mrp:2899, rating:4.2, reviews:194,
+   universal:true,hsn:"8512", warranty:"1 year", weight:"220 g",
+   desc:"Philips Ultinon Essential H4 LED pair — 6000K white, 2,300 lm per bulb with can-bus resistors for most Indian cars. Adjust headlamp aim after fitting; check state rules for colour temperature.",
+   offers:[
+     {seller:"s3", price:2290, stock:17, eta:2, cond:"OES"},
+     {seller:"s7", price:2149, stock:25, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P48", name:"High-Mount Third Brake Lamp", brand:"Uno Minda", oem:"35700-1AC00", cat:"lamps", price:1150, mrp:1420, rating:4.4, reviews:58,
+   fm:["Tata|Nexon","Tata|Punch","Tata|Altroz"],hsn:"8512", warranty:"6 months", weight:"190 g",
+   desc:"Genuine-fit third brake lamp with fast-illuminating LED strip and weather-sealed connector. Direct swap into the boot-lid recess; test the brake pedal before closing the panel.",
+   offers:[
+     {seller:"s6", price:1150, stock:14, eta:3, cond:"OES"},
+     {seller:"s2", price:1099, stock:7, eta:2, cond:"OES"}
+   ]},
+  {id:"P49", name:"Number Plate Lamp — LED Pair", brand:"Autopal", oem:"NPL-LED2", cat:"lamps", price:299, mrp:399, rating:4.0, reviews:342,
+   universal:true,hsn:"8512", warranty:"6 months", weight:"40 g",
+   desc:"Can-bus-safe LED number plate lamp pair with RTO-compliant white light. IP67 sealed lens; direct wedge/bayonet fitments included in the pack.",
+   offers:[
+     {seller:"s1", price:299, stock:88, eta:1, cond:"OES"},
+     {seller:"s5", price:275, stock:36, eta:4, cond:"OES"}
+   ]},
+  {id:"P50", name:"Auto-Dimming IRVM", brand:"Bosch", oem:"GEN-IRVM-01", cat:"mirrors", price:3490, mrp:4299, rating:4.3, reviews:77,
+   universal:true,hsn:"8512", warranty:"1 year", weight:"410 g",
+   desc:"Gentex-based auto-dimming inside mirror that darkens automatically against headlight glare. Universal spring-clip mount fits most mirror bases; harness taps into ignition-switched supply.",
+   offers:[
+     {seller:"s3", price:3490, stock:10, eta:2, cond:"OES"},
+     {seller:"s6", price:3349, stock:6, eta:3, cond:"OES"}
+   ]},
+  {id:"P51", name:"ORVM Replacement Glass — Left, Convex", brand:"Saint-Gobain Sekurit", oem:"MG-L-CONV", cat:"mirrors", price:449, mrp:599, rating:4.2, reviews:126,
+   fm:["Hyundai|i20","Hyundai|Aura","Hyundai|Venue"],hsn:"7009", warranty:"—", weight:"120 g",
+   desc:"Convex blue-tinted left ORVM glass with adhesive pads and alignment jig. Wider field of view; stick to a clean, dry mirror housing above 15°C.",
+   offers:[
+     {seller:"s4", price:449, stock:40, eta:2, cond:"OES"},
+     {seller:"s5", price:429, stock:22, eta:4, cond:"OES"}
+   ]},
+  {id:"P52", name:"Rear Shock Absorber — Gas, Pair", brand:"Gabriel", oem:"G5681-2", cat:"suspension", price:2590, mrp:3150, rating:4.5, reviews:133,
+   fm:["Maruti Suzuki|WagonR","Maruti Suzuki|Celerio","Tata|Tiago","Tata|Tigor"],hsn:"8708", warranty:"1 year", weight:"3.6 kg",
+   desc:"Twin-tube gas rear shock pair tuned for fully-loaded Indian hatchbacks. Replace in pairs; inspect mounting bushes and torque to spec with the wheel on the ground.",
+   offers:[
+     {seller:"s1", price:2590, stock:18, eta:1, cond:"OES"},
+     {seller:"s6", price:2479, stock:10, eta:3, cond:"OES"}
+   ]},
+  {id:"P53", name:"Ball Joint — Front Lower", brand:"Moog", oem:"K9020", cat:"suspension", price:890, mrp:1120, rating:4.6, reviews:62,
+   fm:["Honda|City","Honda|Amaze","Honda|Jazz","Honda|WR-V"],hsn:"8708", warranty:"2 years", weight:"420 g",
+   desc:"MOOG ball joint with powdered-metal gusher bearing and fluoropolymer liner for long life. Pre-drilled for split pin; check the control-arm bore before pressing in.",
+   offers:[
+     {seller:"s3", price:890, stock:21, eta:2, cond:"OES"},
+     {seller:"s2", price:849, stock:9, eta:2, cond:"OES"}
+   ]},
+  {id:"P54", name:"Stabilizer Link — Front, Pair", brand:"FAG", oem:"713 6903 20", cat:"suspension", price:1240, mrp:1540, rating:4.4, reviews:85,
+   fm:["Hyundai|Creta","Kia|Seltos","Hyundai|Verna","Hyundai|Venue"],hsn:"8708", warranty:"1 year", weight:"580 g",
+   desc:"Front anti-roll bar link pair with ball joints and new nuts. Cures clunk over speed breakers; always torque with the suspension loaded.",
+   offers:[
+     {seller:"s3", price:1240, stock:16, eta:2, cond:"OES"},
+     {seller:"s6", price:1189, stock:8, eta:3, cond:"OES"}
+   ]},
+  {id:"P55", name:"Waterproof Body Cover — With Mirror Pockets", brand:"AutoForge", oem:"BC-5L-MH", cat:"body", price:1190, mrp:1599, rating:4.0, reviews:421,
+   universal:true,hsn:"6307", warranty:"6 months", weight:"1.8 kg",
+   desc:"Five-layer waterproof body cover with mirror pockets, belt locks and reflective strips. UV-stabilised for terrace parking; breathable middle layer prevents condensation under the cover.",
+   offers:[
+     {seller:"s4", price:1190, stock:52, eta:2, cond:"OES"},
+     {seller:"s5", price:1099, stock:24, eta:4, cond:"OES", sponsored:true}
+   ]},
+  {id:"P56", name:"Door Visor Set — 4 Pc, Smoke Finish", brand:"AutoForge", oem:"DV-4PC-SM", cat:"body", price:1350, mrp:1750, rating:3.9, reviews:188,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Hyundai|i20"],hsn:"8708", warranty:"6 months", weight:"1.1 kg",
+   desc:"Injection-moulded smoke door visors with 3M automotive tape and clip set. Allows window gap in monsoon rain; follow the fitting jig for exact alignment.",
+   offers:[
+     {seller:"s5", price:1350, stock:29, eta:4, cond:"OES"},
+     {seller:"s7", price:1249, stock:33, eta:3, cond:"OES"}
+   ]},
+  {id:"P57", name:"Mud Flap Set — 4 Pc, Rigged PVC", brand:"AutoForge", oem:"MF-4PC-R", cat:"body", price:649, mrp:899, rating:4.1, reviews:256,
+   fm:["Tata|Nexon","Tata|Punch","Maruti Suzuki|Brezza","Maruti Suzuki|Fronx"],hsn:"4016", warranty:"—", weight:"900 g",
+   desc:"Rigid PVC mud flaps with anti-splash ribs and screw-fit brackets for wheel-arch liners. Keeps sills and lower doors clean on gravel; trim guides included.",
+   offers:[
+     {seller:"s4", price:649, stock:47, eta:2, cond:"OES"},
+     {seller:"s2", price:619, stock:19, eta:2, cond:"OES"}
+   ]},
+  {id:"P58", name:"Radiator — Aluminium, OEM Spec", brand:"Denso", oem:"DRN-4512", cat:"engine", price:8990, mrp:10999, rating:4.5, reviews:39,
+   fm:["Tata|Nexon","Mahindra|XUV300"],hsn:"8708", warranty:"1 year", weight:"6.4 kg",
+   desc:"Denso aluminium radiator with plastic tanks pressure-tested to 1.6 bar. Corrugated fins and epoxy-sealed headers; replace the coolant and bleed air pockets properly after fitting.",
+   offers:[
+     {seller:"s6", price:8990, stock:6, eta:3, cond:"OES"},
+     {seller:"s2", price:8799, stock:3, eta:2, cond:"OES"}
+   ]},
+  {id:"P59", name:"Water Pump with Gasket", brand:"Uno Minda", oem:"16100-84A60", cat:"engine", price:1890, mrp:2340, rating:4.6, reviews:88,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Toyota|Glanza"],hsn:"8413", warranty:"1 year", weight:"1.4 kg",
+   desc:"OES water pump with pressed steel impeller and pre-installed bearing seal. Gasket included; rotate by hand to check for play before closing the timing cover.",
+   offers:[
+     {seller:"s1", price:1890, stock:15, eta:1, cond:"OEM"},
+     {seller:"s6", price:1819, stock:8, eta:3, cond:"OES"}
+   ]},
+  {id:"P60", name:"Thermostat with Housing", brand:"Mahle", oem:"TI 123 87", cat:"engine", price:1240, mrp:1520, rating:4.4, reviews:47,
+   fm:["Hyundai|i20","Hyundai|Aura","Hyundai|Verna","Hyundai|Venue"],hsn:"8482", warranty:"1 year", weight:"330 g",
+   desc:"Mahle thermostat with integral housing and new O-ring, 87°C opening. Restores proper warm-up and heater output; bleed the system to avoid air locks.",
+   offers:[
+     {seller:"s3", price:1240, stock:12, eta:2, cond:"OES"},
+     {seller:"s2", price:1199, stock:7, eta:2, cond:"OES"}
+   ]},
+  {id:"P61", name:"Engine Mount — Front, Hydraulic", brand:"Bosch", oem:"F8LU-6038-AA", cat:"engine", price:1650, mrp:1999, rating:4.5, reviews:73,
+   fm:["Honda|City","Honda|Amaze","Honda|Civic"],hsn:"8708", warranty:"2 years", weight:"1.9 kg",
+   desc:"Hydraulic front engine mount that cuts idle vibration transmitted to the cabin. Check all mounts together — a failed mount strains the remaining ones.",
+   offers:[
+     {seller:"s3", price:1650, stock:11, eta:2, cond:"OES"},
+     {seller:"s8", price:1549, stock:5, eta:4, cond:"OES"}
+   ]},
+  {id:"P62", name:"Intercooler — OEM Replacement", brand:"Denso", oem:"IC-2.0D-MA", cat:"engine", price:6450, mrp:7899, rating:4.3, reviews:28,
+   fm:["Tata|Harrier","Tata|Safari","Mahindra|Scorpio-N"],fuel:"Diesel",hsn:"8419", warranty:"1 year", weight:"5.1 kg",
+   desc:"Bar-and-plate intercooler for 2.0 L turbo-diesel SUVs with reinforced end tanks. Restores lost boost and EGT headroom; inspect hoses and clamps while off the vehicle.",
+   offers:[
+     {seller:"s6", price:6450, stock:5, eta:3, cond:"OES"},
+     {seller:"s2", price:6299, stock:3, eta:2, cond:"OES"}
+   ]},
+  {id:"P63", name:"AC Compressor — Rotary, R134a", brand:"Subros", oem:"SUB-R134-11", cat:"ac", price:11890, mrp:14500, rating:4.5, reviews:58,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno","Toyota|Glanza"],hsn:"8414", warranty:"1 year", weight:"6.8 kg",
+   desc:"Subros rotary compressor for Maruti K-series AC loops — new unit, not reconditioned. Ships pre-filled with PAG oil; vacuum the circuit and replace the receiver drier with every compressor change.",
+   offers:[
+     {seller:"s6", price:11890, stock:4, eta:3, cond:"OES"},
+     {seller:"s2", price:11499, stock:2, eta:2, cond:"OES"}
+   ]},
+  {id:"P64", name:"AC Blower Motor", brand:"Bosch", oem:"0 130 100 100", cat:"ac", price:2890, mrp:3450, rating:4.4, reviews:66,
+   fm:["Hyundai|i20","Hyundai|Grand i10 Nios","Hyundai|Aura"],hsn:"8501", warranty:"1 year", weight:"1.5 kg",
+   desc:"Bosch blower motor with balanced squirrel-cage fan and new resistor plug. Cures weak airflow and squeal; clean the cabin filter housing before refitting.",
+   offers:[
+     {seller:"s3", price:2890, stock:9, eta:2, cond:"OES"},
+     {seller:"s5", price:2750, stock:6, eta:4, cond:"OES"}
+   ]},
+  {id:"P65", name:"AC Condenser — Parallel Flow", brand:"Subros", oem:"COND-3301", cat:"ac", price:5890, mrp:7200, rating:4.3, reviews:44,
+   fm:["Tata|Nexon","Mahindra|XUV300","Tata|Punch"],hsn:"8419", warranty:"1 year", weight:"3.8 kg",
+   desc:"Parallel-flow micro-channel condenser with integrated receiver drier. Flush the system and refill by weight after replacement; O-rings included.",
+   offers:[
+     {seller:"s6", price:5890, stock:7, eta:3, cond:"OES"},
+     {seller:"s2", price:5699, stock:4, eta:2, cond:"OES"}
+   ]},
+  {id:"P66", name:"AC Refrigerant R134a — 500 g with Oil", brand:"SRF", oem:"KLEA-134A-500", cat:"ac", price:1190, mrp:1450, rating:4.2, reviews:91,
+   universal:true,hsn:"3824", warranty:"—", weight:"560 g",
+   desc:"Single-charge R134a can with premixed PAG 46 oil and self-sealing valve. Top-up only after a leak check; overcharging reduces cooling and can damage the compressor.",
+   offers:[
+     {seller:"s5", price:1190, stock:20, eta:4, cond:"OES"},
+     {seller:"s4", price:1149, stock:13, eta:2, cond:"OES"}
+   ]},
+  {id:"P67", name:"Wiper Blade Pair — Silicone, Frameless", brand:"Bosch", oem:"A932S", cat:"wipers", price:899, mrp:1190, rating:4.6, reviews:512,
+   universal:true,hsn:"8512", warranty:"1 year", weight:"340 g",
+   desc:"Frameless silicone wiper pair with aerofoil for high-speed wipe stability. Coats the glass for water beading; fits U-hook arms — adaptor clip included.",
+   offers:[
+     {seller:"s1", price:899, stock:64, eta:1, cond:"OES"},
+     {seller:"s3", price:849, stock:48, eta:2, cond:"OES"},
+     {seller:"s4", price:879, stock:25, eta:2, cond:"OES"}
+   ]},
+  {id:"P68", name:"Wiper Motor — Front, with Linkage", brand:"Uno Minda", oem:"88300-84A10", cat:"wipers", price:2490, mrp:2999, rating:4.4, reviews:57,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Dzire","Maruti Suzuki|Baleno"],hsn:"8501", warranty:"1 year", weight:"2.4 kg",
+   desc:"OES front wiper motor with park-position switch and new linkage bushes. Fixes stuck or dead-slow wipers; grease the spindles and align blades to the windshield markers after fitting.",
+   offers:[
+     {seller:"s1", price:2490, stock:10, eta:1, cond:"OEM"},
+     {seller:"s6", price:2399, stock:6, eta:3, cond:"OES"}
+   ]},
+  {id:"P69", name:"Washer Fluid Pump — Universal 12V", brand:"Bosch", oem:"0 392 020 034", cat:"wipers", price:649, mrp:799, rating:4.3, reviews:143,
+   universal:true,hsn:"8413", warranty:"1 year", weight:"160 g",
+   desc:"Universal 12V washer pump with inline filter and check valve. Push-fit nozzles for 4 mm hose; prime before first use to avoid dry running.",
+   offers:[
+     {seller:"s4", price:649, stock:36, eta:2, cond:"OES"},
+     {seller:"s7", price:599, stock:28, eta:3, cond:"OES", sponsored:true}
+   ]},
+  {id:"P70", name:"Tie Rod End — Outer, Pair", brand:"Moog", oem:"ES3482", cat:"steering", price:780, mrp:960, rating:4.5, reviews:69,
+   fm:["Maruti Suzuki|Swift","Maruti Suzuki|Baleno","Hyundai|i20","Toyota|Glanza"],hsn:"8708", warranty:"2 years", weight:"520 g",
+   desc:"MOOG outer tie rod ends with greaseable ball sockets and new nuts. Always wheel-align after replacement; count turns when removing to approximate toe setting.",
+   offers:[
+     {seller:"s3", price:780, stock:26, eta:2, cond:"OES"},
+     {seller:"s2", price:749, stock:14, eta:2, cond:"OES"}
+   ]},
+  {id:"P71", name:"Steering Rack Boot Kit — Pair", brand:"Corteco", oem:"800-02462", cat:"steering", price:490, mrp:650, rating:4.2, reviews:54,
+   universal:true,hsn:"4016", warranty:"—", weight:"210 g",
+   desc:"Neoprene steering rack boot pair with clamps and grease sachet. Split boots let grease out and water in — replace at the first crack to save the rack.",
+   offers:[
+     {seller:"s4", price:490, stock:31, eta:2, cond:"OES"},
+     {seller:"s5", price:465, stock:17, eta:4, cond:"OES"}
    ]}
 ],
 
@@ -285,6 +624,39 @@ i18n: {
     place_order:"ऑर्डर करा", empty_cart:"तुमचे कार्ट रिकामे आहे", keep_shopping:"खरेदी सुरू ठेवा"
   }
 }
+,
+
+/* Demo coupons — applied in cart */
+coupons: [
+  {code:"WELCOME10", pct:10,  cap:300, min:999,  label:"10% off (max ₹300) on orders above ₹999"},
+  {code:"SPARE200",  flat:200, min:1499,          label:"₹200 off on orders above ₹1,499"},
+  {code:"FREESHIP",  ship:true, min:499,          label:"Free freight on orders above ₹499"}
+],
+
+/* Review bank — deterministic picks per part (see partReviews in core.js) */
+reviewNames: ["Rahul Kulkarni","Priya Deshmukh","Amit Patil","Sneha Joshi","Vikram Shinde","Meera Nair","Sandeep Agarwal","Ankit Verma","Kavita Iyer","Rohan Bhosale","Neha Kulkarni","Farhan Sheikh","Ganesh Pawar","Deepa Menon","Arjun Reddy","Sana Qureshi"],
+reviewTexts: {
+  5: ["Perfect fit on my car, installed at my local garage in 20 minutes. Packing was sealed and the part matched the OEM number exactly.",
+      "Genuine product, invoice with HSN came in the box. Delivery reached in 2 days — faster than my usual spare parts shop.",
+      "Second time ordering this. Quality is consistent and the fitment guarantee means zero tension about wrong parts.",
+      "Excellent finish and packaging. The seller even called to confirm my variant before dispatch — that is rare.",
+      "Working flawlessly for 3 months now. Car feels like new. Will buy from this seller again."],
+  4: ["Good quality part, fits well. Took one star off because delivery was a day late, otherwise no complaints.",
+      "Value for money compared to the dealership quote. Instructions could be better but my mechanic handled it easily.",
+      "Product is good and genuine. Box was slightly dented in transit but the part inside was perfect.",
+      "Works as expected. Fitment checked out exactly as shown on the listing page."],
+  3: ["Does the job, but check your variant carefully — I had to exchange once because my car is the 2021 facelift.",
+      "Decent quality for the price. Packaging was average, would prefer bubble wrap for electricals.",
+      "Average experience. Part is fine, courier handling could be better."]
+},
+
+/* Frequently asked questions */
+faq: [
+  {q:"How does the fitment guarantee work?", a:"Every listing is verified against OEM catalogue data for your exact year, fuel and variant. If a part we marked as fitting turns out wrong, we arrange free reverse pickup and a full refund — marketplace-coordinated, no seller runaround."},
+  {q:"Are refurbished parts safe?", a:"Certified-refurbished parts pass a 27-point inspection, are graded A or B, and carry serialised tamper-evident seals. Safety-critical categories (airbag modules, brake hydraulics, seat-belt pretensioners) are excluded from the refurbished programme entirely."},
+  {q:"Can I return a part I ordered by mistake?", a:"Uninstalled parts in original packaging can be returned within 7 days. Electrical items must be unopened and uncoded. Wrong-fit errors caused by our fitment data are always free to return."},
+  {q:"How do wholesale slabs work for garages?", a:"Verified garage accounts see slab pricing directly in the listing — e.g. qty 2–4 at −8%, qty 5+ at −14%. Slabs are proposed by sellers and approved by the marketplace to keep the floor fair."},
+  {q:"Who invoices my order?", a:"Each seller issues an HSN-wise GST invoice for their package. The marketplace issues its own service invoice. Garage accounts get input-credit-ready B2B billing with their GSTIN."}]
 };
 
 
@@ -305,7 +677,305 @@ DEMO.loc = {
 
 /* Hero search typewriter phrases per language */
 DEMO.typePhrases = {
-  en: ["brake pad Swift", "oil filter 16510-M79J00", "clutch set Baleno", "headlamp Nexon"],
-  hi: ["ब्रेक पैड स्विफ्ट", "ऑयल फ़िल्टर स्विफ्ट", "क्लच सेट बलेनो", "हेडलैंप नेक्सन"],
-  mr: ["ब्रेक पॅड स्विफ्ट", "ऑइल फिल्टर स्विफ्ट", "क्लच सेट बलेनो", "हेडलँम्प नेक्सन"]
+  en: ["brake pad Swift", "oil filter 16510-M79J00", "clutch set Baleno", "headlamp Nexon", "AC compressor Swift", "battery 45Ah Creta", "wiper blade i20", "spark plug Baleno"],
+  hi: ["ब्रेक पैड स्विफ्ट", "ऑयल फ़िल्टर स्विफ्ट", "क्लच सेट बलेनो", "हेडलैंप नेक्सन", "AC कंप्रेसर स्विफ्ट", "बैटरी 45Ah क्रेटा", "वाइपर ब्लेड i20", "स्पार्क प्लग बलेनो"],
+  mr: ["ब्रेक पॅड स्विफ्ट", "ऑइल फिल्टर स्विफ्ट", "क्लच सेट बलेनो", "हेडलँम्प नेक्सन", "AC कॉम्प्रेसर स्विफ्ट", "बॅटरी 45Ah क्रेटा", "वायपर ब्लेड i20", "स्पार्क प्लग बलेनो"]
 };
+
+
+
+
+/* ============================================================
+   V2 UI LOCALIZATION — wishlist, compare, deals, reviews,
+   coupons, chat, charts, garage dropdowns (HI + MR)
+   ============================================================ */
+(function(){
+  const add = (lang, exact, rx) => {
+    const L = DEMO.loc[lang]; if(!L) return;
+    let added = 0;
+    for(const k in exact){ if(!(k in L.exact)){ L.exact[k] = exact[k]; added++; } }
+    L.rx = (L.rx || []).concat(rx.map(([re, rep]) => [new RegExp(re), rep]));
+    return added;
+  };
+  const hiAdded = add("hi", {
+  "Wishlist": "विशलिस्ट",
+  "Saved": "सेव किया",
+  "Compare": "तुलना करें",
+  "Recently viewed": "हाल में देखे गए",
+  "Pick up where you left off": "जहाँ छोड़ा था वहाँ से जारी रखें",
+  "Deal of the day": "आज की डील",
+  "Ends in": "समाप्त होने में",
+  "Frequently asked questions": "अक्सर पूछे जाने वाले सवाल",
+  "Everything about fitment, returns, refurbished parts and GST invoicing": "फिटमेंट, रिटर्न, रिफर्बिश्ड पार्ट और GST इनवॉइस के बारे में सब कुछ",
+  "Price": "कीमत",
+  "Any price": "कोई भी कीमत",
+  "Under ₹500": "₹500 से कम",
+  "₹7,000 & above": "₹7,000 और अधिक",
+  "Customer rating": "ग्राहक रेटिंग",
+  "Any rating": "कोई भी रेटिंग",
+  "4.5 & up": "4.5 और अधिक",
+  "4.0 & up": "4.0 और अधिक",
+  "3.0 & up": "3.0 और अधिक",
+  "More": "अधिक",
+  "In stock only": "केवल स्टॉक में",
+  "15% off or more": "15% या अधिक छूट",
+  "Clear all filters": "सभी फ़िल्टर हटाएँ",
+  "In stock": "स्टॉक में",
+  "15%+ off": "15%+ छूट",
+  "Sort: Rating": "सॉर्ट: रेटिंग",
+  "Customer reviews": "ग्राहक समीक्षाएँ",
+  "Verified purchase": "सत्यापित खरीद",
+  "Write a review": "समीक्षा लिखें",
+  "Frequently bought together": "अक्सर साथ खरीदे जाते हैं",
+  "Bundle total": "बंडल कुल",
+  "Add all 3 to cart": "तीनों को कार्ट में डालें",
+  "Select make…": "कंपनी चुनें…",
+  "Select model…": "मॉडेल चुनें…",
+  "Select year…": "वर्ष चुनें…",
+  "Select fuel…": "ईंधन चुनें…",
+  "Select variant (optional)…": "वैरिएंट चुनें (वैकल्पिक)…",
+  "Select model first…": "पहले मॉडेल चुनें…",
+  "Select year first…": "पहले वर्ष चुनें…",
+  "Select fuel first…": "पहले ईंधन चुनें…",
+  "Select make, model and year": "कंपनी, मॉडेल और वर्ष चुनें",
+  "Pick from": "में से चुनें:",
+  "fitment will be checked against this variant": "इस वैरिएंट के लिए फिटमेंट जाँचा जाएगा",
+  "Coupon code — try WELCOME10": "कूपन कोड — WELCOME10 आज़माएँ",
+  "Apply": "लागू करें",
+  "Have a coupon?": "कूपन है?",
+  "You save": "आपने बचाया",
+  "Remove coupon": "कूपन हटाएँ",
+  "Coupon removed": "कूपन हटा दिया",
+  "Invalid coupon code": "अमान्य कूपन कोड",
+  "Enter a coupon code": "कूपन कोड डालें",
+  "Coupon freight waiver": "कूपन फ्रेट छूट",
+  "Reorder": "दोबारा ऑर्डर करें",
+  "Previous order added to cart": "पिछला ऑर्डर कार्ट में डाला गया",
+  "Add all to cart": "सभी को कार्ट में डालें",
+  "Your wishlist is empty": "आपकी विशलिस्ट खाली है",
+  "Tap the heart on any part to save it here for later.": "बाद में सेव करने के लिए किसी भी पार्ट पर हार्ट दबाएँ।",
+  "Compare parts": "पार्ट्स की तुलना करें",
+  "Clear all": "सभी हटाएँ",
+  "Part": "पार्ट",
+  "Best price": "सबसे अच्छी कीमत",
+  "Fits your car": "आपकी गाड़ी पर फिट",
+  "Fits": "फिट",
+  "Not listed": "सूचीबद्ध नहीं",
+  "Offers": "ऑफ़र",
+  "Fastest delivery": "सबसे तेज़ डिलीवरी",
+  "Conditions": "कंडीशन",
+  "Buy": "खरीदें",
+  "View offers": "ऑफ़र देखें",
+  "Nothing to compare yet": "अभी तुलना के लिए कुछ नहीं है",
+  "Tap the balance icon on any part card to add it here (up to 3).": "यहाँ जोड़ने के लिए किसी कार्ड पर तुलना आइकन दबाएँ (अधिकतम 3)।",
+  "Compare cleared": "तुलना साफ़ कर दी",
+  "Added to compare": "तुलना में जोड़ा गया",
+  "Removed from compare": "तुलना से हटाया गया",
+  "Compare holds up to 3 parts — remove one first": "तुलना में अधिकतम 3 पार्ट — पहले एक हटाएँ",
+  "Saved to wishlist": "विशलिस्ट में सेव किया",
+  "Removed from wishlist": "विशलिस्ट से हटाया",
+  "Wishlist items added to cart": "विशलिस्ट के पार्ट कार्ट में डाले गए",
+  "Back to top": "ऊपर जाएँ",
+  "SparesHub Support": "SparesHub सहायता",
+  "Online — replies instantly": "ऑनलाइन — तुरंत जवाब",
+  "Track my order": "मेरा ऑर्डर ट्रैक करें",
+  "Fitment help": "फिटमेंट सहायता",
+  "Coupons": "कूपन",
+  "Talk to a human": "किसी इंसान से बात करें",
+  "Type your message…": "अपना संदेश लिखें…",
+  "Thanks for the feedback": "प्रतिक्रिया के लिए धन्यवाद",
+  "Marked helpful": "सहायक चिह्नित",
+  "Bundle added — all 3 items": "बंडल डाला गया — तीनों पार्ट",
+  "Revenue — last 14 days": "राजस्व — पिछले 14 दिन",
+  "Category mix — units sold (30d)": "श्रेणी मिश्रण — बेचे गए यूनिट (30 दिन)",
+  "GMV trend — last 30 days": "GMV ट्रेंड — पिछले 30 दिन",
+  "Top sellers — GMV leaderboard": "टॉप सेलर — GMV लीडरबोर्ड",
+  "Last 30 days": "पिछले 30 दिन",
+  "₹ thousands / day": "₹ हज़ार / दिन",
+  "Petrol variant not listed": "पेट्रोल वैरिएंट सूचीबद्ध नहीं",
+  "Diesel variant not listed": "डीज़ल वैरिएंट सूचीबद्ध नहीं",
+  "Universal fit": "यूनिवर्सल फिट",
+  "Hi! I'm the SparesHub assistant. Ask me about fitment, orders, coupons or returns.": "नमस्ते! मैं SparesHub असिस्टेंट हूँ। फिटमेंट, ऑर्डर, कूपन या रिटर्न के बारे में पूछें।",
+  "You can track every package on the Orders page — each seller shipment has its own timeline and AWB. Demo tip: open an order and press 'Simulate next status'.": "हर पैकेज को Orders पेज पर ट्रैक किया जा सकता है — हर सेलर शिपमेंट का अपना टाइमलाइन और AWB है। डेमो टिप: ऑर्डर खोलकर 'Simulate next status' दबाएँ।",
+  "Save your car in My Garage first — we match parts to your exact year, fuel and variant. If our fitment data is ever wrong, pickup is free and you get a full refund.": "पहले My Garage में अपनी गाड़ी सेव करें — पार्ट आपके सटीक वर्ष, ईंधन और वैरिएंट से मैच होते हैं। हमारा फिटमेंट डेटा गलत निकला तो पिकअप मुफ्त और पूर्ण रिफंड।",
+  "Try WELCOME10 (10% off up to ₹300 above ₹999), SPARE200 (₹200 off above ₹1,499) or FREESHIP (free freight above ₹499). Apply them in the cart.": "WELCOME10 (₹999+ पर 10%, ₹300 तक), SPARE200 (₹1,499+ पर ₹200) या FREESHIP (₹499+ पर मुफ्त शिपिंग) आज़माएँ। कार्ट में लागू करें।",
+  "Uninstalled parts in original packaging: 7-day returns. Wrong-fit caused by our fitment data: always free pickup + full refund, marketplace-coordinated.": "ओरिजिनल पैकेजिंग में न लगे पार्ट: 7 दिन के रिटर्न। हमारे फिटमेंट डेटा की गलती पर: हमेशा मुफ्त पिकअप + पूर्ण रिफंड, मार्केटप्लेस-समन्वित।",
+  "Sellers get KYC onboarding, daily stock sync and T+3 settlements — open the Seller portal from the role switch in the header. Garage accounts get B2B GST invoicing with input credit.": "सेलर को KYC ऑनबोर्डिंग, रोज़ का स्टॉक सिंक और T+3 सेटलमेंट मिलता है — हेडर के रोल स्विच से सेलर पोर्टल खोलें। गैराज खातों को इनपुट क्रेडिट के साथ B2B GST बिलिंग मिलती है।",
+  "Every listing shows the total landed price (item + freight). Sort the catalogue by 'Price: low to high' and compare up to 3 parts side by side.": "हर लिस्टिंग में कुल लैंडेड कीमत (आइटम + फ्रेट) दिखती है। कैटलॉग 'Price: low to high' से सॉर्ट करें और 3 पार्ट की बगल में तुलना करें।",
+  "Hello! Ask me about fitment, tracking an order, coupons or returns — or type 'human' and I'll loop in the team.": "नमस्ते! फिटमेंट, ऑर्डर ट्रैकिंग, कूपन या रिटर्न के बारे में पूछें — या 'human' टाइप करें, टीम जोड़ देगी।",
+  "Our Pune team is available 9am–7pm IST on support@spareshub.in. In this demo, the FAQ section at the bottom of the home page answers the common questions.": "हमारी पुणे टीम सुबह 9 से शाम 7 (IST) support@spareshub.in पर उपलब्ध है। इस डेमो में होम पेज के नीचे FAQ सेक्शन आम सवालों के जवाब देता है।",
+  "I can help with fitment checks, order tracking, coupons, returns and seller onboarding. Try asking 'Will this fit my Swift?' or 'Track my order'.": "मैं फिटमेंट जाँच, ऑर्डर ट्रैकिंग, कूपन, रिटर्न और सेलर ऑनबोर्डिंग में मदद कर सकता हूँ। 'Will this fit my Swift?' या 'Track my order' पूछकर देखें।",
+  "How does the fitment guarantee work?": "फिटमेंट गारंटी कैसे काम करती है?",
+  "Every listing is verified against OEM catalogue data for your exact year, fuel and variant. If a part we marked as fitting turns out wrong, we arrange free reverse pickup and a full refund — marketplace-coordinated, no seller runaround.": "हर लिस्टिंग आपके सटीक वर्ष, ईंधन और वैरिएंट के लिए OEM कैटलॉग डेटा से सत्यापित होती है। अगर हमने जो पार्ट फिट बताया था वह गलत निकला, तो हम मुफ्त रिवर्स पिकअप और पूर्ण रिफंड की व्यवस्था करते हैं — मार्केटप्लेस-समन्वित, सेलर के चक्करों के बिना।",
+  "Are refurbished parts safe?": "रिफर्बिश्ड पार्ट सुरक्षित हैं?",
+  "Certified-refurbished parts pass a 27-point inspection, are graded A or B, and carry serialised tamper-evident seals. Safety-critical categories (airbag modules, brake hydraulics, seat-belt pretensioners) are excluded from the refurbished programme entirely.": "सर्टिफाइड-रिफर्बिश्ड पार्ट 27-पॉइंट निरीक्षण से गुजरते हैं, A या B ग्रेड पाते हैं और सीरियलाइज़्ड टैम्पर-प्रूफ सील लिए होते हैं। सुरक्षा-गंभीर श्रेणियाँ (एयरबैग मॉड्यूल, ब्रेक हाइड्रॉलिक्स, सीट-बेल्ट प्रीटेंशनर) रिफर्बिश्ड कार्यक्रम से पूरी तरह बाहर हैं।",
+  "Can I return a part I ordered by mistake?": "गलती से ऑर्डर किया पार्ट लौटा सकते हैं?",
+  "Uninstalled parts in original packaging can be returned within 7 days. Electrical items must be unopened and uncoded. Wrong-fit errors caused by our fitment data are always free to return.": "ओरिजिनल पैकेजिंग में न लगे पार्ट 7 दिन में लौटाए जा सकते हैं। इलेक्ट्रिकल आइटम बिना खुले और बिना कोड वाले होने चाहिए। हमारे फिटमेंट डेटा की गलती वाले रिटर्न हमेशा मुफ्त हैं।",
+  "How do wholesale slabs work for garages?": "गैराज के लिए थोक स्लैब कैसे काम करते हैं?",
+  "Verified garage accounts see slab pricing directly in the listing — e.g. qty 2–4 at −8%, qty 5+ at −14%. Slabs are proposed by sellers and approved by the marketplace to keep the floor fair.": "सत्यापित गैराज खातों को लिस्टिंग में ही स्लैब कीमत दिखती है — जैसे 2–4 पर −8%, 5+ पर −14%। स्लैब सेलर प्रस्तावित करते हैं और मार्केटप्लेस मंज़ूरी देता है ताकि फ़्लोर जस्ट रहे।",
+  "Who invoices my order?": "मेरे ऑर्डर का इनवॉइस कौन जारी करता है?",
+  "Each seller issues an HSN-wise GST invoice for their package. The marketplace issues its own service invoice. Garage accounts get input-credit-ready B2B billing with their GSTIN.": "हर सेलर अपने पैकेज का HSN-वार GST इनवॉइस जारी करता है। मार्केटप्लेस अपना सर्विस इनवॉइस जारी करता है। गैराज खातों को अपने GSTIN के साथ इनपुट-क्रेडिट-रेडी B2B बिलिंग मिलती है।",
+  "Add a wishlist note": "विशलिस्ट नोट जोडें",
+  "Select make first…": "पहले कंपनी चुनें…",
+  "Make *": "कंपनी *",
+  "Fuel *": "ईंधन *",
+  "Year *": "वर्ष *",
+  "Model *": "मॉडेल *",
+  "Chat support": "चैट सहायता",
+  "Send": "भेजें"
+  }, [
+  ["^(\\d+)d ago$", "$1 दिन पहले"],
+  ["^Helpful \\((\\d+)\\)$", "सहायक ($1)"],
+  ["^([\\d,.]+)% claimed$", "$1% बिक्री हुई"],
+  ["^· (\\d+) left at this price$", "· इस कीमत पर $1 बचे"],
+  ["^(\\d+) saved parts? — price drops and stock alerts would appear here in production\\.$", "$1 सेव किए पार्ट — प्रोडक्शन में यहाँ प्राइस-ड्रॉप और स्टॉक अलर्ट दिखेंगे।"],
+  ["^Compare \\((\\d)/3\\)$", "तुलना ($1/3)"],
+  ["^Coupon \\(([A-Z0-9]+)\\)$", "कूपन ($1)"],
+  ["^(\\d+) sellers?$", "$1 सेलर"],
+  ["^Add (.+) more to use ([A-Z0-9]+)$", "$2 इस्तेमाल करने के लिए $1 और जोड़ें"],
+  ["^(\\d+) of (\\d+) catalogue parts fit this car$", "$2 में से $1 पार्ट इस गाड़ी पर फिट"],
+  ["^Coupon ([A-Z0-9]+) applied — you saved (.+)$", "कूपन $1 लागू — आपने $2 बचाए"]
+  ]);
+  const mrAdded = add("mr", {
+  "Wishlist": "इच्छापत्रिका",
+  "Saved": "जतन केले",
+  "Compare": "तुलना करा",
+  "Recently viewed": "नुकतेच पाहिलेले",
+  "Pick up where you left off": "जिथे सोडले होते तिथून सुरू ठेवा",
+  "Deal of the day": "आजची सवलत",
+  "Ends in": "संपण्यास",
+  "Frequently asked questions": "वारंवार विचारले जाणारे प्रश्न",
+  "Everything about fitment, returns, refurbished parts and GST invoicing": "फिटमेंट, परतावे, रिफर्बिश्ड भाग आणि GST बिलिंगबद्दल सर्व काही",
+  "Price": "किंमत",
+  "Any price": "कोणतीही किंमत",
+  "Under ₹500": "₹500 पेक्षा कमी",
+  "₹7,000 & above": "₹7,000 व अधिक",
+  "Customer rating": "ग्राहक रेटिंग",
+  "Any rating": "कोणतेही रेटिंग",
+  "4.5 & up": "4.5 व अधिक",
+  "4.0 & up": "4.0 व अधिक",
+  "3.0 & up": "3.0 व अधिक",
+  "More": "अधिक",
+  "In stock only": "फक्त स्टॉकमध्ये",
+  "15% off or more": "15% किंवा अधिक सूट",
+  "Clear all filters": "सर्व फिल्टर काढा",
+  "In stock": "स्टॉकमध्ये",
+  "15%+ off": "15%+ सूट",
+  "Sort: Rating": "क्रम: रेटिंग",
+  "Customer reviews": "ग्राहकांची पुनरावलोकने",
+  "Verified purchase": "सत्यापित खरेदी",
+  "Write a review": "पुनरावलोकन लिहा",
+  "Frequently bought together": "बहुतेक वेळा एकत्र खरेदी केले जातात",
+  "Bundle total": "बंडल एकूण",
+  "Add all 3 to cart": "तीनही कार्टमध्ये टाका",
+  "Select make…": "कंपनी निवडा…",
+  "Select model…": "मॉडेल निवडा…",
+  "Select year…": "वर्ष निवडा…",
+  "Select fuel…": "इंधन निवडा…",
+  "Select variant (optional)…": "व्हेरियंट निवडा (ऐच्छिक)…",
+  "Select model first…": "आधी मॉडेल निवडा…",
+  "Select year first…": "आधी वर्ष निवडा…",
+  "Select fuel first…": "आधी इंधन निवडा…",
+  "Select make, model and year": "कंपनी, मॉडेल आणि वर्ष निवडा",
+  "Pick from": "मधून निवडा:",
+  "fitment will be checked against this variant": "या व्हेरियंटसाठी फिटमेंट तपासले जाईल",
+  "Coupon code — try WELCOME10": "कूपन कोड — WELCOME10 वापरून पहा",
+  "Apply": "लागू करा",
+  "Have a coupon?": "कूपन आहे का?",
+  "You save": "तुम्ही वाचवले",
+  "Remove coupon": "कूपन काढा",
+  "Coupon removed": "कूपन काढले",
+  "Invalid coupon code": "अवैध कूपन कोड",
+  "Enter a coupon code": "कूपन कोड टाका",
+  "Coupon freight waiver": "कूपन वाहतूक सूट",
+  "Reorder": "पुन्हा ऑर्डर करा",
+  "Previous order added to cart": "जुना ऑर्डर कार्टमध्ये टाकला",
+  "Add all to cart": "सर्व कार्टमध्ये टाका",
+  "Your wishlist is empty": "तुमची इच्छापत्रिका रिकामी आहे",
+  "Tap the heart on any part to save it here for later.": "नंतरसाठी जतन करण्यासाठी कोणत्याही भागावरील हार्ट दाबा.",
+  "Compare parts": "भागांची तुलना करा",
+  "Clear all": "सर्व काढा",
+  "Part": "भाग",
+  "Best price": "सर्वोत्तम किंमत",
+  "Fits your car": "तुमच्या गाडीवर जुळते",
+  "Fits": "जुळते",
+  "Not listed": "यादीत नाही",
+  "Offers": "ऑफर्स",
+  "Fastest delivery": "सर्वात लवकर डिलिव्हरी",
+  "Conditions": "कंडिशन",
+  "Buy": "खरेदी करा",
+  "View offers": "ऑफर्स पहा",
+  "Nothing to compare yet": "अजून तुलनेसाठी काही नाही",
+  "Tap the balance icon on any part card to add it here (up to 3).": "इथे जोडण्यासाठी कोणत्याही कार्डवरील तुलना चिन्ह दाबा (जास्तीत जास्त 3).",
+  "Compare cleared": "तुलना काढली",
+  "Added to compare": "तुलनेत जोडले",
+  "Removed from compare": "तुलनेतून काढले",
+  "Compare holds up to 3 parts — remove one first": "तुलनेत जास्तीत जास्त 3 भाग — आधी एक काढा",
+  "Saved to wishlist": "इच्छापत्रिकेत जतन केले",
+  "Removed from wishlist": "इच्छापत्रिकेतून काढले",
+  "Wishlist items added to cart": "इच्छापत्रिकेतील भाग कार्टमध्ये टाकले",
+  "Back to top": "वर जा",
+  "SparesHub Support": "SparesHub मदत",
+  "Online — replies instantly": "ऑनलाइन — लगेच उत्तर",
+  "Track my order": "माझा ऑर्डर ट्रॅक करा",
+  "Fitment help": "फिटमेंट मदत",
+  "Coupons": "कूपन",
+  "Talk to a human": "माणूसाशी बोला",
+  "Type your message…": "तुमचा संदेश लिहा…",
+  "Thanks for the feedback": "अभिप्रायाबद्दल धन्यवाद",
+  "Marked helpful": "उपयुक्त म्हणून नोंदले",
+  "Bundle added — all 3 items": "बंडल टाकले — तिन्ही भाग",
+  "Revenue — last 14 days": "महसूल — गेल्या 14 दिवस",
+  "Category mix — units sold (30d)": "श्रेणी प्रमाण — विकलेली युनिट्स (30 दि.)",
+  "GMV trend — last 30 days": "GMV कल — गेल्या 30 दिवस",
+  "Top sellers — GMV leaderboard": "अव्वल विक्रेते — GMV लीडरबोर्ड",
+  "Last 30 days": "गेल्या 30 दिवस",
+  "₹ thousands / day": "हजार ₹ / दिवस",
+  "Petrol variant not listed": "पेट्रोल व्हेरियंट यादीत नाही",
+  "Diesel variant not listed": "डिझेल व्हेरियंट यादीत नाही",
+  "Universal fit": "युनिव्हर्सल फिट",
+  "Hi! I'm the SparesHub assistant. Ask me about fitment, orders, coupons or returns.": "नमस्कार! मी SparesHub असिस्टंट आहे. फिटमेंट, ऑर्डर, कूपन किंवा परताव्याबद्दल विचारा.",
+  "You can track every package on the Orders page — each seller shipment has its own timeline and AWB. Demo tip: open an order and press 'Simulate next status'.": "प्रत्येक पॅकेज ऑर्डर पानावर ट्रॅक करता येते — प्रत्येक विक्रेत्याच्या शिपमेंटचा स्वतंत्र टाइमलाइन आणि AWB असतो. डेमो टीप: ऑर्डर उघडून 'पुढील स्थिती सिम्युलेट करा' दाबा.",
+  "Save your car in My Garage first — we match parts to your exact year, fuel and variant. If our fitment data is ever wrong, pickup is free and you get a full refund.": "आधी My Garage मध्ये तुमची गाडी जतन करा — भाग तुमच्या अचूक वर्ष, इंधन आणि व्हेरियंटशी जुळवले जातात. आमचा फिटमेंट डेटा कधी चुकीचा निघाला तर पिकअप मोफत आणि पूर्ण परतावा.",
+  "Try WELCOME10 (10% off up to ₹300 above ₹999), SPARE200 (₹200 off above ₹1,499) or FREESHIP (free freight above ₹499). Apply them in the cart.": "WELCOME10 (₹999 वर 10% बचत, ₹300 पर्यंत), SPARE200 (₹1,499 वर ₹200 बचत) किंवा FREESHIP (₹499 वर मोफत वाहतूक) वापरून पहा. कार्टमध्ये लागू करा.",
+  "Uninstalled parts in original packaging: 7-day returns. Wrong-fit caused by our fitment data: always free pickup + full refund, marketplace-coordinated.": "मूळ पॅकिंगमधील न बसवलेले भाग: 7 दिवसांत परतावा. आमच्या फिटमेंट डेटामुळे झालेली चुकीची जुळणी: नेहमी मोफत पिकअप + पूर्ण परतावा, बाजारपेठ-समन्वित.",
+  "Sellers get KYC onboarding, daily stock sync and T+3 settlements — open the Seller portal from the role switch in the header. Garage accounts get B2B GST invoicing with input credit.": "विक्रेत्यांना KYC ऑनबोर्डिंग, रोजचा स्टॉक सिंक आणि T+3 सेटलमेंट मिळते — हेडरमधील रोल स्विचमधून विक्रेता पोर्टल उघडा. गॅरेज खात्यांना इनपुट क्रेडिटसह B2B GST बिलिंग मिळते.",
+  "Every listing shows the total landed price (item + freight). Sort the catalogue by 'Price: low to high' and compare up to 3 parts side by side.": "प्रत्येक यादीत एकूण लँडेड किंमत (भाग + वाहतूक) दिसते. कॅटलॉग 'किंमत: कमी ते जास्त'ने लावा आणि 3 भागांची बाजूला तुलना करा.",
+  "Hello! Ask me about fitment, tracking an order, coupons or returns — or type 'human' and I'll loop in the team.": "नमस्कार! फिटमेंट, ऑर्डर ट्रॅकिंग, कूपन किंवा परताव्याबद्दल विचारा — किंवा 'माणूस' टाइप करा, आमची टीम जोडेल.",
+  "Our Pune team is available 9am–7pm IST on support@spareshub.in. In this demo, the FAQ section at the bottom of the home page answers the common questions.": "आमची पुणे टीम सकाळी 9 ते संध्याकाळी 7 (IST) support@spareshub.in वर उपलब्ध आहे. या डेमोमध्ये, मुख्यपृष्ठाच्या तळाशी असलेला FAQ विभाग सामान्य प्रश्नांची उत्तरे देतो.",
+  "I can help with fitment checks, order tracking, coupons, returns and seller onboarding. Try asking 'Will this fit my Swift?' or 'Track my order'.": "मी फिटमेंट तपासणी, ऑर्डर ट्रॅकिंग, कूपन, परतावा आणि विक्रेता ऑनबोर्डिंगमध्ये मदत करू शकतो. 'हा माझ्या स्विफ्टला जुळेल का?' किंवा 'माझा ऑर्डर ट्रॅक करा' असे विचारून पहा.",
+  "How does the fitment guarantee work?": "फिटमेंट हमी कशी काम करते?",
+  "Every listing is verified against OEM catalogue data for your exact year, fuel and variant. If a part we marked as fitting turns out wrong, we arrange free reverse pickup and a full refund — marketplace-coordinated, no seller runaround.": "प्रत्येक यादी तुमच्या अचूक वर्ष, इंधन आणि व्हेरियंटसाठी OEM कॅटलॉग डेटाशी तपासली जाते. आम्ही जुळते म्हणून दर्शवलेला भाग चुकीचा निघाल्यास, आम्ही मोफत उलट पिकअप आणि पूर्ण परताव्याची व्यवस्था करतो — बाजारपेठ-समन्वित, विक्रेत्याच्या धावपळीशिवाय.",
+  "Are refurbished parts safe?": "रिफर्बिश्ड भाग सुरक्षित असतात का?",
+  "Certified-refurbished parts pass a 27-point inspection, are graded A or B, and carry serialised tamper-evident seals. Safety-critical categories (airbag modules, brake hydraulics, seat-belt pretensioners) are excluded from the refurbished programme entirely.": "प्रमाणित-रिफर्बिश्ड भाग 27-बिंदू तपासणीतून जातात, A किंवा B ग्रेड मिळवतात आणि क्रमांकित खोटे केल्यास दिसणाऱ्या सील असतात. सुरक्षा-गंभीर श्रेण्या (एअरबॅग मॉड्यूल, ब्रेक हायड्रॉलिक्स, सीट-बेल्ट प्रीटेन्शनर) रिफर्बिश्ड कार्यक्रमातून पूर्णपणे वगळल्या आहेत.",
+  "Can I return a part I ordered by mistake?": "चुकून ऑर्डर केलेला भाग परत करता येतो का?",
+  "Uninstalled parts in original packaging can be returned within 7 days. Electrical items must be unopened and uncoded. Wrong-fit errors caused by our fitment data are always free to return.": "मूळ पॅकिंगमधील न बसवलेले भाग 7 दिवसांत परत करता येतात. इलेक्ट्रिकल वस्तू न उघडलेल्या आणि न-कोड केलेल्या असाव्यात. आमच्या फिटमेंट डेटामुळे झालेल्या चुकीच्या जुळणीसाठी परत करणे नेहमी मोफत आहे.",
+  "How do wholesale slabs work for garages?": "गॅरेजसाठी घाऊक स्लॅब कसे काम करतात?",
+  "Verified garage accounts see slab pricing directly in the listing — e.g. qty 2–4 at −8%, qty 5+ at −14%. Slabs are proposed by sellers and approved by the marketplace to keep the floor fair.": "सत्यापित गॅरेज खात्यांना यादीतच स्लॅब किंमत दिसते — उदा. 2–4 साठी −8%, 5+ साठी −14%. स्लॅब विक्रेते सुचवतात आणि बाजारपेठ मंजूर करते जेणेकरून किमान किंमत न्याय्य राहील.",
+  "Who invoices my order?": "माझ्या ऑर्डरचे बिल कोण काढते?",
+  "Each seller issues an HSN-wise GST invoice for their package. The marketplace issues its own service invoice. Garage accounts get input-credit-ready B2B billing with their GSTIN.": "प्रत्येक विक्रेता आपल्या पॅकेजसाठी HSN-निहाय GST बिल काढतो. बाजारपेठ आपले सेवा बिल काढते. गॅरेज खात्यांना त्यांच्या GSTINसह इनपुट-क्रेडिट-सज्ज B2B बिलिंग मिळते.",
+  "Add a wishlist note": "इच्छापत्रिका टीप जोडा",
+  "Select make first…": "आधी कंपनी निवडा…",
+  "Make *": "कंपनी *",
+  "Fuel *": "इंधन *",
+  "Year *": "वर्ष *",
+  "Model *": "मॉडेल *",
+  "Chat support": "चॅट मदत",
+  "Send": "पाठवा"
+  }, [
+  ["^(\\d+)d ago$", "$1 दि. पूर्वी"],
+  ["^Helpful \\((\\d+)\\)$", "उपयुक्त ($1)"],
+  ["^([\\d,.]+)% claimed$", "$1% विकले"],
+  ["^· (\\d+) left at this price$", "· या किंमतीला $1 शिल्लक"],
+  ["^(\\d+) saved parts? — price drops and stock alerts would appear here in production\\.$", "$1 भाग जतन — प्रोडक्शनमध्ये येथे किंमत-घट आणि स्टॉक सूचना दिसतील."],
+  ["^Compare \\((\\d)/3\\)$", "तुलना ($1/3)"],
+  ["^Coupon \\(([A-Z0-9]+)\\)$", "कूपन ($1)"],
+  ["^(\\d+) sellers?$", "$1 विक्रेते"],
+  ["^Add (.+) more to use ([A-Z0-9]+)$", "$2 वापरण्यासाठी आणखी $1 जोडा"],
+  ["^(\\d+) of (\\d+) catalogue parts fit this car$", "$2 पैकी $1 भाग या गाडीवर जुळतात"],
+  ["^Coupon ([A-Z0-9]+) applied — you saved (.+)$", "कूपन $1 लागू — तुम्ही $2 वाचवले"]
+  ]);
+  DEMO.loc._v2 = { hi: hiAdded, mr: mrAdded };
+})();
+;
+;
