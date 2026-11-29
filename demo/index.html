@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparesHub — Car Spare Parts Marketplace | Pune, India</title>
+<meta name="description" content="SparesHub demo prototype: India's multi-vendor car spare parts marketplace. Genuine, OES and certified refurbished parts with guaranteed fitment.">
+<meta property="og:title" content="SparesHub — Car Spare Parts Marketplace">
+<meta property="og:description" content="Multi-vendor car spare parts marketplace demo. The right part, guaranteed to fit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1D33'/%3E%3Cpath d='M10 17.5a6 6 0 0 1 12 0' fill='none' stroke='%23F4531D' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='18' r='2.6' fill='%23F4531D'/%3E%3Cpath d='M16 20.6V25' stroke='%23F4531D' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<div class="demo-ribbon" id="demoRibbon">
+  <svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Demo prototype — sample data only, no real transactions</span>
+  <button class="ribbon-close" data-action="ribbon-off" aria-label="Dismiss">✕</button>
+</div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/home" aria-label="SparesHub home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M10 17.5a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="18" r="2.6" fill="currentColor"/><path d="M16 20.6V25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-txt">Spares<b>Hub</b><small>.in</small></span>
+    </a>
+
+    <div class="loc-chip" id="locChip" title="Maharashtra pilot — Pune & PCMC">
+      <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>
+      <span><b>Pune 411001</b><em>Deliver here</em></span>
+    </div>
+
+    <div class="searchbar" id="searchbar" role="search">
+      <svg viewBox="0 0 24 24" class="ic ic-18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="text" autocomplete="off" placeholder="Search parts, brands or OEM numbers…">
+      <button class="btn btn-acc btn-sm" data-action="search">Search</button>
+    </div>
+
+    <nav class="topnav" aria-label="Primary">
+      <a href="#/garage" class="nav-ico" id="navGarage" title="My Garage">
+        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19m-15-3h2m10.5 0h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="16" r="1" fill="currentColor"/><circle cx="16.5" cy="16" r="1" fill="currentColor"/></svg>
+        <span id="navGarageLbl">My Garage</span>
+      </a>
+      <a href="#/orders" class="nav-ico" title="Orders">
+        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 8.5 12 4l8 4.5m-16 0v7L12 20l8-4.5v-7M4 8.5 12 13m8-4.5L12 13m0 7V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="navOrdersLbl">Orders</span>
+      </a>
+      <a href="#/cart" class="nav-ico" title="Cart">
+        <span class="cart-badge-wrap">
+          <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 5h2l2.2 10.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20.6 9H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg>
+          <b class="cart-count" id="cartCount" hidden>0</b>
+        </span>
+        <span id="navCartLbl">Cart</span>
+      </a>
+      <div class="role-switch" id="roleSwitch">
+        <button class="role-btn" data-action="role-menu" id="roleBtn" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 12h4l2.5-6 4 12 2.5-6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="roleLbl">Buyer view</span>
+          <svg viewBox="0 0 24 24" class="ic ic-12 chev"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="role-menu" id="roleMenu" hidden>
+          <button data-action="set-role" data-role="buyer"><b>Buyer</b><small>Browse &amp; buy as a car owner</small></button>
+          <button data-action="set-role" data-role="garage"><b>Garage / B2B</b><small>Wholesale slabs &amp; GST invoicing</small></button>
+          <button data-action="set-role" data-role="seller"><b>Seller portal</b><small>Orders, listings &amp; payouts</small></button>
+          <button data-action="set-role" data-role="admin"><b>Admin console</b><small>Approvals, GMV &amp; reports</small></button>
+        </div>
+      </div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button data-action="set-lang" data-lang="en" class="on">EN</button><i></i>
+        <button data-action="set-lang" data-lang="hi">हिंदी</button><i></i>
+        <button data-action="set-lang" data-lang="mr">मराठी</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <span class="brand-mark light"><svg viewBox="0 0 32 32"><path d="M10 17.5a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="18" r="2.6" fill="currentColor"/><path d="M16 20.6V25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+      <p class="foot-tag">The right part.<br>Guaranteed to fit.</p>
+      <p class="foot-note">Multi-vendor marketplace for car spare parts — Maharashtra pilot (Pune &amp; PCMC). English, हिंदी and मराठी supported.</p>
+    </div>
+    <div class="foot-col"><h4>Shop</h4><a href="#/search">All categories</a><a href="#/search?cat=filters">Filters</a><a href="#/search?cat=brakes">Brakes</a><a href="#/search?cat=lamps">Lamps</a><a href="#/rfq">Request a part</a></div>
+    <div class="foot-col"><h4>Partners</h4><a href="#/seller">Seller portal</a><a href="#/garage">Garage accounts</a><a href="#/admin">Admin console</a></div>
+    <div class="foot-col"><h4>Company</h4><a href="#/home#how">How SparesHub works</a><a href="#/home#trust">Fitment guarantee</a><a href="#/rfq">Support</a></div>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 SparesHub — prototype for the Automotive Marketplace discovery project. Sample data; not a live store.</span>
+    <span>Pune · Maharashtra · India</span>
+  </div>
+</footer>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot"></div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
