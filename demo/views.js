@@ -57,6 +57,59 @@ function sectionHead(kicker, title, link, linkTxt) {
 }
 
 /* ---------------- vehicle selector ---------------- */
+/* Devanagari aliases: Marathi/Hindi users type टाटा / मारुती — map to Latin brand names */
+const CBX_ALIAS = {
+  "Maruti Suzuki": "मारुती सुजुकी मारुती",
+  "Hyundai": "हुंडई ह्युंडई हुंडे",
+  "Tata": "टाटा",
+  "Mahindra": "महिंद्रा",
+  "Honda": "होंडा",
+  "Toyota": "टोयोटा",
+  "Kia": "किआ",
+  "MG": "एमजी मॉरिस गैरेज",
+  "Volkswagen": "वोक्सवैगन फोक्सवैगन",
+  "Skoda": "स्कोडा",
+  "Renault": "रेनो",
+  "Nissan": "निसान",
+  "Datsun": "डैटसन",
+  "Ford": "फोर्ड",
+  "Fiat": "फिएट",
+  "Jeep": "जीप",
+  "Citroen": "सिट्रोएन",
+  "Chevrolet": "शेवरले",
+  "Mercedes-Benz": "मर्सिडीज बेंज",
+  "BMW": "बीएमडब्ल्यू बीएम",
+  "Audi": "ऑडी"
+};
+/* lightweight Devanagari → Latin transliteration (fallback for models etc.) */
+function dev2lat(s) {
+  const M = { "अ":"a","आ":"a","इ":"i","ई":"i","उ":"u","ऊ":"u","ए":"e","ऐ":"ai","ओ":"o","औ":"au","क":"k","ख":"k","ग":"g","घ":"g","च":"c","छ":"ch","ज":"j","झ":"j","ट":"t","ठ":"t","ड":"d","ढ":"d","ण":"n","त":"t","थ":"t","द":"d","ध":"d","न":"n","प":"p","फ":"ph","ब":"b","भ":"b","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क्ष":"ksh","ज्ञ":"gy","ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","े":"e","ै":"ai","ो":"o","ौ":"au","ं":"n","ँ":"n","ॅ":"e","ॉ":"o","ृ":"ri","्":"" };
+  let out = "";
+  for (const ch of String(s || "")) out += (M[ch] !== undefined ? M[ch] : ch);
+  return out;
+}
+/* searchable combobox (brand + model): native <select> is unusable with 21 brands /
+   100+ models — replaced with a type-ahead filterable dropdown (boodmo/Amazon pattern) */
+function cbxBox(key, val, opts, disabled) {
+  const lbl = t("sel_" + key);
+  const ph = key === "brand" ? t("srch_brand") : t("srch_model");
+  const cur = val ? esc(val) : `<span class="cbx-ph">${esc(lbl)}</span>`;
+  return `<div class="cbx${disabled ? " cbx-off" : ""}" data-cbx="${key}">
+    <button type="button" class="cbx-btn${val ? " has-val" : ""}" data-action="cbx-open" data-k="${key}"${disabled ? " disabled" : ""} aria-haspopup="listbox" aria-expanded="false">
+      <span class="cbx-val">${cur}</span>
+      <svg viewBox="0 0 24 24" class="ic ic-14"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="cbx-pop" hidden>
+      <div class="cbx-head"><span>${esc(lbl)}</span><button type="button" class="cbx-x" data-action="cbx-close" aria-label="Close">✕</button></div>
+      <div class="cbx-srch">
+        <svg viewBox="0 0 24 24" class="ic ic-14"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" data-cbx-in="${key}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="cbx-list" role="listbox">${opts.map(v => `<button type="button" class="cbx-opt${val === v ? " sel" : ""}" data-action="cbx-pick" data-k="${key}" data-v="${esc(v)}" data-alias="${esc(CBX_ALIAS[v] || "")}" role="option">${esc(v)}</button>`).join("")}</div>
+      <div class="cbx-none" hidden>${esc(t("cbx_none"))}</div>
+    </div>
+  </div>`;
+}
 function vehSelector(id) {
   const d = S.fitDraft || {};
   const makes = Object.keys(DB.carDB);
@@ -67,12 +120,10 @@ function vehSelector(id) {
   return `<div class="vsel" id="${id}">
     <div class="vsel-grid">
       <label><span>${t("sel_brand")}</span>
-        <select data-action="fit-brand"><option value="">${t("sel_brand")}</option>${makes.map(m => `<option ${d.brand === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
-        <svg viewBox="0 0 24 24" class="ic ic-14"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ${cbxBox("brand", d.brand || "", makes, false)}
       </label>
       <label><span>${t("sel_model")}</span>
-        <select data-action="fit-model" ${d.brand ? "" : "disabled"}><option value="">${t("sel_model")}</option>${models.map(m => `<option ${d.model === m.m ? "selected" : ""}>${esc(m.m)}</option>`).join("")}</select>
-        <svg viewBox="0 0 24 24" class="ic ic-14"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ${cbxBox("model", d.model || "", models.map(m => m.m), !d.brand)}
       </label>
       <label><span>${t("sel_year")}</span>
         <select data-action="fit-year" ${d.model ? "" : "disabled"}><option value="">${t("sel_year")}</option>${years.map(y => `<option ${+d.year === y ? "selected" : ""}>${y}</option>`).join("")}</select>
@@ -236,9 +287,17 @@ VIEWS.search = function (r) {
     eta: p.eta || "", deal: p.deal || "", sort: p.sort || "feat", fitOnly: p.fit !== "0",
   };
   const res = searchParts(o.q, Object.assign({ veh: veh || undefined }, o));
+  /* smart fitment fallback (Q-fix): if fitment filter silently removes everything,
+     relax it and explain instead of showing a blank/"no results" page */
+  let relaxed = false, resAll = null;
+  if (o.fitOnly && veh && res.list.length === 0) {
+    resAll = searchParts(o.q, Object.assign({}, o, { veh: undefined, fitOnly: false }));
+    if (resAll.list.length > 0) relaxed = true;
+  }
+  const resEff = relaxed ? resAll : res;
   const perPage = 24;
   const shown = (+(p.pg || 1)) * perPage;
-  const list = res.list.slice(0, shown);
+  const list = resEff.list.slice(0, shown);
   const partBrands = Array.from(new Set(DB.parts.map(x => x.brand))).sort();
   const anyFilter = o.cat || o.cond || o.brand || o.min || o.max || o.rating || o.wty || o.eta || o.deal;
   function setParam(k, v) {
@@ -254,7 +313,7 @@ VIEWS.search = function (r) {
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}
-        <span class="sh-count">${res.list.length} ${t("results_found")}</span></h1>
+        <span class="sh-count">${resEff.list.length} ${t("results_found")}</span></h1>
       <div class="sh-tools">
         <label class="sh-sort"><span>${t("sort_by")}:</span>
           <select data-action="sort">${[["feat", t("sort_feat")], ["price_l", t("sort_price_l")], ["price_h", t("sort_price_h")], ["rating", t("sort_rating")], ["new", t("sort_new")], ["fast", t("sort_fast")], ["deal", t("h_deals")]].map(([v, l]) => `<option value="${v}" ${o.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
@@ -264,8 +323,11 @@ VIEWS.search = function (r) {
 
     ${res.corrected ? `<div class="dym rv">${t("did_you_mean")} <a href="#/search?q=${encodeURIComponent(res.corrected)}">“${esc(res.corrected)}”</a>?</div>` : ""}
 
-    ${veh ? `<div class="fitbar rv"><span class="fb-car"><svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="fb-t"><b>${esc(vehLabel(veh))}</b> — ${o.fitOnly ? t("only_fit") : t("all_fit")}</span></span>
-      <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}
+    ${relaxed ? `<div class="fitbar relax-bar rv"><span class="fb-car warn-ic">⚠️</span><span class="fb-t"><b>${t("relax_t")}</b> — ${t("relax_d")} <b>${esc(vehLabel(veh))}</b>. ${t("relax_d2")}</span>
+      <div class="fb-acts"><a href="#/garage" class="btn btn-acc btn-xs">${t("change")}</a></div></div>
+      ${veh ? `<div class="fitbar rv"><span class="fb-car"><svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="fb-t"><b>${esc(vehLabel(veh))}</b> — ${o.fitOnly ? t("only_fit") : t("all_fit")}</span></span>
+      <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}` : `${veh ? `<div class="fitbar rv"><span class="fb-car"><svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="fb-t"><b>${esc(vehLabel(veh))}</b> — ${o.fitOnly ? t("only_fit") : t("all_fit")}</span></span>
+      <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}`}
 
     <div class="search-body">
       <aside class="sfil">
@@ -301,16 +363,16 @@ VIEWS.search = function (r) {
           <div class="nores rv">
             <img src="img/W3.jpg" alt="">
             <h3>${t("no_results_t")}</h3>
-            <p>${t("no_results_d")}</p>
+            <p>${t("no_results_d")}${veh && o.fitOnly ? ` ${t("nores_veh_hint")}` : ""}</p>
             <div class="nores-acts">
               <button class="btn btn-acc" data-action="rfq-quick" data-q="${esc(o.q)}">${t("request_part")}</button>
-              <button class="btn btn-ghost" data-action="filter-clear">${t("clear_all")}</button>
+              ${veh && o.fitOnly ? `<button class="btn btn-ghost" data-action="fit-toggle">${t("only_fit_off")}</button>` : `<button class="btn btn-ghost" data-action="filter-clear">${t("clear_all")}</button>`}
             </div>
           </div>` : `
           <div class="pgrid pg-list">
             ${list.map((x, i) => card(x, { i })).join("")}
           </div>
-          ${res.list.length > shown ? `<div class="load-more"><button class="btn btn-ghost" data-action="load-more">${t("load_more")} (${res.list.length - shown})</button></div>` : ""}`}
+          ${resEff.list.length > shown ? `<div class="load-more"><button class="btn btn-ghost" data-action="load-more">${t("load_more")} (${resEff.list.length - shown})</button></div>` : ""}`}
       </div>
     </div>
   </div>`;

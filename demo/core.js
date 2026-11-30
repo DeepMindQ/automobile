@@ -255,7 +255,15 @@ function buildCatNav() {
   el.innerHTML = DB.cats.map(c =>
     `<a href="#/search?cat=${c.id}" class="cn-item"><img src="img/${c.img}.jpg" alt="" loading="lazy"><span>${esc(catName(c.id))}</span></a>`
   ).join("");
+  catnavFit();
 }
+/* edge-fade mask ONLY when the strip actually overflows — otherwise the rightmost
+   category looks clipped/distorted on wide screens */
+function catnavFit() {
+  const el = $("#catNav"); if (!el) return;
+  el.classList.toggle("scr", el.scrollWidth > el.clientWidth + 2);
+}
+window.addEventListener("resize", catnavFit);
 
 /* ---------------- toast / modal ---------------- */
 function toast(msg, type) {

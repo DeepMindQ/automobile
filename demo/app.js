@@ -91,6 +91,37 @@ const ACT = {
   "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
   "fit-year": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { year: el.value }); save(); render(); },
   "fit-fuel": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { fuel: el.value }); save(); render(); },
+  /* searchable combobox (brand / model) */
+  "cbx-open": el => {
+    const box = el.closest(".cbx");
+    if (!box) return;
+    const pop = box.querySelector(".cbx-pop");
+    const detached = document.querySelector("body > .cbx-pop"); /* open reparented sheet, if any */
+    const wasOpen = (pop && !pop.hidden) || !!detached;
+    closeCbx();
+    if (wasOpen || !pop) return;
+    pop.hidden = false;
+    /* mobile bottom sheet: reparent to <body> so it escapes any ancestor
+       stacking context (e.g. .vsel z-index) and always covers the chat FAB */
+    if (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) {
+      pop.__cbxHome = box;
+      document.body.appendChild(pop);
+    }
+    document.body.classList.add("cbx-open");
+    el.setAttribute("aria-expanded", "true");
+    const inp = pop.querySelector("[data-cbx-in]");
+    if (inp) { inp.value = ""; cbxFilter(pop, ""); setTimeout(() => inp.focus(), 40); }
+  },
+  "cbx-close": () => closeCbx(),
+  "cbx-pick": el => {
+    const k = el.dataset.k, v = el.dataset.v;
+    if (k === "brand") S.fitDraft = { brand: v, model: "", year: "", fuel: "" };
+    else if (k === "model") S.fitDraft = Object.assign(S.fitDraft || {}, { model: v, year: "", fuel: "" });
+    save(); closeCbx(); render();
+    /* after re-render, move focus to the next control for fast keyboard flow */
+    const next = document.querySelector('.vsel [data-action="cbx-open"][data-k="' + (k === "brand" ? "model" : "brand") + '"]');
+    if (next && k === "brand") { try { next.focus(); } catch (err) {} }
+  },
   "fit-find": () => {
     const d = S.fitDraft || {};
     if (!d.brand || !d.model || !d.year || !d.fuel) return;
@@ -373,7 +404,42 @@ const ACT = {
 };
 
 /* ---------------- delegation ---------------- */
+/* combobox helpers (searchable brand / model dropdowns) */
+function closeCbx() {
+  document.querySelectorAll(".cbx-pop").forEach(p => {
+    if (p.parentElement === document.body) {
+      /* move the reparented mobile sheet back into its .cbx so it can reopen */
+      const home = p.__cbxHome;
+      if (home && home.isConnected) home.appendChild(p); else p.remove();
+    }
+    p.hidden = true;
+  });
+  document.querySelectorAll('.cbx-btn[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false"));
+  document.body.classList.remove("cbx-open");
+}
+function cbxFilter(box, q) {
+  const raw = String(q || "").trim().toLowerCase();
+  /* match haystack = option text + Devanagari alias + transliterations,
+     so "टाटा"/"मारुती" (typed by HI/MR users) find "Tata"/"Maruti Suzuki" */
+  const needle = raw ? (raw + " " + dev2lat(raw)).trim() : "";
+  const parts = needle ? needle.split(/\s+/).filter(Boolean) : [];
+  let vis = 0;
+  box.querySelectorAll(".cbx-opt").forEach(o => {
+    let show = !parts.length;
+    if (!show) {
+      const hay = (o.textContent + " " + (o.dataset.alias || ""));
+      const hayT = dev2lat(hay);
+      show = parts.some(n => hay.toLowerCase().includes(n) || hayT.toLowerCase().includes(n));
+    }
+    o.hidden = !show; if (show) vis++;
+  });
+  const none = box.querySelector(".cbx-none");
+  if (none) none.hidden = vis > 0;
+  const lst = box.querySelector(".cbx-list");
+  if (lst) lst.scrollTop = 0;
+}
 document.addEventListener("click", e => {
+  if (!e.target.closest(".cbx") && !e.target.closest("body > .cbx-pop")) closeCbx();
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const fn = ACT[el.dataset.action];
@@ -390,6 +456,8 @@ document.addEventListener("change", e => {
   if (fn) fn(el, e);
 });
 document.addEventListener("input", e => {
+  const cpop = e.target.closest ? e.target.closest(".cbx-pop") : null;
+  if (cpop && e.target.matches("[data-cbx-in]")) { cbxFilter(cpop, e.target.value); return; }
   const a = e.target.getAttribute("data-action") || "";
   if (a === "ads-budget") { S.ads.budget = +e.target.value; save(); const lb = e.target.closest("label").querySelector("b"); if (lb) lb.textContent = "₹" + e.target.value; }
   if (e.target.id === "coPhone") {
@@ -410,7 +478,7 @@ document.addEventListener("keydown", e => {
     if (e.target.id === "coPhone") ACT["otp-send"]();
     if (e.target.id === "vinIn") ACT["vin-decode"]();
   }
-  if (e.key === "Escape") closeModal();
+  if (e.key === "Escape") { closeCbx(); closeModal(); }
 });
 /* otp auto-verify */
 document.addEventListener("input", e => {
@@ -435,6 +503,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".searchbar")) {
 
 /* capture failed fitment searches (Q415) */
 document.addEventListener("view:rendered", ev => {
+  closeCbx();   /* drop any stray mobile sheet left over from the previous view */
   const r = ev.detail;
   if (r.name === "search" && r.params.q) {
     const res = searchParts(r.params.q, {});
