@@ -112,10 +112,10 @@ VIEWS.home = function () {
         </div>
       </div>
       <div class="hero-r rv" style="--d:300ms">
-        <div class="hero-card hc-1"><img src="img/P04.jpg" alt="" loading="lazy"><div><b>${fmt(1190)}</b><span>Brake pads · OEM+OES</span></div></div>
-        <div class="hero-card hc-2"><img src="img/P15.jpg" alt="" loading="lazy"><div><b>Grade A</b><span>${esc(DB.parts.find(p=>p.id==="P15").name.split("—")[0])}</span></div></div>
-        <div class="hero-card hc-3"><img src="img/P72.jpg" alt="" loading="lazy"><div><b>${fmt(5790)}</b><span>Tyre 195/65 R15</span></div></div>
-        <div class="hero-card hc-4"><img src="img/P43.jpg" alt="" loading="lazy"><div><b>4.8★</b><span>NGK Iridium ×4</span></div></div>
+        <div class="hero-card hc-1"><img src="img/P04.jpg" alt="${t("hero_c1")}" loading="lazy"><div><b>${fmt(1190)}</b><span>${t("hero_c1")}</span></div></div>
+        <div class="hero-card hc-2"><img src="img/P15.jpg" alt="${t("hero_c2")}" loading="lazy"><div><b>Grade A</b><span>${t("hero_c2")}</span></div></div>
+        <div class="hero-card hc-3"><img src="img/P72.jpg" alt="${t("hero_c3")}" loading="lazy"><div><b>${fmt(5790)}</b><span>${t("hero_c3")}</span></div></div>
+        <div class="hero-card hc-4"><img src="img/P43.jpg" alt="${t("hero_c4")}" loading="lazy"><div><b>4.8★</b><span>${t("hero_c4")}</span></div></div>
         <div class="hero-orb o1"></div><div class="hero-orb o2"></div>
       </div>
     </div>

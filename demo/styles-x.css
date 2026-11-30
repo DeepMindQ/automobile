@@ -564,7 +564,7 @@
 }
 @media (max-width: 560px) {
   .wrap { padding: 18px 13px; }
-  .search-btn { display: none; }
+  .search-btn { padding: 0 12px; }
   .utop-r a[data-i18n="top_track"], .utop-r a[data-i18n="top_sell"] { display: none; }
   .utop-in { justify-content: flex-end; }
   .pgrid { grid-template-columns: repeat(2, 1fr); }

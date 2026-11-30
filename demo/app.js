@@ -38,10 +38,30 @@ function botReply(q) {
 }
 
 /* ---------------- actions ---------------- */
+/* utility-bar promo ticker (rotates trilingual marketplace promises) */
+const TICKER_KEYS = ["top_p1", "top_p2", "top_p3", "top_p4"];
+let _tickIdx = 0, _tickTimer = null;
+function tickPromo() {
+  const el = document.getElementById("utopPromo");
+  if (!el) return;
+  el.classList.remove("tick-in"); void el.offsetWidth; /* restart animation */
+  el.textContent = t(TICKER_KEYS[_tickIdx % TICKER_KEYS.length]);
+  el.classList.add("tick-in");
+}
+function startTicker() {
+  if (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const el = document.getElementById("utopPromo");
+    if (el) el.textContent = t(TICKER_KEYS[0]);
+    return;
+  }
+  if (_tickTimer) clearInterval(_tickTimer);
+  _tickIdx = 0; tickPromo();
+  _tickTimer = setInterval(() => { _tickIdx = (_tickIdx + 1) % TICKER_KEYS.length; tickPromo(); }, 3800);
+}
 const ACT = {
   /* chrome */
   "ribbon-off": el => { $("#demoRibbon").style.display = "none"; },
-  "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); },
+  "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
   "role-menu": () => { const rm = $("#roleMenu"); rm.hidden = !rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
   "set-role": el => {
     const r = el.dataset.role; S.role = r; save();
@@ -446,6 +466,7 @@ window.addEventListener("hashchange", render);
 applyI18n();
 buildCatNav();
 render();
+startTicker();
 window.addEventListener("load", () => {
   setTimeout(() => { const sp = $("#splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 600); } }, 350);
 });

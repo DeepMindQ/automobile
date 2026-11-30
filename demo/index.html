@@ -29,7 +29,7 @@
 <div class="demo-ribbon" id="demoRibbon">
   <svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <span data-i18n="demo_note">Demo prototype — sample data only, no real transactions</span>
-  <span class="rib-ref">AMD-2026-1029 · v3</span>
+  <span class="rib-ref">AMD-2026-1029 · v4</span>
   <button class="ribbon-close" data-action="ribbon-off" aria-label="Dismiss">✕</button>
 </div>
 
@@ -37,7 +37,10 @@
 <div class="utop">
   <div class="utop-in">
     <div class="utop-l">
-      <span class="utop-promise" data-i18n="hero_t2">The correct part. The first time.</span>
+      <div class="utop-ticker" id="utopTicker">
+        <svg viewBox="0 0 24 24" class="ic ic-14 tick-ic" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="currentColor"/></svg>
+        <span class="utop-promise" id="utopPromo">Guaranteed fitment or full refund</span>
+      </div>
     </div>
     <div class="utop-r">
       <a href="#/support" data-i18n="top_support">Support</a>
@@ -66,7 +69,6 @@
     <div class="searchbar" id="searchbar" role="search">
       <svg viewBox="0 0 24 24" class="ic ic-18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Search 1.2 lakh+ parts by name or OEM number" aria-label="Search parts">
-      <button class="btn btn-acc btn-sm" data-action="search" data-i18n="sort_by" hidden>Search</button>
       <button class="btn btn-acc btn-sm search-btn" data-action="search" aria-label="Search">
         <svg viewBox="0 0 24 24" class="ic ic-16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
