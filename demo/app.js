@@ -1,501 +1,451 @@
-/* SparesHub app — router, actions, init. Depends on data.js, core.js, views.js */
+/* Fixit Drive v3 — actions + boot */
 "use strict";
 
-/* ---------- router ---------- */
-const VIEWS = { home:vHome, search:vSearch, product:vProduct, garage:vGarage, cart:vCart,
-                checkout:vCheckout, orders:vOrders, order:vOrder, rfq:vRfq, seller:vSeller, admin:vAdmin,
-                wishlist:vWishlist, compare:vCompare };
-
-let _slaTimer = null, _dealTimer = null, _chatTimers = [];
-function parseHash(){
-  const h = location.hash.replace(/^#\/?/, "");
-  const [pathStr, qStr] = h.split("?");
-  const seg = pathStr.split("/").filter(Boolean);
-  return { view: (seg[0] || "home"), arg: seg[1] || null, anchor: (pathStr.match(/#(\w+)$/)||[])[1] || null, prm: new URLSearchParams(qStr||"") };
+/* ---------------- helpers ---------------- */
+function downloadText(name, html) {
+  const blob = new Blob([html], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-function render(){
-  if(_slaTimer){ clearInterval(_slaTimer); _slaTimer = null; }
-  if(_dealTimer){ clearInterval(_dealTimer); _dealTimer = null; }
-  const { view, arg, anchor, prm } = parseHash();
-  const fn = VIEWS[view] || vHome;
-  /* track recently viewed (product pages) */
-  if(view === "product" && arg){
-    S.recent = [arg, ...(S.recent||[]).filter(id => id !== arg)].slice(0, 8);
-    save();
+function invoiceHTML(o) {
+  const rows = o.items.map(it => { const p = partById(it.p); const sl = sellerById(it.seller); return `<tr><td>${p.name}<br><small>${p.oem} · ${condLabel(it.cond)}</small></td><td>${it.q}</td><td>₹${it.price.toLocaleString("en-IN")}</td><td>₹${(it.price * it.q).toLocaleString("en-IN")}</td><td>${sl.name}</td></tr>`; }).join("");
+  return `<html><head><meta charset="utf-8"><title>Invoice ${o.id}</title>
+  <style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#111}h1{color:#0A1220}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}th{background:#f4f6fb}.tot{font-size:18px;font-weight:700;margin-top:12px}.note{color:#666;font-size:12px;margin-top:18px}</style></head><body>
+  <h1>Fixit Drive — Tax Invoice (demo)</h1>
+  <p>Invoice ${o.id} · ${o.date} · Payment: ${{upi:"UPI",card:"Card",nb:"Net banking"}[o.pay]||o.pay} ✓<br>Buyer: ${o.addr ? esc(o.addr.name) + " · " + esc(o.addr.city) + " " + esc(o.addr.pin) : "Guest"}${o.veh ? "<br>Vehicle reference (Q396): " + esc(o.veh) : ""}</p>
+  <table><tr><th>Item</th><th>Qty</th><th>Rate (incl. GST)</th><th>Amount</th><th>Seller</th></tr>${rows}</table>
+  <p class="tot">Total: ₹${o.total.toLocaleString("en-IN")} <small style="font-weight:400">(inclusive of all taxes — Q293)</small></p>
+  <p class="note">Pure marketplace (Q002) — sellers own stock (Q051). Settlement released after return window (Q256). Payment receipt issued instantly (Q252). Demo document — not a legal invoice.</p></body></html>`;
+}
+let CHAT_GREETED = false;
+function chatMsg(who, msg) {
+  S.chat.push({ who, msg }); if (S.chat.length > 30) S.chat.shift(); save();
+  const body = $("#chatBody");
+  if (body) {
+    body.insertAdjacentHTML("beforeend", `<div class="ch-m ${who}"><span>${esc(msg)}</span></div>`);
+    body.scrollTop = body.scrollHeight;
   }
-  $("#view").innerHTML = fn(arg, prm);
-  document.title = ({home:"SparesHub — Car Spare Parts Marketplace | Pune, India", search:"Catalogue — SparesHub", garage:"My Garage — SparesHub", cart:"Cart — SparesHub", checkout:"Checkout — SparesHub", orders:"Your orders — SparesHub", rfq:"Request a part — SparesHub", seller:"Seller portal — SparesHub", admin:"Admin console — SparesHub", wishlist:"Wishlist — SparesHub", compare:"Compare — SparesHub"})[view] || "SparesHub";
-  if(anchor){ const el = document.getElementById(anchor); if(el){ el.scrollIntoView({behavior:"smooth"}); return; } }
-  window.scrollTo({top:0});
-  if(view === "seller") startSla();
-  startDealTimer();
-  updateChrome();
-  localize(document.body);   /* after updateChrome so role label & nav also localize */
-  enhance();
 }
-function startDealTimer(){
-  const el = $("#dealTimer"); if(!el) return;
-  const cells = el.querySelectorAll("b");
-  const tick = () => {
-    const now = new Date();
-    const mid = new Date(now); mid.setHours(24,0,0,0);
-    let s = Math.max(0, Math.floor((mid - now)/1000));
-    const h = Math.floor(s/3600); s -= h*3600;
-    const m = Math.floor(s/60); s -= m*60;
-    if(cells[0]) cells[0].textContent = String(h).padStart(2,"0");
-    if(cells[1]) cells[1].textContent = String(m).padStart(2,"0");
-    if(cells[2]) cells[2].textContent = String(s).padStart(2,"0");
-  };
-  tick(); _dealTimer = setInterval(tick, 1000);
-}
-function startSla(){
-  const tick = () => $$(".sla[data-sla]").forEach(el => {
-    let m = parseInt(el.dataset.sla,10); if(isNaN(m)) return;
-    const end = Date.now() + m*60000;
-    const upd = () => { const left = Math.max(0, Math.round((end-Date.now())/60000));
-      el.textContent = locStr(left<=0 ? "SLA at risk" : `Accept within ${Math.floor(left/60)}h ${String(left%60).padStart(2,"0")}m`);
-      el.classList.toggle("ok", false); };
-    upd(); _slaTimer = setInterval(upd, 30000);
-  });
-  tick();
+function botReply(q) {
+  q = (q || "").toLowerCase();
+  if (q.includes("track")) return `Your latest order ${S.orders[0] ? S.orders[0].id : "FDX-20871"} is "${t(["st1","st2","st3","st4","st5"][orderStage(S.orders[0] || {status:1}) - 1])}". Live tracking also comes on WhatsApp (Q270).`;
+  if (q.includes("fit")) return "Share your car (brand → model → year → fuel) or VIN, and I'll filter parts that fit. Wrong fitment advice? The seller pays return shipping (Q175).";
+  if (q.includes("coupon")) return "Active marketplace coupons: WELCOME10, DRIVE200, FREESHIP. Bulk/heavy parts are excluded from free delivery (Q408).";
+  if (q.includes("human") || q.includes("call")) return "A support engineer will call you within 2 hours (SUP-102). Business hours: Mon–Sat, 10:00–19:00 IST (Q306).";
+  if (q.includes("return")) return "Returns depend on condition: genuine OEM/OES have no returns once dispatched (RET-101); Grade A/B/C have 30/15/7-day windows (Q280-282).";
+  return "Got it — our fitment team will help. First response within 2 hours (SUP-102). Meanwhile, try the vehicle selector or ask me to track an order.";
 }
 
-/* ---------- chrome (header state) ---------- */
-function updateChrome(){
-  const n = (S.cart||[]).reduce((a,c)=>a+c.qty,0);
-  const cc = $("#cartCount");
-  if(cc){ cc.hidden = n===0; cc.textContent = n; if(n>0){ cc.classList.remove("bump"); void cc.offsetWidth; cc.classList.add("bump"); } }
-  document.documentElement.lang = S.lang==="hi"?"hi":S.lang==="mr"?"mr":"en";
-  const set=(id,txt)=>{ const el=$(id); if(el) el.textContent=txt; };
-  set("#navGarageLbl", t("nav_garage")); set("#navOrdersLbl", t("nav_orders")); set("#navCartLbl", t("nav_cart"));
-  set("#roleLbl", ({buyer:"Buyer view",garage:"Garage view",seller:"Seller portal",admin:"Admin console"})[S.role]||"Buyer view");
-  $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang===S.lang));
-  const wc = $("#wishCount");
-  if(wc){ const n = (S.wishlist||[]).length; wc.hidden = n===0; wc.textContent = n; }
-  const tray = $("#cmpTray");
-  if(tray){
-    const vw = parseHash().view;
-    const onComparePage = !(["home","search","product","wishlist"].includes(vw));
-    const items = (S.compare||[]).map(part).filter(Boolean);
-    tray.hidden = !items.length || onComparePage;
-    document.body.classList.toggle("has-cmp", !tray.hidden);
-    tray.innerHTML = items.length ? `
-      <div class="ct-in">
-        <span class="ct-lbl">${ic("scale","ic-14")} ${locStr("Compare")} (${items.length}/3)</span>
-        ${items.map(p=>`<button class="ct-chip" data-action="cmp" data-pid="${p.id}" title="Remove">${esc(p.name.slice(0,26))}${p.name.length>26?"…":""} ${ic("x","ic-12")}</button>`).join("")}
-        <a class="btn btn-acc btn-sm" href="#/compare">${ic("scale","ic-14")} Compare now</a>
-      </div>` : "";
-  } else { document.body.classList.remove("has-cmp"); }
-  const rb = $("#roleBtn"); if(rb) rb.setAttribute("aria-expanded","false");
-  const rm = $("#roleMenu"); if(rm) rm.hidden = true;
-}
+/* ---------------- actions ---------------- */
+const ACT = {
+  /* chrome */
+  "ribbon-off": el => { $("#demoRibbon").style.display = "none"; },
+  "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); },
+  "role-menu": () => { const rm = $("#roleMenu"); rm.hidden = !rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
+  "set-role": el => {
+    const r = el.dataset.role; S.role = r; save();
+    const target = r === "seller" ? "#/seller" : r === "admin" ? "#/admin" : r === "garage" ? "#/workspace" : "#/home";
+    const rm = $("#roleMenu"); if (rm) rm.hidden = true;
+    $("#roleLbl").textContent = t("role_lbl") + " · " + r.charAt(0).toUpperCase() + r.slice(1);
+    if (location.hash === target) render(); else location.hash = target;
+  },
+  "go-top": () => window.scrollTo({ top: 0, behavior: "smooth" }),
+  "pin-modal": () => {
+    modal(`<h3>📍 ${t("deliver_to")}</h3>
+      <label class="co-lab"><span>${t("pin_lbl")}</span><input id="pinIn" maxlength="6" inputmode="numeric" value="${esc(S.pin)}"></label>
+      <div id="pinMsg2" class="pin-msg"></div>
+      <button class="btn btn-acc btn-block" data-action="pin-save">${t("save_btn")}</button>`, "modal-sm");
+  },
+  "pin-save": () => {
+    const v = $("#pinIn").value.trim();
+    const z = pinZone(v);
+    $("#pinMsg2").className = "pin-msg " + (z ? (z.remote ? "warn" : "ok") : "warn");
+    $("#pinMsg2").textContent = z ? (z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city) : t("vin_bad");
+    if (z) { S.pin = v; save(); setTimeout(() => { closeModal(); updateChrome(); toast("📍 " + (z.remote ? t("remote_fee") : z.city)); }, 600); }
+  },
+  "search": () => { const q = $("#q").value.trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
 
-/* ---------- actions ---------- */
-const ACTIONS = {
+  /* fitment */
+  "fit-brand": el => { S.fitDraft = { brand: el.value, model: "", year: "", fuel: "" }; save(); render(); },
+  "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
+  "fit-year": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { year: el.value }); save(); render(); },
+  "fit-fuel": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { fuel: el.value }); save(); render(); },
+  "fit-find": () => {
+    const d = S.fitDraft || {};
+    if (!d.brand || !d.model || !d.year || !d.fuel) return;
+    const veh = { make: d.brand, model: d.model, year: +d.year, fuel: d.fuel, variant: "", plate: "" };
+    if (!S.vehicles.some(v => v.make === veh.make && v.model === veh.model && +v.year === veh.year && v.fuel === veh.fuel)) S.vehicles.push(veh);
+    S.veh = veh; save();
+    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1");
+  },
+  "vin-modal": () => {
+    modal(`<h3>🔍 ${t("vin_lookup")}</h3>
+      <p class="pcard-note">${t("no_rc")}</p>
+      <label class="co-lab"><span>${t("vin_ph")}</span><input id="vinIn" maxlength="17" placeholder="MA3EYKD1S00421584" style="text-transform:uppercase"></label>
+      <div id="vinRes"></div>
+      <button class="btn btn-acc btn-block" data-action="vin-decode">${t("vin_decode")}</button>`, "modal-sm");
+  },
+  "vin-decode": () => {
+    const v = $("#vinIn").value.trim();
+    const r = decodeVin(v);
+    const box = $("#vinRes");
+    if (!r.ok) { box.innerHTML = `<div class="pin-msg warn">⚠️ ${t("vin_bad")}</div>`; return; }
+    const mo = DB.carDB[r.veh.make].find(m => m.m === r.veh.model);
+    const cands = mo.v.slice(0, 3);
+    box.innerHTML = `<div class="pin-msg ok">✓ ${t("vin_found")}: <b>${esc(r.veh.make)} ${esc(r.veh.model)} ${r.veh.year} ${esc(r.veh.fuel)}</b></div>
+      <p class="vin-ambig">${t("vin_ambig")}</p>
+      <div class="vin-cands">${cands.map(c => `<button class="btn btn-ghost btn-xs" data-action="vin-pick" data-make="${esc(r.veh.make)}" data-model="${esc(r.veh.model)}" data-year="${r.veh.year}" data-fuel="${esc(r.veh.fuel)}" data-variant="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+  },
+  "vin-pick": el => {
+    const veh = { make: el.dataset.make, model: el.dataset.model, year: +el.dataset.year, fuel: el.dataset.fuel, variant: el.dataset.variant, plate: "" };
+    S.vehicles.push(veh); S.veh = veh; save(); closeModal();
+    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1");
+  },
+
+  /* wishlist / compare */
+  "wish": el => {
+    const id = el.dataset.id;
+    const i = S.wish.indexOf(id);
+    if (i >= 0) S.wish.splice(i, 1); else S.wish.push(id);
+    save(); updateChrome();
+    el.classList.toggle("on", S.wish.includes(id));
+    el.querySelector("path").setAttribute("fill", S.wish.includes(id) ? "currentColor" : "none");
+    toast(S.wish.includes(id) ? "❤️ " + t("nav_wishlist") : "♡ " + t("remove"));
+    const cur = route().name;
+    if (cur === "wishlist") render();
+  },
+  "cmp": el => {
+    const id = el.dataset.id;
+    const i = S.cmp.indexOf(id);
+    if (i >= 0) S.cmp.splice(i, 1);
+    else { if (S.cmp.length >= 3) { toast("⇄ Max 3 — " + t("cmp_empty").slice(0, 30) + "…"); return; } S.cmp.push(id); }
+    save(); updateChrome(); toast("⇄ " + t("nav_compare") + " (" + S.cmp.length + "/3)");
+    if (route().name === "compare" || route().name === "product") render();
+  },
+
   /* search */
-  "search": () => { const q = $("#q").value.trim(); goSearch({q}); },
-  "hero-search": () => { const q = $("#heroQ") ? $("#heroQ").value.trim() : ""; goSearch({q}); },
-  "fit-off": () => { const p = parseHash().prm; p.delete("fit"); p.delete("veh"); location.hash = "#/search?" + p.toString(); },
-  "rail-prev": el => { const r = el.parentElement.querySelector(".hscroll"); if(r) r.scrollBy({left:-Math.max(360, r.clientWidth*.7), behavior:"smooth"}); },
-  "rail-next": el => { const r = el.parentElement.querySelector(".hscroll"); if(r) r.scrollBy({left:Math.max(360, r.clientWidth*.7), behavior:"smooth"}); },
+  "filter": el => window.__setParam && window.__setParam(el.dataset.k, el.dataset.v),
+  "filter-rm": el => window.__setParam && window.__setParam(el.dataset.k, ""),
+  "filter-clear": () => { const p = route().params; const keep = p.q ? "?q=" + encodeURIComponent(p.q) : ""; go("#/search" + keep); },
+  "fit-toggle": () => { const p = route().params; window.__setParam && window.__setParam("fit", p.fit === "0" ? "1" : "0"); },
+  "load-more": () => { const p = route().params; window.__setParam && window.__setParam("pg", String((+p.pg || 1) + 1)); },
+  "price-go": () => { const mn = $('[data-action="price-min"]').value, mx = $('[data-action="price-max"]').value; if (mn) window.__setParam("min", mn); if (mx) window.__setParam("max", mx); if (!mn) window.__setParam("min", ""); if (!mx) window.__setParam("max", ""); },
+  "rfq-quick": el => { S.rfqPre = { q: el.dataset.q || "" }; save(); go("#/rfq"); },
 
   /* product */
   "add-cart": el => {
-    const pid = el.dataset.pid, sid = el.dataset.seller;
-    const line = (S.cart||[]).find(c => c.pid===pid && c.seller===sid);
-    if(line) line.qty += 1; else (S.cart = S.cart||[]).push({pid, seller:sid, qty:1});
-    save(); updateChrome();
-    const p = part(pid);
-    _flyToCart(el);
-    toast(`Added: ${p.name} — ${seller(sid).name}`);
+    const p = partById(el.dataset.id); if (!p) return;
+    const veh = activeVeh();
+    if (veh && fitsPart(p, veh) === false) { toast("🚫 " + t("block_fit").slice(0, 60) + "…", "bad"); return; }
+    const qEl = $("#pdQty"); const q = qEl ? +qEl.textContent : 1;
+    cartAdd(p.id, +el.dataset.oi || 0, q);
+    flyToCart(el); toast("🛒 " + p.name.slice(0, 26) + "…" + " × " + q);
   },
-  "bundle-add": el => {
-    el.dataset.pids.split(",").forEach(pid => {
-      const p = part(pid); if(!p) return;
-      const best = [...p.offers].sort((a,b) => (b.stock>0)-(a.stock>0) || (a.price+a.eta)-(b.price+b.eta))[0];
-      const line = (S.cart||[]).find(c => c.pid===pid && c.seller===best.seller);
-      if(line) line.qty += 1; else (S.cart = S.cart||[]).push({pid, seller:best.seller, qty:1});
-    });
-    save(); updateChrome(); _flyToCart(el);
-    toast("Bundle added — all 3 items");
+  "buy-now": el => { ACT["add-cart"](el); go("#/checkout"); },
+  "qty-local": el => { const q = $("#pdQty"); let v = +q.textContent + +el.dataset.d; v = Math.max(1, Math.min(9, v)); q.textContent = v; },
+  "offer-cond": el => {
+    const p = partById(el.dataset.id);
+    const i = p.offers.findIndex(o => o.cond === el.dataset.cond);
+    S.pdSel = { pid: p.id, oi: Math.max(0, i) }; save(); render();
   },
-  "wish": el => {
-    const pid = el.dataset.pid;
-    S.wishlist = S.wishlist||[];
-    const on = S.wishlist.includes(pid);
-    S.wishlist = on ? S.wishlist.filter(x => x !== pid) : [...S.wishlist, pid];
-    save();
-    /* in-place UI update (no re-render → keeps scroll) */
-    $$(`[data-action="wish"][data-pid="${pid}"]`).forEach(b => {
-      const heart = b.classList.contains("p-heart");
-      b.classList.toggle("on", !on);
-      if(heart) b.innerHTML = ic(!on ? "heartOn" : "heart", "ic-16");
-      else b.innerHTML = ic(!on ? "heartOn" : "heart", "ic-14") + " " + (!on ? "Saved" : "Wishlist");
-      b.classList.toggle("wish-on", !on);
-    });
-    const wc = $("#wishCount"); if(wc){ const n = S.wishlist.length; wc.hidden = n===0; wc.textContent = n; }
-    toast(on ? "Removed from wishlist" : "Saved to wishlist");
+  "offer-sel": el => { S.pdSel = { pid: route().id, oi: +el.dataset.i }; save(); render(); },
+  "pd-tab": el => {
+    $$(".pdt").forEach(b => b.classList.toggle("on", b === el));
+    $$(".pdt-pane").forEach(pn => pn.classList.toggle("on", pn.dataset.pane === el.dataset.tab));
   },
-  "wish-all-cart": () => {
-    (S.wishlist||[]).forEach(pid => {
-      const p = part(pid); if(!p) return;
-      const best = [...p.offers].sort((a,b) => (b.stock>0)-(a.stock>0) || (a.price+a.eta)-(b.price+b.eta))[0];
-      const line = S.cart.find(c => c.pid===pid && c.seller===best.seller);
-      if(line) line.qty += 1; else S.cart.push({pid, seller:best.seller, qty:1});
-    });
-    save(); updateChrome();
-    toast("Wishlist items added to cart");
-    location.hash = "#/cart";
+  "gal": el => {
+    const main = $("#pdMain"); const i = +el.dataset.i;
+    $$(".pd-th").forEach(b => b.classList.toggle("on", b === el));
+    main.classList.toggle("spin", i === 3);
+    main.style.objectPosition = ["50% 50%", "20% 40%", "80% 60%"][Math.min(i, 2)] || "50% 50%";
   },
-  "cmp": el => {
-    const pid = el.dataset.pid;
-    S.compare = S.compare||[];
-    if(S.compare.includes(pid)){ S.compare = S.compare.filter(x => x !== pid); }
-    else {
-      if(S.compare.length >= 3){ toast("Compare holds up to 3 parts — remove one first", true); return; }
-      S.compare = [...S.compare, pid];
-    }
-    save();
-    $$(`[data-action="cmp"][data-pid="${pid}"]`).forEach(b => b.classList.toggle("on", S.compare.includes(pid)));
-    updateChrome();
-    toast(S.compare.includes(pid) ? "Added to compare" : "Removed from compare");
+  "fbt-add": el => {
+    cartAdd(el.dataset.id, 0, 1);
+    (el.dataset.others || "").split(",").filter(Boolean).forEach(id => cartAdd(id, 0, 1));
+    flyToCart(el); toast("🛒 " + t("add_all"));
   },
-  "cmp-clear": () => { S.compare = []; save(); render(); toast("Compare cleared"); },
-  "write-review": () => toast("Demo: review editor opens in the production build"),
-  "rv-help": el => { el.disabled = true; el.innerHTML = ic("check","ic-12") + " Marked helpful"; toast("Thanks for the feedback"); },
-  "stage": el => {
-    const st = el.dataset.stage; const p = part(parseHash().arg);
-    const stages = { photo: p?partPhoto(p):"", fit: carArt("pd-car"), box: `<svg viewBox="0 0 120 90" style="width:60%"><rect x="24" y="30" width="72" height="44" rx="5" fill="#fff" stroke="#33506E" stroke-width="2.5"/><path d="M24 44h72M60 30v14" stroke="#33506E" stroke-width="1.8"/><rect x="32" y="36" width="26" height="4" rx="2" fill="#E8590C" opacity=".7"/><path d="M24 30c8-8 64-8 72 0" fill="none" stroke="#33506E" stroke-width="2.2"/></svg>` };
-    const stage = $("#stage"); if(stage){ stage.innerHTML = stages[st] || stages.photo; stage.classList.toggle("pad", st!=="photo"); }
-    $$(".pd-thumbs button").forEach(b => b.classList.toggle("on", b===el));
+  "rf-star": el => {
+    S.rfRating = +el.dataset.v;
+    $$("#rfStars button").forEach(b => b.classList.toggle("on", +b.dataset.v <= S.rfRating));
   },
-
-  /* garage */
-  "veh-add": () => { S._addVeh = !S._addVeh; save(); render(); },
-  "veh-save": () => {
-    const mk = $("#vMake") ? $("#vMake").value : "", md = $("#vModel") ? $("#vModel").value : "";
-    const yr = parseInt($("#vYear") ? $("#vYear").value : "", 10);
-    if(!mk || !md || !yr){ toast("Select make, model and year", true); return; }
-    const id = "u" + Date.now();
-    const fuel = $("#vFuel") ? $("#vFuel").value : "Petrol";
-    const rec = { id, make:mk, model:md, year:yr, fuel, variant:$("#vVar").value || "—", plate:$("#vPlate").value.trim() };
-    (S.garageVeh = S.garageVeh||[]).push(rec);
-    S.activeVeh = id; S._addVeh = false; save();
-    toast(`${mk} ${md} ${yr} added — set active`);
-    const fitted = DEMO.parts.filter(p => fitsVeh(p, rec).fit).length;
-    render();
-    setTimeout(() => toast(`${fitted} of ${DEMO.parts.length} catalogue parts fit this car`), 500);
-  },
-  "veh-active": el => { S.activeVeh = el.dataset.id; save(); render(); toast(`Active vehicle: ${vehName(veh(S.activeVeh))}`); },
-  "veh-rm": el => {
-    const id = el.dataset.id;
-    S.garageVeh = (S.garageVeh||[]).filter(v=>v.id!==id);
-    S.saved = (S.saved||[]).filter(v=>v!==id);
-    if(S.activeVeh===id) S.activeVeh = (S.saved[0] && S.saved[0]) || (S.garageVeh[0]||{}).id || null;
-    save(); render(); toast("Vehicle removed from garage");
+  "review-add": el => {
+    const txt = $("#rfText").value.trim();
+    if (!txt) { toast("✍️ " + t("write_review"), "bad"); return; }
+    const p = partById(el.dataset.id);
+    S.reviews[p.id] = S.reviews[p.id] || [];
+    S.reviews[p.id].unshift({ n: "You", r: S.rfRating || 5, t: txt });
+    save(); toast("✅ " + t("reviews_t")); render();
+    setTimeout(() => { $$(".pdt")[2] && $$(".pdt")[2].click(); }, 60);
   },
 
   /* cart */
-  "qty+": el => { const c=S.cart[+el.dataset.i]; if(c){ c.qty++; save(); updateChrome(); render(); } },
-  "qty-": el => { const c=S.cart[+el.dataset.i]; if(c){ c.qty--; if(c.qty<=0) S.cart.splice(+el.dataset.i,1); save(); updateChrome(); render(); } },
-  "rm": el => { S.cart.splice(+el.dataset.i,1); save(); updateChrome(); render(); toast("Removed from cart"); },
-  "go-checkout": () => { S.checkout = null; save(); location.hash = "#/checkout"; },
+  "qty": el => {
+    const it = cartItem(el.dataset.pid, +el.dataset.oi); if (!it) return;
+    it.q = Math.max(1, Math.min(9, it.q + +el.dataset.d));
+    save(); updateChrome(); render();
+  },
+  "rm": el => {
+    const i = S.cart.findIndex(c => c.pid === el.dataset.pid && c.oi === +el.dataset.oi);
+    if (i >= 0) S.cart.splice(i, 1);
+    save(); updateChrome(); render(); toast("🗑 " + t("remove"));
+  },
+  "coupon-apply": () => {
+    const code = ($("#couponIn").value || "").trim().toUpperCase();
+    const cp = DB.coupons.find(c => c.code === code);
+    const totals = cartTotals();
+    if (cp && totals.sub >= (cp.min || 0)) { S.coupon = code; save(); toast("🎟 " + t("coupon_ok") + " — " + code); render(); }
+    else { toast("✕ " + t("coupon_bad"), "bad"); }
+  },
+  "coupon-hint": el => { $("#couponIn").value = el.dataset.code; },
+  "coupon-rm": () => { S.coupon = null; save(); render(); },
+  "go-checkout": () => { if (S.cart.length) go("#/checkout"); },
 
   /* checkout */
   "otp-send": () => {
-    const ph = $("#coPhone").value.replace(/\D/g,"");
-    if(ph.length!==10){ toast("Enter a 10-digit mobile number", true); return; }
-    S.checkout.phone = ph; S.checkout.otp = ""; save(); render();
-    toast("Demo OTP sent: 4 8 2 1");
+    const ph = $("#coPhone").value.trim();
+    if (!/^\d{10}$/.test(ph)) { toast("📱 10-digit " + t("mobile_lbl"), "bad"); return; }
+    S.co.phone = ph; S.co.otpSent = true; save(); render();
+    toast("📩 " + t("otp_sent_to") + " +91 " + ph);
   },
-  "otp-auto": () => { const d="4821"; $$(".otpC").forEach((b,i)=>b.value=d[i]); },
+  "otp-auto": () => { $("#coOtp").value = "4821"; ACT["otp-verify"](); },
   "otp-verify": () => {
-    const code = $$(".otpC").map(b=>b.value).join("");
-    if(code==="4821"){ S.checkout.otpOk = true; S.checkout.step = 2; save(); render(); window.scrollTo({top:0}); toast("Mobile verified"); }
-    else toast("Demo hint: the OTP is 4821", true);
+    const code = $("#coOtp").value.trim();
+    if (code === DB.meta.otp) { S.co.otpOk = true; S.co.step = 2; save(); render(); window.scrollTo({ top: 0 }); toast("✅ " + t("verify") + " — +91 " + S.co.phone); }
+    else { toast("✕ " + t("otp_bad"), "bad"); }
   },
-  "co-next": el => {
-    const c = S.checkout; const st = +el.dataset.step;
-    if(st===2){ c.addr.name = $("#adName").value.trim()||c.addr.name; c.addr.line = $("#adLine").value.trim()||c.addr.line; c.addr.pin = $("#adPin").value.trim()||c.addr.pin; }
-    c.step = st+1; save(); render(); window.scrollTo({top:0});
+  "co-back": () => { S.co.step = Math.max(1, S.co.step - 1); save(); render(); },
+  "co-next": () => {
+    const addr = {
+      name: $("#adName").value.trim(), pin: $("#adPin").value.trim(), addr: $("#adAddr").value.trim(),
+      city: $("#adCity").value.trim(), state: $("#adState").value.trim(), landmark: $("#adLandmark").value.trim(),
+    };
+    if (!addr.name || !/^\d{6}$/.test(addr.pin) || !addr.addr || !addr.city) { toast("📍 " + t("required") + ": " + t("step2"), "bad"); return; }
+    S.co.addr = addr; S.co.wa = $("#coWa").checked; S.co.step = 3; save(); render(); window.scrollTo({ top: 0 });
+    toast("📍 " + addr.city + " " + addr.pin);
   },
-  "co-back": () => { S.checkout.step--; save(); render(); window.scrollTo({top:0}); },
+  "pay-sel": el => { S.co.pay = el.dataset.v; save(); render(); },
   "place-order": () => {
-    const c = S.checkout;
-    const { items, freight, whsl, total } = cartTotals();
-    const id = "SH-" + (24300 + (S.orders||[]).length + 1);
-    const d = new Date();
-    const o = { id, date: d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), placed:Date.now(),
-      address:{...c.addr, phone:"+91 "+c.phone.replace(/(\d{2})\d{5}(\d{3})/,"$1•••••$2")},
-      pay:c.pay, totals:{items:items+whsl, freight, total},
-      items:(S.cart||[]).map(x => { const p=part(x.pid), o2=p?p.offers.find(os=>os.seller===x.seller):{};
-        return {partId:x.pid, seller:x.seller, qty:x.qty, price:o2.price||0, statusIdx:0}; }) };
-    S.orders = [o, ...(S.orders||[])];
-    S.cart = []; S.checkout = null; save(); updateChrome();
-    location.hash = "#/order/" + id + "?new=1";
-    _confetti();
-    toast("Order placed — " + id);
+    const o = placeOrder(S.co.pay);
+    go("#/order/" + o.id + "?new=1");
+    toast("🎉 " + t("order_ok_t") + " — " + o.id);
   },
 
   /* orders */
   "sim-next": el => {
-    const o = (S.orders||[]).find(x=>x.id===el.dataset.id); if(!o) return;
-    o.items.forEach(it => { if((it.statusIdx||0)<6) it.statusIdx++; });
-    save(); render(); toast("Status advanced — buyer SMS / WhatsApp queued (demo)");
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    o.status = Math.min(5, (o.status || 1) + 1); save(); render();
+    toast("▶ " + t(["st1", "st2", "st3", "st4", "st5"][o.status - 1]));
   },
-  "invoice": el => { toast("Demo: GST invoice PDF is generated in the production build"); },
+  "invoice": el => {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    downloadText("FixitDrive-Invoice-" + o.id + ".html", invoiceHTML(o));
+    toast("🧾 " + t("invoice_dl"));
+  },
+  "reorder": el => {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    o.items.forEach(it => { const p = partById(it.p); const oi = Math.max(0, p.offers.findIndex(x => x.cond === it.cond)); cartAdd(it.p, oi, it.q); });
+    toast("↺ " + t("reorder") + " — " + o.items.length + " × " + t("view_details")); go("#/cart");
+  },
+  "cancel-item": el => { toast("✓ " + t("cancel_ord") + " — " + t("addr_change_note")); },
+  "return-req": el => {
+    modal(`<h3>${t("ret_req")}</h3>
+      <p class="pcard-note">${t("pol_intro_ret")}</p>
+      <label class="co-lab"><span>${t("pol_lbl_proof")}</span><select id="retReason"><option>Damaged in transit</option><option>Wrong variant</option><option>Fitment data gap</option><option>Not as described</option></select></label>
+      <label class="co-lab"><span>${t("pol_photos")}</span><button class="btn btn-ghost btn-sm" data-action="toast" data-msg="📷 Photo attached (Q275)">📷 ${t("rfq_photo")}</button></label>
+      <button class="btn btn-acc btn-block" data-action="return-send" data-id="${el.dataset.id}">${t("rfq_send")}</button>`, "modal-sm");
+  },
+  "return-send": el => { closeModal(); toast("📦 " + t("ret_req") + " — " + t("sp_sla")); },
+
+  /* garage */
+  "veh-active": el => { S.veh = S.vehicles[+el.dataset.i] || null; save(); render(); toast("🚗 " + t("active_v") + ": " + vehLabel(S.veh)); },
+  "veh-shop": el => { S.veh = S.vehicles[+el.dataset.i] || S.veh; save(); },
+  "veh-rm": el => { const v = S.vehicles.splice(+el.dataset.i, 1)[0]; if (S.veh && v && S.veh.model === v.model) S.veh = S.vehicles[0] || null; save(); render(); },
 
   /* rfq */
-  "rq-photo": () => toast("Demo: photo upload is mocked — no file stored"),
   "rq-send": () => {
-    const ph = ($("#rqPhone").value||"").replace(/\D/g,"");
-    if(ph.length!==10){ toast("Enter a 10-digit mobile number", true); return; }
-    if(!$("#rqDesc").value.trim()){ toast("Please describe the part you need", true); return; }
-    S._rfqDone = "SH-RFQ-" + (1040 + Math.floor(Math.random()*40)); save(); render();
+    const name = $("#rqName").value.trim(); const veh = $("#rqVeh").value.trim();
+    if (!name) { toast("✍️ " + t("rfq_name"), "bad"); return; }
+    S.rfqs.unshift({ name, oem: $("#rqOem").value.trim(), veh, note: $("#rqNote").value.trim(), st: "sourcing", d: new Date().toLocaleDateString("en-IN") });
+    S.rfqPre = {}; save(); render();
+    toast("🔔 " + t("rfq_sent_t"));
   },
 
   /* seller */
-  "sl-accept": el => { S.accepted = [...(S.accepted||[]), el.dataset.id]; save(); render(); toast("Order accepted — buyer notified, dispatch SLA started"); },
-  "sl-reject": el => { S.accepted = [...(S.accepted||[]), el.dataset.id]; save(); render(); toast("Order rejected — line auto-cancelled, refund initiated"); },
-  "stmt": () => toast("Demo: settlement statement opens in production build"),
+  "seller-tab": el => { S.sellerTab = el.dataset.tab; save(); render(); },
+  "sl-accept": el => { toast("✓ " + t("accept_sl") + " — " + t("print_lbl") + " (Q264)"); el.closest(".accept-card").style.opacity = .45; },
+  "sl-restock": () => { toast("＋ " + t("sl_stock") + " — 24h " + t("loading")); },
+  "sl-add": () => {
+    modal(`<h3>＋ ${t("sl_add_listing")}</h3>
+      <p class="pcard-note">Mandatory data before a listing goes live (PRD-101): photos · dimensions &amp; weight · OEM number · warranty · return policy · country of origin.</p>
+      <label class="co-lab"><span>${t("rfq_name")} *</span><input id="slName" placeholder="Front Brake Pad Set"></label>
+      <label class="co-lab"><span>${t("oem_no")} *</span><input id="slOem" placeholder="0986494004"></label>
+      <label class="co-lab"><span>${t("sl_price")} *</span><input id="slPrice" type="number" placeholder="1240"></label>
+      <label class="co-lab"><span>${t("sl_stock")} *</span><input id="slStock" type="number" placeholder="24"></label>
+      <button class="btn btn-acc btn-block" data-action="sl-save">${t("save_btn")}</button>`, "modal-sm");
+  },
+  "sl-save": () => {
+    closeModal(); toast("✓ Automatic checks passed — instant listing (CTL-102)");
+  },
+  "stmt": () => {
+    downloadText("FixitDrive-Settlement-S212.html", `<html><head><meta charset="utf-8"><title>Settlement S-212</title></head><body style="font-family:Arial"><h2>Fixit Drive — Settlement statement S-212 (summary)</h2><p>Period: 12–18 Nov 2026 · Payout released after return window (Q256). Summary-only (Q257).</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Orders</th><th>Gross</th><th>Commission</th><th>Gateway fee</th><th>Net</th></tr><tr><td>14</td><td>₹1,84,600</td><td>−₹22,152</td><td>−₹864</td><td><b>₹1,61,584</b></td></tr></table><p style="color:#666;font-size:12px">Demo document — not a legal statement.</p></body></html>`);
+    toast("📄 " + t("dl_pdf"));
+  },
+  "sub-pick": el => { S.sellerPlan = el.dataset.plan; save(); toast("💎 " + t("sub_cur") + ": " + el.dataset.plan.toUpperCase()); render(); },
+  "toast": el => { toast(el.dataset.msg || "✓"); },
+
+  /* workspace */
+  "ws-parse": () => {
+    const lines = $("#wsPad").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 8);
+    S.wsPad = lines; save(); render();
+  },
+  "ws-gst": el => { S.wsExGst = el.checked; save(); render(); },
+  "ws-add-all": el => {
+    const items = (S.wsPad || []).map(o => DB.parts.find(x => norm(x.oem) === norm(o)));
+    let n = 0; items.forEach(p => { if (p) { cartAdd(p.id, 0, 1); n++; } });
+    flyToCart(el); toast("🛒 " + n + " × " + t("ws_quick")); go("#/cart");
+  },
 
   /* admin */
-  "adm-approve": el => { S.adminDone = [...(S.adminDone||[]), el.dataset.id]; save(); render(); toast("Seller approved — onboarding invite sent"); },
-  "adm-reject": el => { S.adminDone = [...(S.adminDone||[]), el.dataset.id]; save(); render(); toast("Escalated to compliance review"); },
-  "toast": el => toast(el.dataset.msg || "Demo action"),
-
-  /* cart coupons */
-  "coupon-apply": () => {
-    const val = ($("#couponIn") ? $("#couponIn").value : "").trim().toUpperCase();
-    if(!val){ toast("Enter a coupon code", true); return; }
-    const r = couponCalc(val, cartTotals());
-    if(!r.ok){ toast(r.msg, true); return; }
-    S.coupon = val; save(); render(); toast(`Coupon ${val} applied — ${r.off || r.shipOff ? "you saved " + inr(r.off + r.shipOff) : ""}`);
+  "adm-approve": el => {
+    const s = sellerById(el.dataset.id);
+    if (s) s.verified = true;
+    toast("✓ " + t("ad_approve") + (s ? " — " + s.name : " — 3 working days (SRC-101)"));
+    render();
   },
-  "coupon-hint": el => {
-    const val = el.dataset.code;
-    const r = couponCalc(val, cartTotals());
-    if(!r.ok){ toast(r.msg, true); return; }
-    S.coupon = val; save(); render(); toast(`Coupon ${val} applied — you saved ${inr(r.off + r.shipOff)}`);
+  "adm-suspend": el => {
+    const s = sellerById(el.dataset.id); if (s) s.verified = false;
+    toast("⏸ " + t("ad_suspend") + " — " + t("ad_appeal"), "bad"); render();
   },
-  "coupon-rm": () => { S.coupon = null; save(); render(); toast("Coupon removed"); },
+  "adm-refund": el => { toast("💳 " + t("ad_approve") + " — " + el.dataset.id.slice(0, 8)); },
 
-  /* search chips */
-  "chip-off": el => {
-    const k = el.dataset.k; const p = parseHash().prm;
-    const [key, val] = k.includes(":") ? k.split(":") : [k, ""];
-    if(key === "cat" || key === "brand"){
-      const all = p.getAll(key).filter(x => x !== val);
-      p.delete(key); all.forEach(x => p.append(key, x));
-    } else p.delete(key);
-    location.hash = "#/search" + (p.toString() ? "?" + p.toString() : "");
+  /* support */
+  "ticket-send": () => {
+    const s = $("#tkSubject").value.trim();
+    if (!s) { toast("✍️ " + t("tk_subject"), "bad"); return; }
+    S.tickets.unshift({ id: "TK-" + (1042 + S.tickets.length), s, st: "open" });
+    save(); render(); toast("🎫 " + t("tk_sent"));
   },
 
-  /* orders */
-  "reorder": el => {
-    const o = (S.orders||[]).find(x => x.id === el.dataset.id); if(!o) return;
-    o.items.forEach(it => {
-      const p = part(it.partId); if(!p) return;
-      const best = p.offers.find(x => x.seller === it.seller) || p.offers[0];
-      const line = S.cart.find(c => c.pid === p.id && c.seller === best.seller);
-      if(line) line.qty += it.qty; else S.cart.push({pid:p.id, seller:best.seller, qty:it.qty});
-    });
-    save(); updateChrome(); _flyToCart(el);
-    toast("Previous order added to cart");
-    location.hash = "#/cart";
-  },
-
-  /* chat widget */
+  /* chat */
   "chat-toggle": () => {
-    const p = $("#chatPanel"); if(!p) return;
-    p.hidden = !p.hidden;
-    document.body.classList.toggle("chat-open", !p.hidden);
-    $("#chatFab").classList.toggle("open", !p.hidden);
-    if(!p.hidden){
-      if(!p.dataset.greeted){ p.dataset.greeted = "1"; _chatPush("bot", "Hi! I'm the SparesHub assistant. Ask me about fitment, orders, coupons or returns.", 350); }
-      const inp = $("#chatIn"); if(inp) setTimeout(() => inp.focus(), 150);
+    const p = $("#chatPanel"); p.hidden = !p.hidden;
+    if (!p.hidden) {
+      if (!CHAT_GREETED) {
+        chatMsg("bot", "Namaste! 🙏 I'm the Fixit Drive assistant. Business-hours SLA: first reply within 2 hours (SUP-102). How can I help?");
+        CHAT_GREETED = true;
+      }
+      $("#chatIn").focus();
     }
   },
-  "chat-quick": el => { _chatSend(el.dataset.q); },
   "chat-send": () => {
-    const inp = $("#chatIn"); const txt = inp ? inp.value.trim() : "";
-    if(!txt) return; inp.value = ""; _chatSend(txt);
+    const v = $("#chatIn").value.trim(); if (!v) return;
+    chatMsg("me", v); $("#chatIn").value = "";
+    setTimeout(() => chatMsg("bot", botReply(v)), 700);
+  },
+  "chat-quick": el => {
+    chatMsg("me", el.dataset.q);
+    setTimeout(() => chatMsg("bot", botReply(el.dataset.q)), 500);
   },
 
-  /* misc */
-  "go-top": () => window.scrollTo({top:0, behavior:"smooth"}),
-
-  /* global */
-  "role-menu": () => { const rm=$("#roleMenu"); rm.hidden=!rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
-  "set-role": el => {
-    const r = el.dataset.role; S.role = r; save();
-    const target = r==="seller" ? "#/seller" : r==="admin" ? "#/admin" : "#/home";
-    const rm = $("#roleMenu"); if(rm){ rm.hidden = true; $("#roleBtn").setAttribute("aria-expanded","false"); }
-    if(location.hash === target) render(); else location.hash = target;
-    toast(({buyer:"Buyer view",garage:"Garage / B2B view — wholesale slabs ON",seller:"Seller portal view",admin:"Admin console view"})[r]);
-  },
-  "role-garage": () => { S.role="garage"; save(); if(parseHash().view==="product" || location.hash==="#/home"){ render(); } else location.hash="#/home"; toast("Garage / B2B view — wholesale slabs ON"); },
-  "role-seller": () => { S.role="seller"; save(); if(location.hash==="#/seller"){ render(); } else location.hash="#/seller"; },
-  "set-lang": el => { S.lang = el.dataset.lang; save(); render(); },
-  "ribbon-off": () => { const r=$("#demoRibbon"); if(r) r.remove(); }
+  /* modal */
+  "modal-close": () => closeModal(),
 };
 
-function goSearch(extra){
-  const p = Object.assign({}, extra||{});
-  location.hash = "#/search" + (Object.keys(p).length ? "?" + new URLSearchParams(p).toString() : "");
-}
-
-/* ---------- global listeners ---------- */
+/* ---------------- delegation ---------------- */
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-action]");
-  if(!el) return;
-  const fn = ACTIONS[el.dataset.action];
-  if(fn){ e.preventDefault(); fn(el, e); }
-  if(!el.closest("#roleMenu") && el.dataset.action!=="role-menu"){
-    const rm = $("#roleMenu"); if(rm && !rm.hidden){ rm.hidden = true; $("#roleBtn").setAttribute("aria-expanded","false"); }
+  if (!el) return;
+  const fn = ACT[el.dataset.action];
+  if (fn) {
+    if (el.tagName === "A" && el.getAttribute("href") && el.dataset.action !== "veh-shop") { /* let links navigate */ }
+    fn(el, e);
+    if (el.tagName === "BUTTON" || el.dataset.action === "gal") e.preventDefault();
   }
 });
-document.addEventListener("keydown", e => {
-  if(e.key==="Enter"){
-    if(e.target.id==="q"){ ACTIONS.search(); }
-    if(e.target.id==="heroQ"){ ACTIONS["hero-search"](); }
-  }
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const fn = ACT[el.dataset.action];
+  if (fn) fn(el, e);
 });
 document.addEventListener("input", e => {
-  if(e.target.classList.contains("otpC")){
-    const boxes = $$(".otpC"); const i = boxes.indexOf(e.target);
-    e.target.value = e.target.value.replace(/\D/g,"").slice(0,1);
-    if(e.target.value && i<3) boxes[i+1].focus();
+  const a = e.target.getAttribute("data-action") || "";
+  if (a === "ads-budget") { S.ads.budget = +e.target.value; save(); const lb = e.target.closest("label").querySelector("b"); if (lb) lb.textContent = "₹" + e.target.value; }
+  if (e.target.id === "coPhone") {
+    const btn = $('[data-action="otp-send"]');
+    if (btn) btn.disabled = !/^\d{10}$/.test(e.target.value.trim());
   }
-  if(e.target.name==="pay" && S.checkout){ S.checkout.pay = e.target.value; save(); render(); }
-  if(e.target.id==="sortSel"){ const p = parseHash().prm; p.set("sort", e.target.value); location.hash = "#/search?" + p.toString(); }
-  if(e.target.id==="fFit"){ const p = parseHash().prm; if(e.target.checked) p.set("fit","1"); else p.delete("fit"); location.hash = "#/search?" + p.toString(); }
-  if(e.target.classList.contains("fCat")){ rebuildFilterHash("cat", ".fCat"); }
-  if(e.target.classList.contains("fBrand")){ rebuildFilterHash("brand", ".fBrand"); }
-  if(e.target.name==="fCond"){ const p = parseHash().prm; if(e.target.value) p.set("cond", e.target.value); else p.delete("cond"); location.hash = "#/search?" + p.toString(); }
-  if(e.target.name==="fPrice"){ const p = parseHash().prm; if(e.target.value) p.set("price", e.target.value); else p.delete("price"); location.hash = "#/search?" + p.toString(); }
-  if(e.target.name==="fRate"){ const p = parseHash().prm; if(e.target.value) p.set("rating", e.target.value); else p.delete("rating"); location.hash = "#/search?" + p.toString(); }
-  if(e.target.id==="fStock"){ const p = parseHash().prm; if(e.target.checked) p.set("stock","1"); else p.delete("stock"); location.hash = "#/search?" + p.toString(); }
-  if(e.target.id==="fOff"){ const p = parseHash().prm; if(e.target.checked) p.set("off","1"); else p.delete("off"); location.hash = "#/search?" + p.toString(); }
-  /* ---- cascading Add-Vehicle selects ---- */
-  if(e.target.id==="vMake") vehCascade("model");
-  if(e.target.id==="vModel") vehCascade("year");
-  if(e.target.id==="vYear") vehCascade("fuel");
-  if(e.target.id==="vFuel") vehCascade("var");
+  if (e.target.id === "pinIn" || e.target.id === "adPin") {
+    const z = pinZone(e.target.value);
+    const m = e.target.id === "pinIn" ? $("#pinMsg2") : $("#pinMsg");
+    if (m && /^\d{6}$/.test(e.target.value)) { m.className = "pin-msg " + (z.remote ? "warn" : "ok"); m.textContent = z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city; }
+  }
 });
 document.addEventListener("keydown", e => {
-  if(e.key==="Enter" && e.target.id==="chatIn") ACTIONS["chat-send"]();
+  if (e.key === "Enter") {
+    if (e.target.id === "q") ACT.search();
+    if (e.target.id === "chatIn") ACT["chat-send"]();
+    if (e.target.id === "couponIn") ACT["coupon-apply"]();
+    if (e.target.id === "coPhone") ACT["otp-send"]();
+    if (e.target.id === "vinIn") ACT["vin-decode"]();
+  }
+  if (e.key === "Escape") closeModal();
+});
+/* otp auto-verify */
+document.addEventListener("input", e => {
+  if (e.target.id === "coOtp" && e.target.value.length === 4) setTimeout(ACT["otp-verify"], 150);
+});
+/* search suggestions */
+let sugT = null;
+document.addEventListener("input", e => {
+  if (e.target.id !== "q") return;
+  clearTimeout(sugT);
+  sugT = setTimeout(() => {
+    const q = e.target.value.trim().toLowerCase();
+    const box = $("#searchSug");
+    if (!q || q.length < 2) { box.hidden = true; return; }
+    const hits = DB.parts.filter(p => p.name.toLowerCase().includes(q) || p.oem.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)).slice(0, 6);
+    box.innerHTML = hits.length ? hits.map(p => `<a href="#/product/${p.id}"><img src="img/${p.img}.jpg" alt=""><span>${esc(p.name)}</span><em>${fmt(p.from)}</em></a>`).join("")
+      : `<div class="sug-none">${t("no_results_t")} — <a href="#/rfq">${t("request_part")}</a></div>`;
+    box.hidden = false;
+  }, 160);
+});
+document.addEventListener("click", e => { if (!e.target.closest(".searchbar")) { const b = $("#searchSug"); if (b) b.hidden = true; } });
+
+/* capture failed fitment searches (Q415) */
+document.addEventListener("view:rendered", ev => {
+  const r = ev.detail;
+  if (r.name === "search" && r.params.q) {
+    const res = searchParts(r.params.q, {});
+    if (!res.list.length && !S.fitFails.some(f => f.q === r.params.q)) {
+      const v = activeVeh();
+      S.fitFails.push({ q: r.params.q, veh: v ? vehLabel(v) : "", d: Date.now() });
+      save();
+    }
+  }
 });
 
-/* cascading dropdowns for Add Vehicle (make → model → year → fuel → variant) */
-function vehCascade(stage){
-  const mk = $("#vMake") ? $("#vMake").value : "";
-  const models = mk ? DEMO.carDB[mk] || [] : [];
-  const setOpts = (sel, opts, ph) => {
-    if(!sel) return; sel.innerHTML = `<option value="">${ph}</option>` + opts.map(o => `<option>${esc(o)}</option>`).join("");
-    sel.disabled = opts.length === 0;
-  };
-  if(stage === "model"){
-    setOpts($("#vModel"), models.map(m => m.m), "Select model…");
-    setOpts($("#vYear"), [], "Select model first…");
-    setOpts($("#vFuel"), [], "Select year first…");
-    setOpts($("#vVar"), [], "Select fuel first…");
-  }
-  if(stage === "year"){
-    const md = $("#vModel") ? $("#vModel").value : "";
-    const rec = models.find(m => m.m === md);
-    if(rec){
-      const ys = []; for(let y = rec.y[1]; y >= rec.y[0]; y--) ys.push(String(y));
-      setOpts($("#vYear"), ys, "Select year…");
-    } else setOpts($("#vYear"), [], "Select model first…");
-    setOpts($("#vFuel"), [], "Select year first…");
-    setOpts($("#vVar"), [], "Select fuel first…");
-  }
-  if(stage === "fuel"){
-    const md = $("#vModel") ? $("#vModel").value : "";
-    const rec = models.find(m => m.m === md);
-    if(rec){ setOpts($("#vFuel"), rec.f, "Select fuel…"); }
-    setOpts($("#vVar"), [], "Select fuel first…");
-  }
-  if(stage === "var"){
-    const md = $("#vModel") ? $("#vModel").value : "";
-    const rec = models.find(m => m.m === md);
-    if(rec){ setOpts($("#vVar"), rec.v, "Select variant (optional)…"); }
-  }
-  vehPreviewUpd();
+/* compare tray — only in shopping contexts, never over dashboards/checkout/footer-heavy pages */
+const CMP_ROUTES = ["#/home", "#/search", "#/product", "#/wishlist", "#/cart", "#/garage", "#/rfq"];
+function renderCmpTray() {
+  const tr = $("#cmpTray"); if (!tr) return;
+  const shopping = CMP_ROUTES.some(r => location.hash.startsWith(r));
+  if (!S.cmp.length || !shopping) { tr.hidden = true; return; }
+  tr.hidden = false;
+  tr.innerHTML = `<div class="ct-in">
+    <div class="ct-items">${S.cmp.map(id => { const p = partById(id); return p ? `<span class="ct-it"><img src="img/${p.img}.jpg" alt=""><button data-action="cmp" data-id="${id}">✕</button></span>` : ""; }).join("")}</div>
+    <a class="btn btn-acc btn-sm" href="#/compare">⇄ ${t("cmp_title")} (${S.cmp.length})</a>
+  </div>`;
 }
-function vehPreviewUpd(){
-  const pv = $("#vehPreview"); if(!pv) return;
-  const mk = $("#vMake").value, md = $("#vModel").value, yr = $("#vYear").value, fl = $("#vFuel").value, vr = $("#vVar").value;
-  if(!(mk && md && yr && fl)){ pv.hidden = true; pv.innerHTML = ""; return; }
-  pv.hidden = false;
-  pv.innerHTML = `${ic("garage","ic-16")} <b>${esc(mk + " " + md + " " + yr)}</b> · ${esc(fl)}${vr?" · "+esc(vr):""} — ${esc(locStr("fitment will be checked against this variant"))}`;
-}
+const _updateChrome = updateChrome;
+updateChrome = function () { _updateChrome(); renderCmpTray(); };
 
-/* ---------- chat bot ---------- */
-function _chatPush(who, txt, delay){
-  txt = locStr(txt);
-  const body = $("#chatBody"); if(!body) return;
-  const add = () => {
-    const typing = $("#chatTyping"); if(typing) typing.remove();
-    const el = document.createElement("div");
-    el.className = "ch-msg " + who;
-    el.innerHTML = `${who==="bot"?ic("spark","ic-14"):ic("user","ic-14")}<span>${esc(txt)}</span>`;
-    body.appendChild(el); body.scrollTop = body.scrollHeight;
-  };
-  if(delay){
-    const ty = document.createElement("div");
-    ty.className = "ch-msg bot typing"; ty.id = "chatTyping";
-    ty.innerHTML = ic("spark","ic-14") + "<span><i></i><i></i><i></i></span>";
-    body.appendChild(ty); body.scrollTop = body.scrollHeight;
-    _chatTimers.push(setTimeout(add, delay));
-  } else add();
-}
-function _chatBotReply(q){
-  const s = q.toLowerCase();
-  if(/track|order|deliver|shipment|awb/.test(s)) return "You can track every package on the Orders page — each seller shipment has its own timeline and AWB. Demo tip: open an order and press 'Simulate next status'.";
-  if(/fit|fitment|compat|match|suitable/.test(s)) return "Save your car in My Garage first — we match parts to your exact year, fuel and variant. If our fitment data is ever wrong, pickup is free and you get a full refund.";
-  if(/coupon|discount|offer|promo|code/.test(s)) return "Try WELCOME10 (10% off up to ₹300 above ₹999), SPARE200 (₹200 off above ₹1,499) or FREESHIP (free freight above ₹499). Apply them in the cart.";
-  if(/refund|return|cancel|money back/.test(s)) return "Uninstalled parts in original packaging: 7-day returns. Wrong-fit caused by our fitment data: always free pickup + full refund, marketplace-coordinated.";
-  if(/seller|sell|list|payout|gst invoice/.test(s)) return "Sellers get KYC onboarding, daily stock sync and T+3 settlements — open the Seller portal from the role switch in the header. Garage accounts get B2B GST invoicing with input credit.";
-  if(/price|cheap|cost|mrp/.test(s)) return "Every listing shows the total landed price (item + freight). Sort the catalogue by 'Price: low to high' and compare up to 3 parts side by side.";
-  if(/hi|hello|hey|namaste|hey/.test(s)) return "Hello! Ask me about fitment, tracking an order, coupons or returns — or type 'human' and I'll loop in the team.";
-  if(/human|agent|call|phone|support/.test(s)) return "Our Pune team is available 9am–7pm IST on support@spareshub.in. In this demo, the FAQ section at the bottom of the home page answers the common questions.";
-  return "I can help with fitment checks, order tracking, coupons, returns and seller onboarding. Try asking 'Will this fit my Swift?' or 'Track my order'.";
-}
-function _chatSend(txt){
-  _chatPush("me", txt, 0);
-  _chatPush("bot", _chatBotReply(txt), 650 + Math.random()*450);
-}
-function rebuildFilterHash(key, sel){
-  const p = parseHash().prm; p.delete(key);
-  $$(sel).filter(b=>b.checked).forEach(b => p.append(key, b.value));
-  const cur = parseHash().prm.get("q"); if(cur) p.set("q", cur);
-  location.hash = "#/search?" + p.toString();
-}
-document.addEventListener("click", e => {  /* close role menu on outside click */
-  if(!e.target.closest("#roleSwitch")){ const rm=$("#roleMenu"); if(rm && !rm.hidden){ rm.hidden=true; $("#roleBtn").setAttribute("aria-expanded","false"); } }
-});
-
-/* ---------- init ---------- */
-S = load();
+/* ---------------- boot ---------------- */
 window.addEventListener("hashchange", render);
-
-/* splash: once per session, skippable, respects reduced motion */
-(() => {
-  const sp = $("#splash"); if(!sp) return;
-  let seen = false; try{ seen = sessionStorage.getItem("sh-splash") === "1"; }catch(e){}
-  if(seen){ sp.remove(); return; }
-  try{ sessionStorage.setItem("sh-splash", "1"); }catch(e){}
-  const kill = () => { sp.remove(); };
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ kill(); return; }
-  addEventListener("pointerdown", kill, { once: true, passive: true });
-  requestAnimationFrame(() => sp.classList.add("out"));
-  setTimeout(kill, 1400);
-})();
-
-/* header shadow on scroll */
-addEventListener("scroll", () => { const tb = $("#topbar"); if(tb) tb.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
-
-if(!location.hash) location.hash = "#/home";
+applyI18n();
+buildCatNav();
 render();
+window.addEventListener("load", () => {
+  setTimeout(() => { const sp = $("#splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 600); } }, 350);
+});

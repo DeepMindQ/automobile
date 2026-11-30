@@ -1,105 +1,43 @@
-# SparesHub — Marketplace Demo Prototype
+# Fixit Drive — Marketplace Demo (v3)
 
-Live URL: **https://deepmindq.github.io/automobile/demo/**
+Pure front-end prototype for the **India Automobile Spare Parts Marketplace** discovery
+(client: **Vinod Singh · Fixit drive**, ref **AMD-2026-1029 v2.0** — 459/480 decisions confirmed).
+No backend, no build step: open `index.html` and everything runs in the browser.
 
-A fully client-side, no-backend prototype of the multi-vendor car spare parts
-marketplace described in the Automotive Marketplace discovery questionnaire and
-the client's "Suggested Questionnaire Responses" draft (Nov 2026). Every screen
-runs on mock data embedded in `data.js` — nothing is sent anywhere, and the
-buyer journey is persisted in the browser's localStorage only.
+**Positioning:** *The most trustworthy parts source* (MKT-101) — promise: **the correct part, the first time** (Q104).
 
-## What to demonstrate (suggested 10-minute walkthrough)
+## What's inside (all wired to confirmed discovery answers)
 
-1. **Home** — Maharashtra pilot framing (Pune & PCMC), 14 categories, brand
-   marquee, **Deal of the day** with live countdown and claimed-progress bars,
-   FAQ accordion, EN / हिंदी / मराठी switcher.
-2. **My Garage → Search** — **cascading Add Vehicle dropdowns (17 makes ·
-   106 models)**: pick Make → Model → Year → Fuel → Variant and fitment updates
-   across the whole catalogue, including fuel-specific parts (a diesel-only
-   filter won't show as fitting a petrol car). Filter the catalogue by exact
-   fitment, price band, rating, stock, discount — with removable filter chips.
-3. **Product page** — multi-vendor Buy Box ranked exactly per the agreed policy,
-   **customer reviews with rating distribution**, **frequently-bought-together
-   bundle with one-tap add**, wishlist + compare actions, recently-viewed rail,
-   and the policy-backed italic **i** tooltips.
-4. **Cart → Checkout → Order** — guest checkout with mobile OTP (demo OTP
-   4821), **coupons** (WELCOME10 / SPARE200 / FREESHIP), multi-seller split
-   shipment, order timeline with per-package tracking, **Reorder** in one tap,
-   and "Simulate next status" to advance the shipment.
-5. **Wishlist & Compare** — heart any card (badge in the header), compare up to
-   3 parts in a floating tray → side-by-side table incl. fitment for your car.
-6. **Support chat** — the floating assistant answers fitment, tracking, coupon
-   and returns questions with typing indicator and quick replies.
-7. **Role switcher (top-right)**:
-   - *Garage / B2B* — wholesale slabs (−8% / −14%) applied automatically.
-   - *Seller portal* — acceptance SLA with live countdown, **revenue bar chart
-     (14 days)**, category donut, stock-sync status, T+3 payouts.
-   - *Admin console* — **GMV area chart (30 days)**, top-seller leaderboard,
-     KYC and fitment-correction approval queues, zero-result search gaps,
-     daily ops snapshot.
+| Area | Highlights | Discovery refs |
+| --- | --- | --- |
+| Catalogue | **127 parts** across 18 categories; 6 conditions — Genuine OEM, OES, Certified Refurb Grade A, Tested Salvage Grade B, Repaired Grade C, Salvage | Q011 Q012 Q041 |
+| Fitment | Brand → model → year → fuel cascade (**21 brands, 175 models**), VIN decode (beta), incompatible parts always hidden, incompatible checkout **blocked** | Q026 Q028 Q118 FIT-101 |
+| Offers | Multi-seller buy box — cheapest by default, buyer may override; offers table shows price, condition, stock, delivery, rating, warranty, location, inspection status | CMP-101 CTL-101 Q184 |
+| Trust | Independent inspection (A/B/C evidence: 360°, bench video, serial photo, replaced-parts list), provenance checks, serial-photo idea, anti-counterfeit, fitment guarantee | Q042-044 Q216 Q219 Q367 GRD-101/105 |
+| Cart & checkout | Multi-seller split shipments, marketplace coupons, GST-inclusive pricing, guest checkout, OTP (demo **4821**), UPI/Card/Net-banking, full-advance on high value | Q240 Q291 Q293 Q116 Q061 Q250 |
+| Orders | Timeline (placed → accept ≤24h → dispatch w/ photos → OTP delivery → delivered), invoice + reorder, condition-wise returns, WhatsApp opt-in | Q242 Q264 Q268 Q247 Q245 |
+| Garage (B2B) | Dedicated workspace: OEM quick-order pad, ex-GST contract pricing, credit limit, paid priority support | Q339 Q294 Q253 Q307 |
+| Seller Center | Listings, 24h accept queue, settlements after return window (PDF), competitor price watch, 4 subscription plans, PPC ads with daily caps | Q256 Q157 Q296-300 SUB-101 |
+| Admin | Founder's daily summary (orders/value, new sellers/buyers, **live fitment-search failures**, returns, payouts, catalogue gaps), charts, seller approvals (7-day appeal), refunds, audit log | RPT-101 Q415 Q322/323 Q312 Q314 |
+| Support | Phone/WhatsApp/Email/Ticket, 2-hour first response, FAQ, trackable tickets | Q304 SUP-101/102 |
+| Languages | **EN / हिंदी / मराठी (true Marathi lipi)** across the whole UI incl. categories, policies, FAQ, plans | Q117 Q341 |
 
-## Design decisions carried over from the client's answers
+## Pages (hash routes)
 
-- Launch geography, categories, seller verification, buy-box ranking, refurb
-  grading, payment scope, SLAs, GMV definition, TCS caution, prohibited-parts
-  list — all mirror the 26-section response document.
-- Buyer role defaults to a Maruti Swift 2018 (petrol) saved in My Garage.
-- Prices are INR, GST-inclusive, with HSN codes on listings.
-- Catalogue: **71 sample SKUs across 14 categories** (incl. Engine & Cooling,
-  AC & Climate, Wipers & Washers, Steering) — a slice of the 2,860-SKU launch
-  catalogue described in the responses.
-- Vehicle database: **17 makes · 106 models** (2005–2026) with realistic fuel
-  and variant options, powering both the dropdowns and model-level fitment.
+`#/home` · `#/search` · `#/product/P01` · `#/cart` · `#/checkout` · `#/order/:id` · `#/orders` ·
+`#/garage` · `#/wishlist` · `#/compare` · `#/rfq` · `#/seller` · `#/workspace` · `#/admin` ·
+`#/support` · `#/trust` · `#/policy/returns|warranty|privacy`
 
-## Localization
+## Demo affordances
 
-- **Full trilingual UI**: English / हिंदी / मराठी — every screen (buyer journey,
-  garage, RFQ, seller portal, admin console, footer, toasts and the italic-i
-  policy tooltips) switches language, not just the header.
-- Marathi is genuine मराठी भाषा (आहे / करा / तुमचे / पहा), not Devanagari-scripted
-  Hindi. Catalogue data (part names, brands, OEM numbers) and trade acronyms
-  (GST, SLA, Buy Box, KYC, SKU) stay in English, as is standard on Indian
-  marketplaces.
-- Implemented as a DOM post-render pass (`DEMO.loc` in data.js + `localize()`
-  in core.js): ~450 exact strings + ~50 pattern rules per language,
-  whitespace-safe around inline elements.
-- v2 additions (deals, reviews, coupons, compare, wishlist, chat, cascading
-  garage dropdowns, chart titles) are fully translated in both languages,
-  including the FAQ answers and the support-chat replies.
-
-## Motion & polish
-
-- Branded splash (once per session, skippable, honours prefers-reduced-motion)
-- Scroll-reveal system with per-grid stagger, page transitions, count-up stats
-  and KPIs, animated hero (floating car, spinning wheels, pulsing hotspots,
-  drifting orbs, typewriter search placeholder)
-- Micro-interactions: button ripples, card shine sweep + 3D tilt, hover lifts,
-  spring toasts, cart-badge bump, step pops, confetti on order confirmation
-- v2 motion: fly-to-cart ghost, brand marquee (pausable), deal countdown with
-  flip ticks, claimed/sold progress bars, bar-chart grow-in, donut segment
-  reveal, hero orb parallax on pointer move, back-to-top FAB with scroll-ring
-  progress, chat panel spring open, typing-dots indicator
-- Accessibility: focus-visible rings, localized aria labels, and a
-  prefers-reduced-motion kill-switch for every animation
+- OTP is always **4821** · "Demo: advance status" pushes an order along its timeline
+- Seller Center signs you in as *Pune Genuine Parts Co.*; role switch lives in the header
+- Everything persists in `localStorage` (key `fixitdrive_v3`)
 
 ## Files
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | App shell (header, footer, ribbon, chat widget, compare tray, back-to-top) |
-| `styles.css` | Design system — carbon & signal-orange automotive theme + v2 components |
-| `data.js` | Mock catalogue (71 SKUs), car DB (17 makes/106 models), sellers, seed orders, coupons, FAQ, i18n |
-| `core.js` | State, helpers, icons, SVG product art, gauges, charts, fitment engine, motion system |
-| `views.js` | All screens (home, search, product, garage, cart, checkout, orders, RFQ, seller, admin, wishlist, compare) |
-| `app.js` | Hash router, actions, cascading dropdowns, chat bot, deal timer |
+`index.html` · `styles.css` + `styles-x.css` · `data.js` (all data) · `core.js` (state/router/search/fitment) ·
+`views.js` (home/search/product) · `views2.js` (cart/checkout/orders/garage/wishlist/compare/rfq) ·
+`views3.js` (seller/workspace/admin/support/trust/policies) · `app.js` (actions) · `img/` (136 photos)
 
-No build step, no dependencies, no backend. Static hosting only.
-
-## Scope notes (what is intentionally mocked)
-
-- Search, filters, cart, checkout, orders and role dashboards are real
-  client-side flows; all data is sample data.
-- Payment, SMS/OTP, invoices and courier tracking are simulated with toasts
-  and static text — the production build wires these to the selected gateway
-  and logistics partners (per the provider-validation dependencies).
-- The questionnaire app at the repository root is unaffected by this demo.
+*Sample data only — no real transactions. The main questionnaire app at the repo root is untouched.*
