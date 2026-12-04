@@ -41,3 +41,10 @@ No backend, no build step: open `index.html` and everything runs in the browser.
 `views3.js` (seller/workspace/admin/support/trust/policies) · `app.js` (actions) · `img/` (136 photos)
 
 *Sample data only — no real transactions. The main questionnaire app at the repo root is untouched.*
+
+## Backend (production build)
+
+A fully functional PHP + MySQL backend for this storefront (catalog, OTP login, cart,
+coupons, orders, stock, Razorpay payments, admin console) is available as the
+`spareshub-godaddy-package.zip` deliverable — see `README-DEPLOY.md` inside it for
+cPanel/GoDaddy setup. This demo remains 100% static and works standalone.
