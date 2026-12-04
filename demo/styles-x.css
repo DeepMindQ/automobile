@@ -667,3 +667,23 @@ html[lang="hi"] .hero-stats b, html[lang="mr"] .hero-stats b { letter-spacing: 0
 @media (max-width: 1023px) {
   .catnav { padding-right: 42px; }
 }
+
+/* --- v4.2 polish (2026-12): fix 'Select ye…' truncation in the hero vehicle
+       selector (year column was .68fr ≈ 99px, too narrow for its placeholder).
+       Scoped to >760px so the mobile 2-column .vsel-grid rule stays in charge. --- */
+@media (min-width: 761px) {
+  .vsel-grid { grid-template-columns: 1.05fr 1.2fr .92fr 1.03fr; }
+  .vsel select { padding-right: 22px; }
+}
+/* --- v4.2: tablet range (761-1100px) — the single-row desktop topbar
+       (brand + search + loc-chip + nav icons + role switch) is ~1120px wide
+       and overflowed 1024px viewports by ~100px. Wrap the search bar onto its
+       own full-width row (same pattern the ≤760px layout already uses). --- */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .topbar-in { flex-wrap: wrap; gap: 10px 14px; padding: 10px 14px; }
+  .searchbar { order: 3; min-width: 100%; max-width: none; }
+}
+@media (max-width: 560px) {
+  .lang-switch { gap: 3px; }
+  .lang-switch button { padding: 4px 9px; }
+}
