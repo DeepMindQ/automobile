@@ -1,36 +1,50 @@
-# Automotive Business Discovery
+# Fixit Drive — Marketplace Demo (v3)
 
-Live at: https://deepmindq.github.io/automobile/
+Pure front-end prototype for the **India Automobile Spare Parts Marketplace** discovery
+(client: **Vinod Singh · Fixit drive**, ref **AMD-2026-1029 v2.0** — 459/480 decisions confirmed).
+No backend, no build step: open `index.html` and everything runs in the browser.
 
-A single-page discovery questionnaire for an India automobile spare parts marketplace. No backend: responses are stored in the browser (localStorage) and exported as PDF or JSON backup.
+**Positioning:** *The most trustworthy parts source* (MKT-101) — promise: **the correct part, the first time** (Q104).
 
-## Architecture (v2.1 - Precision Cockpit)
+## What's inside (all wired to confirmed discovery answers)
 
-- `rules.js` - domains, module gating, answer status semantics, progress computation, conflict advisories
-- `bank.js` - the original 422 questions (Q001-Q422) with module metadata and core/detailed scoping
-- `bank-extra.js` - 106 additional v2 questions (module-coded IDs such as VIS-101)
-- `flows.js` - 33 proposed business workflows with swimlanes and decision points
-- `store.js` - v2 persistence layer with automatic migration from the v1 storage key
-- `hints.js` - per-question help text (528 notes) shown via the italic "i" info icons, plus 52 module briefs
-- `app.js` - application interface (welcome, dashboard, module view, question flow, review)
-- `report.js` - PDF generation, sharing and print fallback
-- `index.html` - the Precision Cockpit automobile theme
+| Area | Highlights | Discovery refs |
+| --- | --- | --- |
+| Catalogue | **127 parts** across 18 categories; 6 conditions — Genuine OEM, OES, Certified Refurb Grade A, Tested Salvage Grade B, Repaired Grade C, Salvage | Q011 Q012 Q041 |
+| Fitment | Brand → model → year → fuel cascade (**21 brands, 175 models**), VIN decode (beta), incompatible parts always hidden, incompatible checkout **blocked** | Q026 Q028 Q118 FIT-101 |
+| Offers | Multi-seller buy box — cheapest by default, buyer may override; offers table shows price, condition, stock, delivery, rating, warranty, location, inspection status | CMP-101 CTL-101 Q184 |
+| Trust | Independent inspection (A/B/C evidence: 360°, bench video, serial photo, replaced-parts list), provenance checks, serial-photo idea, anti-counterfeit, fitment guarantee | Q042-044 Q216 Q219 Q367 GRD-101/105 |
+| Cart & checkout | Multi-seller split shipments, marketplace coupons, GST-inclusive pricing, guest checkout, OTP (demo **4821**), UPI/Card/Net-banking, full-advance on high value | Q240 Q291 Q293 Q116 Q061 Q250 |
+| Orders | Timeline (placed → accept ≤24h → dispatch w/ photos → OTP delivery → delivered), invoice + reorder, condition-wise returns, WhatsApp opt-in | Q242 Q264 Q268 Q247 Q245 |
+| Garage (B2B) | Dedicated workspace: OEM quick-order pad, ex-GST contract pricing, credit limit, paid priority support | Q339 Q294 Q253 Q307 |
+| Seller Center | Listings, 24h accept queue, settlements after return window (PDF), competitor price watch, 4 subscription plans, PPC ads with daily caps | Q256 Q157 Q296-300 SUB-101 |
+| Admin | Founder's daily summary (orders/value, new sellers/buyers, **live fitment-search failures**, returns, payouts, catalogue gaps), charts, seller approvals (7-day appeal), refunds, audit log | RPT-101 Q415 Q322/323 Q312 Q314 |
+| Support | Phone/WhatsApp/Email/Ticket, 2-hour first response, FAQ, trackable tickets | Q304 SUP-101/102 |
+| Languages | **EN / हिंदी / मराठी (true Marathi lipi)** across the whole UI incl. categories, policies, FAQ, plans | Q117 Q341 |
 
-Question wording in the banks is never modified by the UI layer. Existing client answers (Q001-Q422) carry over automatically between versions.
+## Pages (hash routes)
 
-## Interface
+`#/home` · `#/search` · `#/product/P01` · `#/cart` · `#/checkout` · `#/order/:id` · `#/orders` ·
+`#/garage` · `#/wishlist` · `#/compare` · `#/rfq` · `#/seller` · `#/workspace` · `#/admin` ·
+`#/support` · `#/trust` · `#/policy/returns|warranty|privacy`
 
-- Automobile-themed cockpit: carbon-fibre header, steering-wheel brand, racing-stripe accents, checkered-flag details.
-- Speedometer gauge with animated needle shows questionnaire completion; LCD odometer in the sticky header tracks answered questions live.
-- Every question has an italic "i" info icon opening a Mechanic's Note that explains the question in plain language; every module has a Module Brief.
-- Tachometer-style progress bars, answered/pending indicator lamps, and jump-to-question navigation.
-- Keyboard shortcuts: Alt+Left / Alt+Right to navigate, Alt+I for the info note.
-- Core and Detailed discovery modes; review page with filters, conflict advisories and workflow confirmation.
+## Demo affordances
 
-## Deployment
+- OTP is always **4821** · "Demo: advance status" pushes an order along its timeline
+- Seller Center signs you in as *Pune Genuine Parts Co.*; role switch lives in the header
+- Everything persists in `localStorage` (key `fixitdrive_v3`)
 
-All files sit at the repository root; GitHub Pages serves the main branch. In Settings > Pages choose Deploy from a branch > main / root.
+## Files
 
-## Notes
+`index.html` · `styles.css` + `styles-x.css` · `data.js` (all data) · `core.js` (state/router/search/fitment) ·
+`views.js` (home/search/product) · `views2.js` (cart/checkout/orders/garage/wishlist/compare/rfq) ·
+`views3.js` (seller/workspace/admin/support/trust/policies) · `app.js` (actions) · `img/` (136 photos)
 
-Direct PDF uses Latin ASCII transliteration; use Print / Unicode PDF for other scripts. Share PDF uses native file sharing where supported. No email is sent automatically. Public site; do not add confidential information to source files. Browser storage is not encrypted.
+*Sample data only — no real transactions. The main questionnaire app at the repo root is untouched.*
+
+## Backend (production build)
+
+A fully functional PHP + MySQL backend for this storefront (catalog, OTP login, cart,
+coupons, orders, stock, Razorpay payments, admin console) is available as the
+`spareshub-godaddy-package.zip` deliverable — see `README-DEPLOY.md` inside it for
+cPanel/GoDaddy setup. This demo remains 100% static and works standalone.

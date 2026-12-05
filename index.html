@@ -1,261 +1,192 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Automotive Business Discovery | India Spare Parts Marketplace</title>
-<meta name="description" content="Guided business and application discovery for an India automobile spare parts marketplace.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%23e10600' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='7.5' fill='%23e10600'/%3E%3Cpath d='M24 31v13M5 20.5l14.5 3.5M43 20.5l-14.5 3.5' stroke='%23e10600' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-:root{
-  --asphalt:#14181f;--carbon:#1d232e;--graphite:#2a3242;--steel:#7c8798;--mist:#aeb7c4;
-  --concrete:#e9ebef;--card:#ffffff;--line:#d7dce4;
-  --ink:#171c26;--ink2:#4c5768;
-  --red:#e10600;--red-dark:#b00500;--amber:#ffb400;--amber-deep:#8a6100;--green:#12b76a;--blue:#1f7ae0;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --shadow:0 10px 30px rgba(20,24,31,.10);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--concrete) repeating-linear-gradient(45deg,transparent 0 26px,rgba(20,24,31,.022) 26px 52px)}
-img,svg{vertical-align:middle}
-
-/* ============ COCKPIT HEADER ============ */
-.cockpit{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#181d26,#111419);color:#fff;box-shadow:0 3px 16px rgba(0,0,0,.38)}
-.cockpit::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px)}
-.cockpit-in{position:relative;max-width:1100px;margin:0 auto;padding:13px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand .logo{flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(225,6,0,.45))}
-.brand .wordmark{font-weight:800;font-style:italic;letter-spacing:2.5px;text-transform:uppercase;font-size:16px;white-space:nowrap}
-.brand .wordmark b{color:var(--red)}
-.brand .brand-text{min-width:0}
-#subbrand{display:block;font-style:normal;letter-spacing:2px;font-size:9px;color:var(--mist);font-weight:600;margin-top:2px;text-transform:uppercase;line-height:1.55}
-.refchip{background:#0b0d11;border:1px solid #39424f;color:var(--amber);border-radius:6px;padding:3px 9px;font:700 10.5px var(--mono);letter-spacing:1.2px;white-space:nowrap}
-.hud{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.hud-read{display:flex;flex-direction:column;gap:3px}
-.hud-read .lbl{font-size:9px;letter-spacing:2.5px;color:var(--mist);font-weight:700}
-.hud-odo{font:700 14px var(--mono);color:var(--amber);letter-spacing:1px;text-shadow:0 0 10px rgba(255,180,0,.35);white-space:nowrap}
-.hud-odo em{font-style:normal;color:#6d7686}
-.hud-bar{width:110px;height:8px;background:#0b0d11;border:1px solid #333d4d;border-radius:6px;overflow:hidden}
-.hud-bar div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber) 75%,var(--red));transition:width .6s cubic-bezier(.22,1,.36,1)}
-.mode{display:flex;border:1px solid #39424f;border-radius:9px;overflow:hidden;background:#0b0d11}
-.mode button{background:transparent;border:none;color:var(--mist);padding:8px 13px;cursor:pointer;font-size:12.5px;font-weight:650;letter-spacing:.8px;text-transform:uppercase}
-.mode button.sel{background:var(--red);color:#fff}
-.mode button:focus-visible{outline:2px solid var(--amber)}
-.btn-lcd{background:var(--asphalt);color:#fff;border:1px solid #39424f;font-weight:700;border-radius:9px;padding:9px 15px;cursor:pointer;font-size:13px;letter-spacing:.6px}
-.btn-lcd:hover{background:var(--graphite)}
-.checker{height:8px;background:repeating-conic-gradient(#1a1f29 0% 25%,#eef1f5 0% 50%) 0 0/16px 8px;border-bottom:1px solid rgba(0,0,0,.25)}
-
-/* ============ LAYOUT / PANEL ============ */
-main{max-width:920px;margin:30px auto;padding:0 16px}
-article{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:visible;animation:drive .3s ease;padding:clamp(22px,4.5vw,44px);padding-top:clamp(26px,5vw,48px)}
-article::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,var(--red) 0 62%,var(--amber) 62% 78%,var(--asphalt) 78%)}
-@keyframes drive{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(22px,3.5vw,31px);line-height:1.24;margin:.35em 0 .45em;font-weight:800;letter-spacing:-.01em}
-h2{font-size:18.5px;margin:1.5em 0 .5em;font-weight:750;line-height:1.3}
-h3{font-size:15.5px;margin:1.1em 0 .35em;font-weight:720}
-small,.muted{color:var(--ink2)}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--red);font-size:11.5px;font-weight:800;font-style:italic;letter-spacing:2.5px;text-transform:uppercase}
-.eyebrow::before{content:"";width:22px;height:3px;background:var(--red);border-radius:2px}
-.spacer{flex:1}
-p{margin:.6em 0}
-p.note{background:#eef4f7;padding:15px 17px;border-left:4px solid var(--red);border-radius:9px;margin:1em 0}
-p.note.warn{background:#fdf3e3;border-left-color:var(--amber)}
-.conflicts{margin-top:18px}
-.conflicts h2{margin-top:.4em}
-
-/* ============ BUTTONS ============ */
-button,.button{font:inherit;border-radius:10px;padding:11px 17px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .12s,background .12s,border-color .12s;border:1.5px solid transparent;color:var(--ink)}
-button:active,.button:active{transform:translateY(1px)}
-button{background:linear-gradient(180deg,#f3271b,var(--red-dark));color:#fff;font-weight:720;letter-spacing:.3px;box-shadow:0 5px 16px rgba(225,6,0,.28)}
-button:hover{box-shadow:0 7px 20px rgba(225,6,0,.4)}
-button.secondary{background:#fff;color:var(--ink);border-color:#c4ccd8;font-weight:650;box-shadow:none}
-button.secondary:hover{border-color:var(--steel)}
-button.secondary.sel{background:var(--asphalt);color:#fff;border-color:var(--asphalt)}
-a.button.secondary{background:#fff}
-button:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.ibtn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
-nav.chips{gap:8px}
-
-/* ============ FORMS ============ */
-input,textarea,select,button{font:inherit}
-input:not([type=radio]):not([type=checkbox]),textarea,select{width:100%;padding:12px 14px;border:1.5px solid #b9c2cf;border-radius:9px;margin:6px 0 16px;background:#fbfcfe;color:var(--ink)}
-input:not([type=radio]):not([type=checkbox]):focus,textarea:focus,select:focus{border-color:var(--red);background:#fff}
-label.option{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:13px 15px;margin:9px 0;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,transform .15s}
-label.option:hover{border-color:var(--red);transform:translateX(4px)}
-label.option:has(input:checked),label.option.picked{border-color:var(--red);background:linear-gradient(90deg,#fdecec,#fff 55%);box-shadow:inset 5px 0 0 var(--red)}
-input[type=radio],input[type=checkbox]{accent-color:var(--red);width:19px;height:19px;flex-shrink:0;margin-top:1px}
-label.option .rbadge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e6eaef;color:var(--ink2);font:700 12px var(--mono);flex-shrink:0}
-label.option.rank.picked .rbadge{background:var(--asphalt);color:var(--amber)}
-textarea{resize:vertical;min-height:96px}
-#status{display:block;margin-top:6px}
-select{cursor:pointer}
-
-/* ============ INFO ICON (italic i) ============ */
-.qhead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
-.qhead h1{flex:1 1 340px;margin-top:.3em}
-.qhead details{flex:0 0 auto}
-.mipop{flex:1 1 100%;margin-top:10px}
-.ibtn{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--amber);background:#fff8e6;color:var(--amber-deep);font:italic 800 16px/1 Georgia,"Times New Roman",serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(138,97,0,.22);transition:background .15s,transform .15s;margin-top:8px;padding:0}
-.ibtn i{font-style:italic;pointer-events:none}
-.ibtn:hover{background:var(--amber);color:#231a00;transform:scale(1.08)}
-.ibtn[aria-expanded=true]{background:var(--amber);color:#231a00}
-summary.ibtn{list-style:none;display:inline-flex}
-summary.ibtn::-webkit-details-marker{display:none}
-.ipop{background:var(--asphalt);color:#e9e4d3;border-left:4px solid var(--amber);border-radius:12px;padding:16px 18px;margin:12px 0 8px;box-shadow:0 14px 34px rgba(10,12,16,.35);animation:pop .2s ease}
-.ipop small,.ipop .lbl{display:block;color:var(--amber);letter-spacing:2.5px;font-weight:800;font-size:10.5px;margin-bottom:6px}
-.ipop p{margin:0 0 8px;font-size:15px;line-height:1.65}
-.ipop .btn-close{background:transparent;border:1.5px solid #4a5464;color:#c8d0dc;font-weight:650;padding:7px 13px}
-.ipop .btn-close:hover{background:#2a3242;color:#fff;box-shadow:none}
-@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.keys{display:block;margin-top:14px;font:600 10.5px var(--mono);letter-spacing:1.2px;color:#9aa3b1;text-transform:uppercase}
-
-/* ============ QUESTION CHROME ============ */
-.flowctx{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
-.flowctx small{font:600 12px var(--mono);letter-spacing:.5px}
-.flowctx select{max-width:330px;flex:1 1 220px;margin:0;padding:8px 12px;font-size:14px}
-.lamp{display:inline-flex;align-items:center;gap:6px;font:700 10.5px var(--mono);letter-spacing:1.5px;color:#8a93a3}
-.lamp::before{content:"";width:9px;height:9px;border-radius:50%;background:#c6ccd6;box-shadow:0 0 0 3px #eef0f4}
-.lamp.on{color:var(--green)}
-.lamp.on::before{background:var(--green);box-shadow:0 0 8px rgba(18,183,106,.7),0 0 0 3px #d9f5e8}
-.bar{position:relative;height:28px;background:linear-gradient(180deg,#232a37,#14181f);border-radius:9px;overflow:hidden;box-shadow:inset 0 3px 10px rgba(0,0,0,.6);margin:8px 0 20px}
-.bar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.24) calc(10% - 1px) 10%);pointer-events:none;z-index:2}
-.bar div{height:100%;background:linear-gradient(90deg,#0e9f5f,#12b76a 45%,var(--amber) 78%,#ff5a1f);box-shadow:0 0 14px rgba(255,180,0,.5);transition:width .7s cubic-bezier(.22,1,.36,1)}
-.scenario{display:inline-flex;align-items:center;gap:8px;background:var(--asphalt);color:#fff;border-left:4px solid var(--red);border-radius:8px;padding:8px 14px;margin:6px 0 2px}
-.scenario small{color:var(--amber);letter-spacing:2.5px;font-weight:800;font-size:10.5px}
-
-/* ============ DASHBOARD ============ */
-.dashgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 6px;align-items:center}
-@media(min-width:720px){.dashgrid{grid-template-columns:300px 1fr;gap:18px}}
-.gaugebox{display:flex;justify-content:center}
-.gauge{width:100%;max-width:290px}
-.gauge .needle{transition:transform 1.15s cubic-bezier(.3,1.3,.45,1)}
-.gauge .lcd{font:700 28px var(--mono);fill:var(--asphalt)}
-.gauge .lcdsub{font:600 9.5px var(--mono);fill:#7c8798;letter-spacing:2px}
-.dashside{min-width:0}
-.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 4px}
-.stat{background:linear-gradient(180deg,#1d232e,#14181f);border-radius:12px;padding:14px 16px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
-.stat b{display:block;font:700 24px var(--mono);color:var(--amber);text-shadow:0 0 12px rgba(255,180,0,.28);line-height:1.15}
-.stat small{display:block;margin-top:4px;font:600 10.5px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--mist)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px;margin-top:10px}
-.grid button{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;font-weight:inherit;box-shadow:none;display:block;transition:transform .13s,border-color .13s,box-shadow .13s;min-height:76px}
-.grid button:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,24,31,.14)}
-.grid button b{display:block;font-size:14.5px;line-height:1.3;margin-bottom:3px}
-.grid button small{font:600 12px var(--mono)}
-
-/* ============ FLOWCARDS (workflows) ============ */
-.flowcard{margin-top:22px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.flowcard h2{margin:0;padding:13px 17px;font-size:15.5px;background:linear-gradient(180deg,#f4f6f9,#eceff4);border-bottom:1.5px solid var(--line)}
-.flowcard>p.muted{margin:0;padding:8px 17px 0;font-size:13.5px}
-.lanes{padding:6px 17px 8px}
-.lrow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #e3e8ee}
-.lrow:last-child{border-bottom:0}
-.lname{flex:0 0 108px;font:700 11px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink2);padding-top:5px}
-.lsteps{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #cfd6df;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:620}
-.chip.dec{border-color:var(--amber);background:#fff8e6}
-.chip .excn{font:600 11px var(--mono);color:var(--amber-deep)}
-.arrow{color:var(--red);font-weight:800}
-.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:1.2px;border-radius:5px;padding:3px 8px;background:#eef0f4;color:var(--ink2);vertical-align:middle;margin-left:6px}
-.tag.ok{background:var(--green);color:#fff}
-.tag.mod{background:var(--amber);color:#231a00}
-.tag.def{background:#596475;color:#fff}
-.tag.rec{background:var(--blue);color:#fff}
-.tag.na{background:#e3e8ee;color:var(--ink2)}
-.flowcard .note{margin:10px 17px}
-.flowcard nav{margin:6px 17px 16px}
-
-/* ============ REVIEW ============ */
-.chipbtn{background:#fff;border:1.5px solid #cfd6df;border-radius:20px;padding:7px 14px;font-weight:650;font-size:13.5px;box-shadow:none;color:var(--ink)}
-.chipbtn:hover{border-color:var(--steel);box-shadow:none}
-.chipbtn.sel{background:var(--asphalt);color:#fff;border-color:var(--asphalt)}
-.review{position:relative;border-bottom:1px solid #edf0f4;padding:12px 4px 12px 16px}
-.review:last-child{border-bottom:0}
-.review::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:3px;background:#dfe4ea}
-.review:has(.tag.ok)::before{background:var(--green)}
-.review small{font:600 10.5px var(--mono);letter-spacing:.8px;color:#9aa3b1}
-.review b{display:block;font-size:14.5px;font-weight:650;margin:2px 0}
-.review p{margin:2px 0 8px;color:var(--ink2);font-size:14px;overflow-wrap:anywhere}
-.review em{color:var(--steel);font-style:italic}
-.review .button,.review button{padding:6px 12px;font-size:13px}
-.review.inactive{opacity:.75;background:#f7f8fa}
-#report{display:none}
-
-/* ============ FOOTER ============ */
-footer{margin-top:38px;text-align:center;color:var(--ink2);padding:0 16px 34px;font-size:12.5px}
-footer .flag{height:10px;max-width:1060px;margin:0 auto 18px;background:repeating-conic-gradient(#1a1f29 0% 25%,#eef1f5 0% 50%) 0 0/14px 10px;opacity:.85;border-radius:2px}
-
-/* ============ PRINT / REPORT ============ */
-@media print{
-  .cockpit,.checker,main,footer{display:none}
-  #report{display:block;color:#111;background:#fff;font:11pt/1.45 Arial,sans-serif}
-  #report h1{font-size:20pt}
-  #report h2{font-size:13pt;break-after:avoid;margin-top:14pt}
-  #report h3{font-size:11.5pt;break-after:avoid}
-  #report .review{break-inside:avoid;border-bottom:1px solid #ccc;padding:7px 0}
-  #report .cover{break-after:page;text-align:center;padding-top:110pt}
-  #report .cover h1{margin-bottom:4pt}
-  @page{size:A4;margin:17mm}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
-}
-@media(max-width:700px){
-  .hud{width:100%;justify-content:space-between}
-  .lname{flex-basis:86px;font-size:10px}
-  .grid{grid-template-columns:1fr 1fr}
-}
-@media(max-width:480px){
-  .grid{grid-template-columns:1fr}
-  .hud-bar{display:none}
-}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A1220">
+<title>Fixit Drive — India's Most Trustworthy Car Parts Marketplace</title>
+<meta name="description" content="Fixit Drive: pure marketplace for car spare parts. Genuine OEM, OES and certified refurbished parts from 40+ verified sellers across Delhi NCR, Mumbai, Pune, Chennai and Bengaluru. Guaranteed fitment, transparent A/B/C grading, condition-wise returns. Demo prototype built on discovery AMD-2026-1029.">
+<meta property="og:title" content="Fixit Drive — Car Parts Marketplace">
+<meta property="og:description" content="The correct part. The first time. Genuine + OES + certified refurbished parts with guaranteed fitment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1220'/%3E%3Cpath d='M6.5 18.5a9.5 9.5 0 0 1 19 0' fill='none' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23FF6B1A'/%3E%3Cpath d='M16 22v5.5' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles-x.css?v=6">
 </head>
 <body>
-<header class="cockpit">
-  <div class="cockpit-in">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" fill="none" stroke="#e10600" stroke-width="4"/>
-        <circle cx="24" cy="24" r="7" fill="#e10600"/>
-        <path d="M24 31v13M5 20.5l14.5 3.5M43 20.5l-14.5 3.5" stroke="#e10600" stroke-width="4" fill="none" stroke-linecap="round"/>
-      </svg>
-      <div class="brand-text">
-        <div class="wordmark" id="brand">Auto<b>Discovery</b></div>
-        <small id="subbrand">Client discovery / India</small>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-in">
+    <svg class="splash-mark" viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <span class="splash-name">FIXIT<b>DRIVE</b></span>
+    <span class="splash-bar"><i></i></span>
+  </div>
+</div>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<!-- demo ribbon -->
+<div class="demo-ribbon" id="demoRibbon">
+  <svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span data-i18n="demo_note">Demo prototype — sample data only, no real transactions</span>
+  <span class="rib-ref">AMD-2026-1029 · v4.1</span>
+  <button class="ribbon-close" data-action="ribbon-off" aria-label="Dismiss">✕</button>
+</div>
+
+<!-- utility topbar -->
+<div class="utop">
+  <div class="utop-in">
+    <div class="utop-l">
+      <div class="utop-ticker" id="utopTicker">
+        <svg viewBox="0 0 24 24" class="ic ic-14 tick-ic" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="currentColor"/></svg>
+        <span class="utop-promise" id="utopPromo">Guaranteed fitment or full refund</span>
       </div>
     </div>
-    <span class="refchip" id="refchip" title="Your discovery reference"></span>
-    <div class="hud">
-      <div class="hud-read">
-        <span class="lbl">ANSWERED</span>
-        <span class="hud-odo" id="hudOdo">000<em>/—</em></span>
+    <div class="utop-r">
+      <a href="#/support" data-i18n="top_support">Support</a>
+      <a href="#/orders" data-i18n="top_track">Track order</a>
+      <a href="#/seller" class="utop-sell" data-i18n="top_sell">Sell on Fixit Drive</a>
+      <span class="utop-div"></span>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button data-action="set-lang" data-lang="en" class="on">EN</button><i></i>
+        <button data-action="set-lang" data-lang="hi">हिंदी</button><i></i>
+        <button data-action="set-lang" data-lang="mr">मराठी</button>
       </div>
-      <div class="hud-bar"><div id="hudFill"></div></div>
-      <div class="mode" role="group" aria-label="Discovery mode">
-        <button id="modecore" onclick="setMode('core')" type="button">Core</button>
-        <button id="modedet" onclick="setMode('detailed')" type="button">Detailed</button>
-      </div>
-      <button class="btn-lcd" onclick="dashboard()" type="button">Dashboard</button>
     </div>
   </div>
+</div>
+
+<!-- main header -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/home" aria-label="Fixit Drive home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-txt">FIXIT<b>DRIVE</b><small data-i18n="brand_short">Trusted parts marketplace</small></span>
+    </a>
+
+    <div class="searchbar" id="searchbar" role="search">
+      <svg viewBox="0 0 24 24" class="ic ic-18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Search 1.2 lakh+ parts by name or OEM number" aria-label="Search parts">
+      <button class="btn btn-acc btn-sm search-btn" data-action="search" aria-label="Search">
+        <svg viewBox="0 0 24 24" class="ic ic-16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="search-sug" id="searchSug" hidden></div>
+    </div>
+
+    <nav class="topnav" aria-label="Primary">
+      <button class="loc-chip" id="locChip" data-action="pin-modal" title="Delivery location">
+        <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>
+        <span><em data-i18n="deliver_to">Deliver to</em><b id="locCity">Pune 411001</b></span>
+      </button>
+      <a href="#/garage" class="nav-ico" id="navGarage" title="My Garage">
+        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19m-15-3h2m10.5 0h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="16" r="1" fill="currentColor"/><circle cx="16.5" cy="16" r="1" fill="currentColor"/></svg>
+        <span id="navGarageLbl" data-i18n="nav_garage">My Garage</span>
+      </a>
+      <a href="#/orders" class="nav-ico" title="Orders">
+        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M6 2h12v6a6 6 0 0 1-12 0V2Zm0 4H3a3 3 0 0 0 3 4m12-4h3a3 3 0 0 1-3 4M10 14h4v3h-4z M8 17h8v4H8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span id="navOrdersLbl" data-i18n="nav_orders">Orders</span>
+      </a>
+      <a href="#/wishlist" class="nav-ico" id="navWish" title="Wishlist">
+        <span class="badge-wrap">
+          <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b class="cart-count" id="wishCount" hidden>0</b>
+        </span>
+        <span id="navWishLbl" data-i18n="nav_wishlist">Wishlist</span>
+      </a>
+      <a href="#/cart" class="nav-ico nav-cart" title="Cart">
+        <span class="badge-wrap">
+          <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 5h2l2.2 10.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20.6 9H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg>
+          <b class="cart-count" id="cartCount" hidden>0</b>
+        </span>
+        <span id="navCartLbl" data-i18n="nav_cart">Cart</span>
+      </a>
+      <div class="role-switch" id="roleSwitch">
+        <button class="role-btn" data-action="role-menu" id="roleBtn" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 12h4l2.5-6 4 12 2.5-6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="roleLbl">Buyer view</span>
+          <svg viewBox="0 0 24 24" class="ic ic-12 chev"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="role-menu" id="roleMenu" hidden>
+          <button data-action="set-role" data-role="buyer"><b>Buyer</b><small data-i18n="role_buyer">browse &amp; buy as a car owner</small></button>
+          <button data-action="set-role" data-role="garage"><b data-i18n="role_garage">Garage / B2B</b><small data-i18n="ws_sub">Dedicated B2B workspace</small></button>
+          <button data-action="set-role" data-role="seller"><b data-i18n="role_seller">Seller portal</b><small data-i18n="sl_sub">Listings, orders &amp; payouts</small></button>
+          <button data-action="set-role" data-role="admin"><b data-i18n="role_admin">Admin console</b><small data-i18n="ad_daily">Founder's daily summary</small></button>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <!-- category strip -->
+  <div class="catnav-wrap"><div class="catnav" id="catNav"></div></div>
 </header>
-<div class="checker" aria-hidden="true"></div>
-<main id="app"></main>
-<footer>
-  <div class="flag" aria-hidden="true"></div>
-  Business &amp; application discovery · Your responses stay on this device until you choose to share them.
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<!-- footer -->
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <span class="brand-mark light"><svg viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+      <p class="foot-tag" data-i18n="hero_t2">The correct part. The first time.</p>
+      <p class="foot-note" data-i18n="footer_note">Fixit Drive is a pure marketplace (Q002). Sellers own all stock (Q051). Private limited entity (Q328). Serving Delhi NCR, Mumbai, Pune, Chennai and Bengaluru (Q120).</p>
+      <div class="foot-pay">
+        <span>UPI</span><span>VISA</span><span>Mastercard</span><span>RuPay</span><span data-i18n="pm_nb">Net banking</span>
+      </div>
+    </div>
+    <div class="foot-col"><h4 data-i18n="footer_shop">Shop</h4><a href="#/search" data-i18n="h_cat">Shop by category</a><a href="#/search?cat=brakes">Brakes</a><a href="#/search?cat=filters">Filters</a><a href="#/search?cat=lubricants">Oils &amp; fluids</a><a href="#/search?cat=ev">EV parts</a><a href="#/search?sort=deal" data-i18n="h_deals">Deals of the day</a></div>
+    <div class="foot-col"><h4 data-i18n="footer_partners">Partners</h4><a href="#/seller" data-i18n="role_seller">Seller portal</a><a href="#/workspace" data-i18n="ws_title">Garage workspace</a><a href="#/trust" data-i18n="tr_insp_t">Inspection &amp; grading</a><a href="#/admin" data-i18n="role_admin">Admin console</a></div>
+    <div class="foot-col"><h4 data-i18n="footer_company">Company</h4><a href="#/trust" data-i18n="tr_title">Why trust Fixit Drive</a><a href="#/policy/returns" data-i18n="pol_returns">Returns policy</a><a href="#/policy/warranty" data-i18n="pol_warranty">Warranty policy</a><a href="#/policy/privacy" data-i18n="pol_privacy">Privacy notice</a><a href="#/rfq" data-i18n="rfq_t">Request a part</a></div>
+    <div class="foot-col"><h4 data-i18n="footer_help">Help</h4><a href="#/support" data-i18n="sp_title">Help &amp; support</a><a href="#/orders" data-i18n="nav_orders">Orders</a><a href="#/garage" data-i18n="nav_garage">My Garage</a><a href="#/compare" data-i18n="nav_compare">Compare</a></div>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 Fixit Drive — demo prototype for the Automotive Marketplace discovery (client: Fixit drive, Vinod Singh). Sample data; not a live store.</span>
+    <span data-i18n="grievance">Grievance officer — details published as per legal review (Q417)</span>
+  </div>
 </footer>
-<div id="report"></div>
-<script src="rules.js?v=4"></script>
-<script src="bank.js?v=4"></script>
-<script src="bank-extra.js?v=4"></script>
-<script src="flows.js?v=4"></script>
-<script src="store.js?v=4"></script>
-<script src="hints.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="report.js?v=4"></script>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot"></div>
+<div class="cmp-tray" id="cmpTray" hidden></div>
+<div class="scroll-progress" id="scrollProg"></div>
+
+<!-- chat widget -->
+<div class="chat-wrap">
+  <div class="chat-panel" id="chatPanel" hidden role="dialog" aria-label="Chat support">
+    <div class="ch-head">
+      <span class="ch-ava"><svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="ch-t"><b>Fixit Drive Support</b><small><i class="dot"></i> <span data-i18n="sp_sla">First response within 2 hours</span></small></span>
+      <button class="ch-x" data-action="chat-toggle" aria-label="Close chat">✕</button>
+    </div>
+    <div class="ch-body" id="chatBody"></div>
+    <div class="ch-quick">
+      <button data-action="chat-quick" data-q="Track my order">Track my order</button>
+      <button data-action="chat-quick" data-q="Fitment help">Fitment help</button>
+      <button data-action="chat-quick" data-q="Any coupons?">Coupons</button>
+      <button data-action="chat-quick" data-q="Talk to a human">Talk to a human</button>
+    </div>
+    <div class="ch-in">
+      <input id="chatIn" type="text" placeholder="Type your message…" autocomplete="off">
+      <button class="ch-send" data-action="chat-send" aria-label="Send message"><svg viewBox="0 0 24 24" class="ic ic-18"><path d="M4 12 20 4l-3.4 16-4.2-5.4L4 12Zm8.4 2.6L20 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <button class="chat-fab" id="chatFab" data-action="chat-toggle" aria-label="Chat support">
+    <svg class="ic-b" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <svg class="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<button class="to-top" id="toTop" data-action="go-top" aria-label="Back to top">
+  <svg viewBox="0 0 28 28" class="ring"><circle class="ring-bg" cx="14" cy="14" r="12"/><circle class="ring-fg" cx="14" cy="14" r="12"/></svg>
+  <svg viewBox="0 0 24 24" class="ic ic-14 arrow"><path d="M12 19V5m0 0L6 11m12-6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<script src="data.js?v=5"></script>
+<script src="core.js?v=5"></script>
+<script src="views.js?v=5"></script>
+<script src="views2.js?v=5"></script>
+<script src="views3.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="guard.js?v=5"></script>
 </body>
 </html>

@@ -1,507 +1,541 @@
-// app.js - application interface: welcome, dashboard with dual progress,
-// module view with workflow confirmation, question flow for all question
-// types, review with filters and conflict advisories.
-// v2.1 cockpit patch (Automotive Discovery): automobile-themed HUD, per-question
-// italic-i info notes from hints.js, keyboard navigation. Core v2 logic unchanged.
-(function(){
-const $ = id => document.getElementById(id);
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SPECIALS = window.SPECIAL_TAIL;
-const PRIORITY_OPTS = ['Mandatory for launch','Important for launch','Desirable','Subsequent phase','Not required','Yet to be decided'];
-const HINTS = (typeof hints !== 'undefined') ? hints : {};
-const SECINFO = (typeof sectionInfo !== 'undefined') ? sectionInfo : {};
+/* Fixit Drive v3 — actions + boot */
+"use strict";
 
-// cockpit HUD: LCD odometer + progress fill in the sticky header
-function updateHud(){
-  try{
-    const pr = prog();
-    const o = $('hudOdo');
-    if(o) o.innerHTML = String(pr.answered).padStart(3,'0') + '<em>/' + pr.applicable + '</em>';
-    const f = $('hudFill');
-    if(f) f.style.width = (pr.completionPct || 0) + '%';
-  }catch(e){}
+/* ---------------- helpers ---------------- */
+function downloadText(name, html) {
+  const blob = new Blob([html], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-window.updateHud = updateHud;
-
-// speedometer gauge (SVG): green/amber/red zones, animated needle
-function gaugeSVG(p){
-  const cx=100, cy=95, r=62;
-  const pt=(deg,rr)=>{const a=deg*Math.PI/180;return[cx+rr*Math.sin(a),cy-rr*Math.cos(a)]};
-  const arc=(f1,f2)=>{const[x1,y1]=pt(-120+240*f1,r),[x2,y2]=pt(-120+240*f2,r);return`M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${(f2-f1)*240>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
-  let ticks='';
-  for(let i=0;i<=10;i++){
-    const deg=-120+24*i, lg=i%5===0, [x1,y1]=pt(deg,r-3), [x2,y2]=pt(deg,r-(lg?14:9));
-    ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i>=8?'#e10600':'#4a5464'}" stroke-width="${lg?2.6:1.5}" stroke-linecap="round"/>`;
-    if(lg){const[lx,ly]=pt(deg,r-25);ticks+=`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" style="font:600 9px ui-monospace,Menlo,monospace;fill:#7c8798">${i*10}</text>`}
+function invoiceHTML(o) {
+  const rows = o.items.map(it => { const p = partById(it.p); const sl = sellerById(it.seller); return `<tr><td>${p.name}<br><small>${p.oem} · ${condLabel(it.cond)}</small></td><td>${it.q}</td><td>₹${it.price.toLocaleString("en-IN")}</td><td>₹${(it.price * it.q).toLocaleString("en-IN")}</td><td>${sl.name}</td></tr>`; }).join("");
+  return `<html><head><meta charset="utf-8"><title>Invoice ${o.id}</title>
+  <style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#111}h1{color:#0A1220}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}th{background:#f4f6fb}.tot{font-size:18px;font-weight:700;margin-top:12px}.note{color:#666;font-size:12px;margin-top:18px}</style></head><body>
+  <h1>Fixit Drive — Tax Invoice (demo)</h1>
+  <p>Invoice ${o.id} · ${o.date} · Payment: ${{upi:"UPI",card:"Card",nb:"Net banking"}[o.pay]||o.pay} ✓<br>Buyer: ${o.addr ? esc(o.addr.name) + " · " + esc(o.addr.city) + " " + esc(o.addr.pin) : "Guest"}${o.veh ? "<br>Vehicle reference (Q396): " + esc(o.veh) : ""}</p>
+  <table><tr><th>Item</th><th>Qty</th><th>Rate (incl. GST)</th><th>Amount</th><th>Seller</th></tr>${rows}</table>
+  <p class="tot">Total: ₹${o.total.toLocaleString("en-IN")} <small style="font-weight:400">(inclusive of all taxes — Q293)</small></p>
+  <p class="note">Pure marketplace (Q002) — sellers own stock (Q051). Settlement released after return window (Q256). Payment receipt issued instantly (Q252). Demo document — not a legal invoice.</p></body></html>`;
+}
+let CHAT_GREETED = false;
+function chatMsg(who, msg) {
+  S.chat.push({ who, msg }); if (S.chat.length > 30) S.chat.shift(); save();
+  const body = $("#chatBody");
+  if (body) {
+    body.insertAdjacentHTML("beforeend", `<div class="ch-m ${who}"><span>${esc(msg)}</span></div>`);
+    body.scrollTop = body.scrollHeight;
   }
-  const p2=Math.max(0,Math.min(100,p));
-  return `<div class="gaugebox"><svg class="gauge" viewBox="0 0 200 160" role="img" aria-label="${p2} percent complete">
-    <path d="${arc(0,1)}" fill="none" stroke="#e6eaef" stroke-width="7" stroke-linecap="round"/>
-    <path d="${arc(0,.6)}" fill="none" stroke="#12b76a" stroke-width="7" stroke-linecap="round"/>
-    <path d="${arc(.6,.85)}" fill="none" stroke="#ffb400" stroke-width="7"/>
-    <path d="${arc(.85,1)}" fill="none" stroke="#e10600" stroke-width="7" stroke-linecap="round"/>
-    ${ticks}
-    <g class="needle" style="transform-origin:${cx}px ${cy}px;transform:rotate(-120deg)"><line x1="${cx}" y1="${cy+8}" x2="${cx}" y2="${cy-r+17}" stroke="#e10600" stroke-width="4.5" stroke-linecap="round"/></g>
-    <circle cx="${cx}" cy="${cy}" r="7.5" fill="#14181f"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="#ffb400"/>
-    <text x="${cx}" y="${cy+40}" text-anchor="middle" class="lcd">${p2}%</text>
-    <text x="${cx}" y="${cy+54}" text-anchor="middle" class="lcdsub">COMPLETION</text>
-  </svg></div>`;
 }
-function animateGauge(){
-  setTimeout(()=>{
-    const n=document.querySelector('.gauge .needle');
-    const t=document.querySelector('.gauge .lcd');
-    if(!n||!t) return;
-    const p=parseInt(t.textContent,10)||0;
-    n.style.transform=`rotate(${-120+2.4*Math.max(0,Math.min(100,p))}deg)`;
-  },80);
+function botReply(q) {
+  q = (q || "").toLowerCase();
+  if (q.includes("track")) return `Your latest order ${S.orders[0] ? S.orders[0].id : "FDX-20871"} is "${t(["st1","st2","st3","st4","st5"][orderStage(S.orders[0] || {status:1}) - 1])}". Live tracking also comes on WhatsApp (Q270).`;
+  if (q.includes("fit")) return "Share your car (brand → model → year → fuel) or VIN, and I'll filter parts that fit. Wrong fitment advice? The seller pays return shipping (Q175).";
+  if (q.includes("coupon")) return "Active marketplace coupons: WELCOME10, DRIVE200, FREESHIP. Bulk/heavy parts are excluded from free delivery (Q408).";
+  if (q.includes("human") || q.includes("call")) return "A support engineer will call you within 2 hours (SUP-102). Business hours: Mon–Sat, 10:00–19:00 IST (Q306).";
+  if (q.includes("return")) return "Returns depend on condition: genuine OEM/OES have no returns once dispatched (RET-101); Grade A/B/C have 30/15/7-day windows (Q280-282).";
+  return "Got it — our fitment team will help. First response within 2 hours (SUP-102). Meanwhile, try the vehicle selector or ask me to track an order.";
 }
 
-// italic-i info popover toggle (current question)
-window.toggleInfo = function(){
-  const p = $('qinfo'), b = $('ibtn');
-  if(!p) return;
-  p.hidden = !p.hidden;
-  if(b) b.setAttribute('aria-expanded', String(!p.hidden));
-  if(!p.hidden && p.scrollIntoView) p.scrollIntoView({block:'nearest', behavior:'smooth'});
+/* ---------------- actions ---------------- */
+/* utility-bar promo ticker (rotates trilingual marketplace promises) */
+const TICKER_KEYS = ["top_p1", "top_p2", "top_p3", "top_p4"];
+let _tickIdx = 0, _tickTimer = null;
+function tickPromo() {
+  const el = document.getElementById("utopPromo");
+  if (!el) return;
+  el.classList.remove("tick-in"); void el.offsetWidth; /* restart animation */
+  el.textContent = t(TICKER_KEYS[_tickIdx % TICKER_KEYS.length]);
+  el.classList.add("tick-in");
+}
+function startTicker() {
+  if (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const el = document.getElementById("utopPromo");
+    if (el) el.textContent = t(TICKER_KEYS[0]);
+    return;
+  }
+  if (_tickTimer) clearInterval(_tickTimer);
+  _tickIdx = 0; tickPromo();
+  _tickTimer = setInterval(() => { _tickIdx = (_tickIdx + 1) % TICKER_KEYS.length; tickPromo(); }, 3800);
+}
+const ACT = {
+  /* chrome */
+  "ribbon-off": el => { $("#demoRibbon").style.display = "none"; },
+  "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
+  "role-menu": () => { const rm = $("#roleMenu"); rm.hidden = !rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
+  "set-role": el => {
+    const r = el.dataset.role; S.role = r; save();
+    const target = r === "seller" ? "#/seller" : r === "admin" ? "#/admin" : r === "garage" ? "#/workspace" : "#/home";
+    const rm = $("#roleMenu"); if (rm) rm.hidden = true;
+    $("#roleLbl").textContent = t("role_lbl") + " · " + r.charAt(0).toUpperCase() + r.slice(1);
+    if (location.hash === target) render(); else location.hash = target;
+  },
+  "go-top": () => window.scrollTo({ top: 0, behavior: "smooth" }),
+  "pin-modal": () => {
+    modal(`<h3>📍 ${t("deliver_to")}</h3>
+      <label class="co-lab"><span>${t("pin_lbl")}</span><input id="pinIn" maxlength="6" inputmode="numeric" value="${esc(S.pin)}"></label>
+      <div id="pinMsg2" class="pin-msg"></div>
+      <button class="btn btn-acc btn-block" data-action="pin-save">${t("save_btn")}</button>`, "modal-sm");
+  },
+  "pin-save": () => {
+    const v = $("#pinIn").value.trim();
+    const z = pinZone(v);
+    $("#pinMsg2").className = "pin-msg " + (z ? (z.remote ? "warn" : "ok") : "warn");
+    $("#pinMsg2").textContent = z ? (z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city) : t("vin_bad");
+    if (z) { S.pin = v; save(); setTimeout(() => { closeModal(); updateChrome(); toast("📍 " + (z.remote ? t("remote_fee") : z.city)); }, 600); }
+  },
+  "search": () => { const q = $("#q").value.trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
+
+  /* fitment */
+  "fit-brand": el => { S.fitDraft = { brand: el.value, model: "", year: "", fuel: "" }; save(); render(); },
+  "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
+  "fit-year": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { year: el.value }); save(); render(); },
+  "fit-fuel": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { fuel: el.value }); save(); render(); },
+  /* searchable combobox (brand / model) */
+  "cbx-open": el => {
+    const box = el.closest(".cbx");
+    if (!box) return;
+    const pop = box.querySelector(".cbx-pop");
+    const detached = document.querySelector("body > .cbx-pop"); /* open reparented sheet, if any */
+    const wasOpen = (pop && !pop.hidden) || !!detached;
+    closeCbx();
+    if (wasOpen || !pop) return;
+    pop.hidden = false;
+    /* mobile bottom sheet: reparent to <body> so it escapes any ancestor
+       stacking context (e.g. .vsel z-index) and always covers the chat FAB */
+    if (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) {
+      pop.__cbxHome = box;
+      document.body.appendChild(pop);
+    }
+    document.body.classList.add("cbx-open");
+    el.setAttribute("aria-expanded", "true");
+    const inp = pop.querySelector("[data-cbx-in]");
+    if (inp) { inp.value = ""; cbxFilter(pop, ""); setTimeout(() => inp.focus(), 40); }
+  },
+  "cbx-close": () => closeCbx(),
+  "cbx-pick": el => {
+    const k = el.dataset.k, v = el.dataset.v;
+    if (k === "brand") S.fitDraft = { brand: v, model: "", year: "", fuel: "" };
+    else if (k === "model") S.fitDraft = Object.assign(S.fitDraft || {}, { model: v, year: "", fuel: "" });
+    save(); closeCbx(); render();
+    /* after re-render, move focus to the next control for fast keyboard flow */
+    const next = document.querySelector('.vsel [data-action="cbx-open"][data-k="' + (k === "brand" ? "model" : "brand") + '"]');
+    if (next && k === "brand") { try { next.focus(); } catch (err) {} }
+  },
+  "fit-find": () => {
+    const d = S.fitDraft || {};
+    if (!d.brand || !d.model || !d.year || !d.fuel) return;
+    const veh = { make: d.brand, model: d.model, year: +d.year, fuel: d.fuel, variant: "", plate: "" };
+    if (!S.vehicles.some(v => v.make === veh.make && v.model === veh.model && +v.year === veh.year && v.fuel === veh.fuel)) S.vehicles.push(veh);
+    S.veh = veh; save();
+    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1");
+  },
+  "vin-modal": () => {
+    modal(`<h3>🔍 ${t("vin_lookup")}</h3>
+      <p class="pcard-note">${t("no_rc")}</p>
+      <label class="co-lab"><span>${t("vin_ph")}</span><input id="vinIn" maxlength="17" placeholder="MA3EYKD1S00421584" style="text-transform:uppercase"></label>
+      <div id="vinRes"></div>
+      <button class="btn btn-acc btn-block" data-action="vin-decode">${t("vin_decode")}</button>`, "modal-sm");
+  },
+  "vin-decode": () => {
+    const v = $("#vinIn").value.trim();
+    const r = decodeVin(v);
+    const box = $("#vinRes");
+    if (!r.ok) { box.innerHTML = `<div class="pin-msg warn">⚠️ ${t("vin_bad")}</div>`; return; }
+    const mo = DB.carDB[r.veh.make].find(m => m.m === r.veh.model);
+    const cands = mo.v.slice(0, 3);
+    box.innerHTML = `<div class="pin-msg ok">✓ ${t("vin_found")}: <b>${esc(r.veh.make)} ${esc(r.veh.model)} ${r.veh.year} ${esc(r.veh.fuel)}</b></div>
+      <p class="vin-ambig">${t("vin_ambig")}</p>
+      <div class="vin-cands">${cands.map(c => `<button class="btn btn-ghost btn-xs" data-action="vin-pick" data-make="${esc(r.veh.make)}" data-model="${esc(r.veh.model)}" data-year="${r.veh.year}" data-fuel="${esc(r.veh.fuel)}" data-variant="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+  },
+  "vin-pick": el => {
+    const veh = { make: el.dataset.make, model: el.dataset.model, year: +el.dataset.year, fuel: el.dataset.fuel, variant: el.dataset.variant, plate: "" };
+    S.vehicles.push(veh); S.veh = veh; save(); closeModal();
+    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1");
+  },
+
+  /* wishlist / compare */
+  "wish": el => {
+    const id = el.dataset.id;
+    const i = S.wish.indexOf(id);
+    if (i >= 0) S.wish.splice(i, 1); else S.wish.push(id);
+    save(); updateChrome();
+    el.classList.toggle("on", S.wish.includes(id));
+    el.querySelector("path").setAttribute("fill", S.wish.includes(id) ? "currentColor" : "none");
+    toast(S.wish.includes(id) ? "❤️ " + t("nav_wishlist") : "♡ " + t("remove"));
+    const cur = route().name;
+    if (cur === "wishlist") render();
+  },
+  "cmp": el => {
+    const id = el.dataset.id;
+    const i = S.cmp.indexOf(id);
+    if (i >= 0) S.cmp.splice(i, 1);
+    else { if (S.cmp.length >= 3) { toast("⇄ Max 3 — " + t("cmp_empty").slice(0, 30) + "…"); return; } S.cmp.push(id); }
+    save(); updateChrome(); toast("⇄ " + t("nav_compare") + " (" + S.cmp.length + "/3)");
+    if (route().name === "compare" || route().name === "product") render();
+  },
+
+  /* search */
+  "filter": el => window.__setParam && window.__setParam(el.dataset.k, el.dataset.v),
+  "filter-rm": el => window.__setParam && window.__setParam(el.dataset.k, ""),
+  "filter-clear": () => { const p = route().params; const keep = p.q ? "?q=" + encodeURIComponent(p.q) : ""; go("#/search" + keep); },
+  "fit-toggle": () => { const p = route().params; window.__setParam && window.__setParam("fit", p.fit === "0" ? "1" : "0"); },
+  "load-more": () => { const p = route().params; window.__setParam && window.__setParam("pg", String((+p.pg || 1) + 1)); },
+  "price-go": () => { const mn = $('[data-action="price-min"]').value, mx = $('[data-action="price-max"]').value; if (mn) window.__setParam("min", mn); if (mx) window.__setParam("max", mx); if (!mn) window.__setParam("min", ""); if (!mx) window.__setParam("max", ""); },
+  "rfq-quick": el => { S.rfqPre = { q: el.dataset.q || "" }; save(); go("#/rfq"); },
+
+  /* product */
+  "add-cart": el => {
+    const p = partById(el.dataset.id); if (!p) return;
+    const veh = activeVeh();
+    if (veh && fitsPart(p, veh) === false) { toast("🚫 " + t("block_fit").slice(0, 60) + "…", "bad"); return; }
+    const qEl = $("#pdQty"); const q = qEl ? +qEl.textContent : 1;
+    cartAdd(p.id, +el.dataset.oi || 0, q);
+    flyToCart(el); toast("🛒 " + p.name.slice(0, 26) + "…" + " × " + q);
+  },
+  "buy-now": el => { ACT["add-cart"](el); go("#/checkout"); },
+  "qty-local": el => { const q = $("#pdQty"); let v = +q.textContent + +el.dataset.d; v = Math.max(1, Math.min(9, v)); q.textContent = v; },
+  "offer-cond": el => {
+    const p = partById(el.dataset.id);
+    const i = p.offers.findIndex(o => o.cond === el.dataset.cond);
+    S.pdSel = { pid: p.id, oi: Math.max(0, i) }; save(); render();
+  },
+  "offer-sel": el => { S.pdSel = { pid: route().id, oi: +el.dataset.i }; save(); render(); },
+  "pd-tab": el => {
+    $$(".pdt").forEach(b => b.classList.toggle("on", b === el));
+    $$(".pdt-pane").forEach(pn => pn.classList.toggle("on", pn.dataset.pane === el.dataset.tab));
+  },
+  "gal": el => {
+    const main = $("#pdMain"); const i = +el.dataset.i;
+    $$(".pd-th").forEach(b => b.classList.toggle("on", b === el));
+    main.classList.toggle("spin", i === 3);
+    main.style.objectPosition = ["50% 50%", "20% 40%", "80% 60%"][Math.min(i, 2)] || "50% 50%";
+  },
+  "fbt-add": el => {
+    cartAdd(el.dataset.id, 0, 1);
+    (el.dataset.others || "").split(",").filter(Boolean).forEach(id => cartAdd(id, 0, 1));
+    flyToCart(el); toast("🛒 " + t("add_all"));
+  },
+  "rf-star": el => {
+    S.rfRating = +el.dataset.v;
+    $$("#rfStars button").forEach(b => b.classList.toggle("on", +b.dataset.v <= S.rfRating));
+  },
+  "review-add": el => {
+    const txt = $("#rfText").value.trim();
+    if (!txt) { toast("✍️ " + t("write_review"), "bad"); return; }
+    const p = partById(el.dataset.id);
+    S.reviews[p.id] = S.reviews[p.id] || [];
+    S.reviews[p.id].unshift({ n: "You", r: S.rfRating || 5, t: txt });
+    save(); toast("✅ " + t("reviews_t")); render();
+    setTimeout(() => { $$(".pdt")[2] && $$(".pdt")[2].click(); }, 60);
+  },
+
+  /* cart */
+  "qty": el => {
+    const it = cartItem(el.dataset.pid, +el.dataset.oi); if (!it) return;
+    it.q = Math.max(1, Math.min(9, it.q + +el.dataset.d));
+    save(); updateChrome(); render();
+  },
+  "rm": el => {
+    const i = S.cart.findIndex(c => c.pid === el.dataset.pid && c.oi === +el.dataset.oi);
+    if (i >= 0) S.cart.splice(i, 1);
+    save(); updateChrome(); render(); toast("🗑 " + t("remove"));
+  },
+  "coupon-apply": () => {
+    const code = ($("#couponIn").value || "").trim().toUpperCase();
+    const cp = DB.coupons.find(c => c.code === code);
+    const totals = cartTotals();
+    if (cp && totals.sub >= (cp.min || 0)) { S.coupon = code; save(); toast("🎟 " + t("coupon_ok") + " — " + code); render(); }
+    else { toast("✕ " + t("coupon_bad"), "bad"); }
+  },
+  "coupon-hint": el => { $("#couponIn").value = el.dataset.code; },
+  "coupon-rm": () => { S.coupon = null; save(); render(); },
+  "go-checkout": () => { if (S.cart.length) go("#/checkout"); },
+
+  /* checkout */
+  "otp-send": () => {
+    const ph = $("#coPhone").value.trim();
+    if (!/^\d{10}$/.test(ph)) { toast("📱 10-digit " + t("mobile_lbl"), "bad"); return; }
+    S.co.phone = ph; S.co.otpSent = true; save(); render();
+    toast("📩 " + t("otp_sent_to") + " +91 " + ph);
+  },
+  "otp-auto": () => { $("#coOtp").value = "4821"; ACT["otp-verify"](); },
+  "otp-verify": () => {
+    const code = $("#coOtp").value.trim();
+    if (code === DB.meta.otp) { S.co.otpOk = true; S.co.step = 2; save(); render(); window.scrollTo({ top: 0 }); toast("✅ " + t("verify") + " — +91 " + S.co.phone); }
+    else { toast("✕ " + t("otp_bad"), "bad"); }
+  },
+  "co-back": () => { S.co.step = Math.max(1, S.co.step - 1); save(); render(); },
+  "co-next": () => {
+    const addr = {
+      name: $("#adName").value.trim(), pin: $("#adPin").value.trim(), addr: $("#adAddr").value.trim(),
+      city: $("#adCity").value.trim(), state: $("#adState").value.trim(), landmark: $("#adLandmark").value.trim(),
+    };
+    if (!addr.name || !/^\d{6}$/.test(addr.pin) || !addr.addr || !addr.city) { toast("📍 " + t("required") + ": " + t("step2"), "bad"); return; }
+    S.co.addr = addr; S.co.wa = $("#coWa").checked; S.co.step = 3; save(); render(); window.scrollTo({ top: 0 });
+    toast("📍 " + addr.city + " " + addr.pin);
+  },
+  "pay-sel": el => { S.co.pay = el.dataset.v; save(); render(); },
+  "place-order": () => {
+    const o = placeOrder(S.co.pay);
+    go("#/order/" + o.id + "?new=1");
+    toast("🎉 " + t("order_ok_t") + " — " + o.id);
+  },
+
+  /* orders */
+  "sim-next": el => {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    o.status = Math.min(5, (o.status || 1) + 1); save(); render();
+    toast("▶ " + t(["st1", "st2", "st3", "st4", "st5"][o.status - 1]));
+  },
+  "invoice": el => {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    downloadText("FixitDrive-Invoice-" + o.id + ".html", invoiceHTML(o));
+    toast("🧾 " + t("invoice_dl"));
+  },
+  "reorder": el => {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    o.items.forEach(it => { const p = partById(it.p); const oi = Math.max(0, p.offers.findIndex(x => x.cond === it.cond)); cartAdd(it.p, oi, it.q); });
+    toast("↺ " + t("reorder") + " — " + o.items.length + " × " + t("view_details")); go("#/cart");
+  },
+  "cancel-item": el => { toast("✓ " + t("cancel_ord") + " — " + t("addr_change_note")); },
+  "return-req": el => {
+    modal(`<h3>${t("ret_req")}</h3>
+      <p class="pcard-note">${t("pol_intro_ret")}</p>
+      <label class="co-lab"><span>${t("pol_lbl_proof")}</span><select id="retReason"><option>Damaged in transit</option><option>Wrong variant</option><option>Fitment data gap</option><option>Not as described</option></select></label>
+      <label class="co-lab"><span>${t("pol_photos")}</span><button class="btn btn-ghost btn-sm" data-action="toast" data-msg="📷 Photo attached (Q275)">📷 ${t("rfq_photo")}</button></label>
+      <button class="btn btn-acc btn-block" data-action="return-send" data-id="${el.dataset.id}">${t("rfq_send")}</button>`, "modal-sm");
+  },
+  "return-send": el => { closeModal(); toast("📦 " + t("ret_req") + " — " + t("sp_sla")); },
+
+  /* garage */
+  "veh-active": el => { S.veh = S.vehicles[+el.dataset.i] || null; save(); render(); toast("🚗 " + t("active_v") + ": " + vehLabel(S.veh)); },
+  "veh-shop": el => { S.veh = S.vehicles[+el.dataset.i] || S.veh; save(); },
+  "veh-rm": el => { const v = S.vehicles.splice(+el.dataset.i, 1)[0]; if (S.veh && v && S.veh.model === v.model) S.veh = S.vehicles[0] || null; save(); render(); },
+
+  /* rfq */
+  "rq-send": () => {
+    const name = $("#rqName").value.trim(); const veh = $("#rqVeh").value.trim();
+    if (!name) { toast("✍️ " + t("rfq_name"), "bad"); return; }
+    S.rfqs.unshift({ name, oem: $("#rqOem").value.trim(), veh, note: $("#rqNote").value.trim(), st: "sourcing", d: new Date().toLocaleDateString("en-IN") });
+    S.rfqPre = {}; save(); render();
+    toast("🔔 " + t("rfq_sent_t"));
+  },
+
+  /* seller */
+  "seller-tab": el => { S.sellerTab = el.dataset.tab; save(); render(); },
+  "sl-accept": el => { toast("✓ " + t("accept_sl") + " — " + t("print_lbl") + " (Q264)"); el.closest(".accept-card").style.opacity = .45; },
+  "sl-restock": () => { toast("＋ " + t("sl_stock") + " — 24h " + t("loading")); },
+  "sl-add": () => {
+    modal(`<h3>＋ ${t("sl_add_listing")}</h3>
+      <p class="pcard-note">Mandatory data before a listing goes live (PRD-101): photos · dimensions &amp; weight · OEM number · warranty · return policy · country of origin.</p>
+      <label class="co-lab"><span>${t("rfq_name")} *</span><input id="slName" placeholder="Front Brake Pad Set"></label>
+      <label class="co-lab"><span>${t("oem_no")} *</span><input id="slOem" placeholder="0986494004"></label>
+      <label class="co-lab"><span>${t("sl_price")} *</span><input id="slPrice" type="number" placeholder="1240"></label>
+      <label class="co-lab"><span>${t("sl_stock")} *</span><input id="slStock" type="number" placeholder="24"></label>
+      <button class="btn btn-acc btn-block" data-action="sl-save">${t("save_btn")}</button>`, "modal-sm");
+  },
+  "sl-save": () => {
+    closeModal(); toast("✓ Automatic checks passed — instant listing (CTL-102)");
+  },
+  "stmt": () => {
+    downloadText("FixitDrive-Settlement-S212.html", `<html><head><meta charset="utf-8"><title>Settlement S-212</title></head><body style="font-family:Arial"><h2>Fixit Drive — Settlement statement S-212 (summary)</h2><p>Period: 12–18 Nov 2026 · Payout released after return window (Q256). Summary-only (Q257).</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Orders</th><th>Gross</th><th>Commission</th><th>Gateway fee</th><th>Net</th></tr><tr><td>14</td><td>₹1,84,600</td><td>−₹22,152</td><td>−₹864</td><td><b>₹1,61,584</b></td></tr></table><p style="color:#666;font-size:12px">Demo document — not a legal statement.</p></body></html>`);
+    toast("📄 " + t("dl_pdf"));
+  },
+  "sub-pick": el => { S.sellerPlan = el.dataset.plan; save(); toast("💎 " + t("sub_cur") + ": " + el.dataset.plan.toUpperCase()); render(); },
+  "toast": el => { toast(el.dataset.msg || "✓"); },
+
+  /* workspace */
+  "ws-parse": () => {
+    const lines = $("#wsPad").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 8);
+    S.wsPad = lines; save(); render();
+  },
+  "ws-gst": el => { S.wsExGst = el.checked; save(); render(); },
+  "ws-add-all": el => {
+    const items = (S.wsPad || []).map(o => DB.parts.find(x => norm(x.oem) === norm(o)));
+    let n = 0; items.forEach(p => { if (p) { cartAdd(p.id, 0, 1); n++; } });
+    flyToCart(el); toast("🛒 " + n + " × " + t("ws_quick")); go("#/cart");
+  },
+
+  /* admin */
+  "adm-approve": el => {
+    const s = sellerById(el.dataset.id);
+    if (s) s.verified = true;
+    toast("✓ " + t("ad_approve") + (s ? " — " + s.name : " — 3 working days (SRC-101)"));
+    render();
+  },
+  "adm-suspend": el => {
+    const s = sellerById(el.dataset.id); if (s) s.verified = false;
+    toast("⏸ " + t("ad_suspend") + " — " + t("ad_appeal"), "bad"); render();
+  },
+  "adm-refund": el => { toast("💳 " + t("ad_approve") + " — " + el.dataset.id.slice(0, 8)); },
+
+  /* support */
+  "ticket-send": () => {
+    const s = $("#tkSubject").value.trim();
+    if (!s) { toast("✍️ " + t("tk_subject"), "bad"); return; }
+    S.tickets.unshift({ id: "TK-" + (1042 + S.tickets.length), s, st: "open" });
+    save(); render(); toast("🎫 " + t("tk_sent"));
+  },
+
+  /* chat */
+  "chat-toggle": () => {
+    const p = $("#chatPanel"); p.hidden = !p.hidden;
+    if (!p.hidden) {
+      if (!CHAT_GREETED) {
+        chatMsg("bot", "Namaste! 🙏 I'm the Fixit Drive assistant. Business-hours SLA: first reply within 2 hours (SUP-102). How can I help?");
+        CHAT_GREETED = true;
+      }
+      $("#chatIn").focus();
+    }
+  },
+  "chat-send": () => {
+    const v = $("#chatIn").value.trim(); if (!v) return;
+    chatMsg("me", v); $("#chatIn").value = "";
+    setTimeout(() => chatMsg("bot", botReply(v)), 700);
+  },
+  "chat-quick": el => {
+    chatMsg("me", el.dataset.q);
+    setTimeout(() => chatMsg("bot", botReply(el.dataset.q)), 500);
+  },
+
+  /* modal */
+  "modal-close": () => closeModal(),
 };
 
-// keyboard: Alt+Left/Right navigate, Alt+I toggles the mechanic's note
-window.addEventListener('keydown', function(e){
-  const tag = (e.target && e.target.tagName || '').toLowerCase();
-  if(!e.altKey || ['input','textarea','select'].includes(tag)) return;
-  if(e.key === 'ArrowRight'){ e.preventDefault(); show(state.pos + 1); }
-  else if(e.key === 'ArrowLeft'){ e.preventDefault(); show(Math.max(0, state.pos - 1)); }
-  else if(e.key === 'i' || e.key === 'I'){ e.preventDefault(); window.toggleInfo(); }
+/* ---------------- delegation ---------------- */
+/* combobox helpers (searchable brand / model dropdowns) */
+function closeCbx() {
+  document.querySelectorAll(".cbx-pop").forEach(p => {
+    if (p.parentElement === document.body) {
+      /* move the reparented mobile sheet back into its .cbx so it can reopen */
+      const home = p.__cbxHome;
+      if (home && home.isConnected) home.appendChild(p); else p.remove();
+    }
+    p.hidden = true;
+  });
+  document.querySelectorAll('.cbx-btn[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false"));
+  document.body.classList.remove("cbx-open");
+}
+function cbxFilter(box, q) {
+  const raw = String(q || "").trim().toLowerCase();
+  /* match haystack = option text + Devanagari alias + transliterations,
+     so "टाटा"/"मारुती" (typed by HI/MR users) find "Tata"/"Maruti Suzuki" */
+  const needle = raw ? (raw + " " + dev2lat(raw)).trim() : "";
+  const parts = needle ? needle.split(/\s+/).filter(Boolean) : [];
+  let vis = 0;
+  box.querySelectorAll(".cbx-opt").forEach(o => {
+    let show = !parts.length;
+    if (!show) {
+      const hay = (o.textContent + " " + (o.dataset.alias || ""));
+      const hayT = dev2lat(hay);
+      show = parts.some(n => hay.toLowerCase().includes(n) || hayT.toLowerCase().includes(n));
+    }
+    o.hidden = !show; if (show) vis++;
+  });
+  const none = box.querySelector(".cbx-none");
+  if (none) none.hidden = vis > 0;
+  const lst = box.querySelector(".cbx-list");
+  if (lst) lst.scrollTop = 0;
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".cbx") && !e.target.closest("body > .cbx-pop")) closeCbx();
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const fn = ACT[el.dataset.action];
+  if (fn) {
+    if (el.tagName === "A" && el.getAttribute("href") && el.dataset.action !== "veh-shop") { /* let links navigate */ }
+    fn(el, e);
+    if (el.tagName === "BUTTON" || el.dataset.action === "gal") e.preventDefault();
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const fn = ACT[el.dataset.action];
+  if (fn) fn(el, e);
+});
+document.addEventListener("input", e => {
+  const cpop = e.target.closest ? e.target.closest(".cbx-pop") : null;
+  if (cpop && e.target.matches("[data-cbx-in]")) { cbxFilter(cpop, e.target.value); return; }
+  const a = e.target.getAttribute("data-action") || "";
+  if (a === "ads-budget") { S.ads.budget = +e.target.value; save(); const lb = e.target.closest("label").querySelector("b"); if (lb) lb.textContent = "₹" + e.target.value; }
+  if (e.target.id === "coPhone") {
+    const btn = $('[data-action="otp-send"]');
+    if (btn) btn.disabled = !/^\d{10}$/.test(e.target.value.trim());
+  }
+  if (e.target.id === "pinIn" || e.target.id === "adPin") {
+    const z = pinZone(e.target.value);
+    const m = e.target.id === "pinIn" ? $("#pinMsg2") : $("#pinMsg");
+    if (m && /^\d{6}$/.test(e.target.value)) { m.className = "pin-msg " + (z.remote ? "warn" : "ok"); m.textContent = z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city; }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    if (e.target.id === "q") ACT.search();
+    if (e.target.id === "chatIn") ACT["chat-send"]();
+    if (e.target.id === "couponIn") ACT["coupon-apply"]();
+    if (e.target.id === "coPhone") ACT["otp-send"]();
+    if (e.target.id === "vinIn") ACT["vin-decode"]();
+  }
+  if (e.key === "Escape") { closeCbx(); closeModal(); }
+});
+/* otp auto-verify */
+document.addEventListener("input", e => {
+  if (e.target.id === "coOtp" && e.target.value.length === 4) setTimeout(ACT["otp-verify"], 150);
+});
+/* search suggestions */
+let sugT = null;
+document.addEventListener("input", e => {
+  if (e.target.id !== "q") return;
+  clearTimeout(sugT);
+  sugT = setTimeout(() => {
+    const q = e.target.value.trim().toLowerCase();
+    const box = $("#searchSug");
+    if (!q || q.length < 2) { box.hidden = true; return; }
+    const hits = DB.parts.filter(p => p.name.toLowerCase().includes(q) || p.oem.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)).slice(0, 6);
+    box.innerHTML = hits.length ? hits.map(p => `<a href="#/product/${p.id}"><img src="img/${p.img}.jpg" alt=""><span>${esc(p.name)}</span><em>${fmt(p.from)}</em></a>`).join("")
+      : `<div class="sug-none">${t("no_results_t")} — <a href="#/rfq">${t("request_part")}</a></div>`;
+    box.hidden = false;
+  }, 160);
+});
+document.addEventListener("click", e => { if (!e.target.closest(".searchbar")) { const b = $("#searchSug"); if (b) b.hidden = true; } });
+
+/* capture failed fitment searches (Q415) */
+document.addEventListener("view:rendered", ev => {
+  closeCbx();   /* drop any stray mobile sheet left over from the previous view */
+  const r = ev.detail;
+  if (r.name === "search" && r.params.q) {
+    const res = searchParts(r.params.q, {});
+    if (!res.list.length && !S.fitFails.some(f => f.q === r.params.q)) {
+      const v = activeVeh();
+      S.fitFails.push({ q: r.params.q, veh: v ? vehLabel(v) : "", d: Date.now() });
+      save();
+    }
+  }
 });
 
-let state = window.state = window.STORE.load();
-let view = {name:'welcome'};
-let lastSave = true;
-
-function replaceState(x){
-  // never swap the object identity: report.js and others hold references
-  Object.keys(state).forEach(k => delete state[k]);
-  Object.assign(state, x);
-  window.state = state;
+/* compare tray — only in shopping contexts, never over dashboards/checkout/footer-heavy pages */
+const CMP_ROUTES = ["#/home", "#/search", "#/product", "#/wishlist", "#/cart", "#/garage", "#/rfq"];
+function renderCmpTray() {
+  const tr = $("#cmpTray"); if (!tr) return;
+  const shopping = CMP_ROUTES.some(r => location.hash.startsWith(r));
+  if (!S.cmp.length || !shopping) { tr.hidden = true; return; }
+  tr.hidden = false;
+  tr.innerHTML = `<div class="ct-in">
+    <div class="ct-items">${S.cmp.map(id => { const p = partById(id); return p ? `<span class="ct-it"><img src="img/${p.img}.jpg" alt=""><button data-action="cmp" data-id="${id}">✕</button></span>` : ""; }).join("")}</div>
+    <a class="btn btn-acc btn-sm" href="#/compare">⇄ ${t("cmp_title")} (${S.cmp.length})</a>
+  </div>`;
 }
+const _updateChrome = updateChrome;
+updateChrome = function () { _updateChrome(); renderCmpTray(); };
 
-function persist(){
-  lastSave = window.STORE.save(state);
-  const el = $('status'); if(el) el.textContent = lastSave ? 'Saved on this device' : 'Local saving unavailable - download a backup';
-  updateHud();
-}
-
-// ---------- bank helpers ----------
-const bank = () => window.QBANK;
-const modules = () => Object.entries(window.MODULES);
-function inScope(q){ return state.mode === 'core' ? q.core : true; }
-function scopeList(){ return bank().filter(q => inScope(q) && window.qActive(q, state.answers)); }
-function modQuestions(code){ return bank().filter(q => q.mod === code); }
-function modScope(code){ return modQuestions(code).filter(q => inScope(q) && window.qActive(q, state.answers)); }
-function modFlows(code){ return window.FLOWS.filter(f => f.mod === code); }
-function qIndex(id){ return scopeList().findIndex(q => q.id === id); }
-function prog(){ return window.computeProgress(state.answers, state.mode); }
-
-// ---------- header ----------
-function renderHeader(){
-  // cockpit branding (inner <b> keeps the red accent from the theme)
-  const b = $('brand'); if(b) b.innerHTML = 'Auto<b>Discovery</b>';
-  const sb = $('subbrand'); if(sb) sb.textContent = 'Client discovery · India · Spare parts marketplace';
-  $('refchip').textContent = state.ref;
-}
-
-// ---------- welcome ----------
-function welcome(){
-  view = {name:'welcome'};
-  const p = state.person;
-  $('app').innerHTML = `
-  <article>
-    <div class="eyebrow">Discovery engagement</div>
-    <h1>Let's understand your business vision.</h1>
-    <p>This structured discovery helps our consulting and engineering teams understand the marketplace you intend to build - how it will operate, serve customers, generate revenue and handle real-world situations - so we can prepare a focused requirements workshop and a commercially defensible proposal.</p>
-    <p class="note">Your details and answers stay in this browser - nothing is transmitted to any server. You can complete this across multiple sessions; progress is saved automatically on this device. Uncertain questions can be deferred for discussion using the options provided. When ready, download your report and share it with our team.</p>
-    <form id="intro">
-      <label>Full name<input name="name" required value="${esc(p.name)}"></label>
-      <label>Email<input name="email" type="email" required value="${esc(p.email)}"></label>
-      <label>Phone (including country code)<input name="phone" type="tel" required value="${esc(p.phone)}"></label>
-      <label>Organisation name<input name="org" value="${esc(p.org)}"></label>
-      <label>Designation<input name="designation" value="${esc(p.designation)}"></label>
-      <label>Discovery start date<input name="start" type="date" value="${esc(p.start)}"></label>
-      <label class="option"><input type="checkbox" required> I agree to use these details for this discovery exercise.</label>
-      <button>Begin discovery →</button>
-    </form>
-    <nav><button class="secondary" onclick="restoreBackup()">Restore backup</button></nav>
-  </article>`;
-  $('intro').onsubmit = e => {
-    e.preventDefault();
-    state.person = Object.fromEntries(new FormData(e.target));
-    persist();
-    dashboard();
-  };
-}
-
-// ---------- dashboard ----------
-function dashboard(){
-  view = {name:'dashboard'};
-  if(!state.person.name) return welcome();
-  const pr = prog();
-  const domains = modules().reduce((acc,[code,m]) => { (acc[m.domain] = acc[m.domain] || []).push([code,m]); return acc; }, {});
-  $('app').innerHTML = `
-  <article>
-    <div class="eyebrow">Your discovery journey</div>
-    <h1>Welcome, ${esc(state.person.name)}</h1>
-    <div class="dashgrid">
-      ${gaugeSVG(pr.completionPct)}
-      <div class="dashside">
-      <div class="statgrid">
-      <div class="stat"><b>${pr.completionPct}%</b><small>Questionnaire completion</small></div>
-      <div class="stat"><b>${pr.resolutionPct}%</b><small>Business decision resolution</small></div>
-      <div class="stat"><b>${pr.resolved}</b><small>Decisions confirmed of ${pr.applicable} applicable</small></div>
-      <div class="stat"><b>${pr.deferred + pr.recommendation}</b><small>Deferred or need recommendation</small></div>
-      </div>
-      </div>
-    </div>
-    <div class="bar"><div style="width:${pr.completionPct}%"></div></div>
-    <p class="muted">Scope: ${state.mode === 'core' ? 'Core business discovery' : 'Detailed operational discovery'} - ${pr.inScope} of ${pr.total} questions. A question marked "to be discussed" is captured but remains an unresolved business decision.</p>
-    <nav>
-      <button onclick="show(${state.pos})">Resume discovery →</button>
-      <button class="secondary" onclick="review()">Review & export</button>
-    </nav>
-    ${Object.entries(domains).map(([d,codes]) => `
-      <h2>${window.DOMAINS[d]}</h2>
-      <div class="grid">${codes.map(([code,m]) => {
-        const list = modScope(code);
-        if(!list.length && modQuestions(code).length) return '';
-        const ansd = list.filter(q => window.answerStatus(q, state.answers) !== 'unanswered').length;
-        return `<button onclick="moduleView('${code}')" title="${esc(SECINFO[m.name] || ('Open the ' + m.name + ' module'))}"><b>${esc(m.name)}</b><br><small>${ansd} / ${list.length} answered</small></button>`;
-      }).join('')}</div>`).join('')}
-    <nav>
-      <button class="secondary" onclick="backup()">Download backup</button>
-      <button class="secondary" onclick="restoreBackup()">Restore backup</button>
-      <button class="secondary" onclick="resetAll()">Reset all</button>
-      <button class="secondary" onclick="welcome()">Edit contact details</button>
-    </nav>
-  </article>`;
-  updateHud();
-  animateGauge();
-  window.scrollTo(0,0);
-}
-window.welcome = welcome;
-window.dashboard = dashboard;
-
-// ---------- module view ----------
-function moduleView(code){
-  view = {name:'module', code};
-  const m = window.MODULES[code];
-  const list = modScope(code);
-  const all = modQuestions(code);
-  const ansd = list.filter(q => window.answerStatus(q, state.answers) !== 'unanswered').length;
-  const flows = modFlows(code);
-  $('app').innerHTML = `
-  <article>
-    <div class="eyebrow">${esc(window.DOMAINS[m.domain])} · ${esc(m.name)}</div>
-    <div class="qhead"><h1>${esc(m.name)}</h1>${SECINFO[m.name] ? `<details class="minfo"><summary class="ibtn" aria-label="About this module" title="About this module"><i>i</i></summary><span class="ipop mopop"><small>MODULE BRIEF</small><p>${esc(SECINFO[m.name])}</p></span></details>` : ''}</div>
-    <p>${ansd} of ${list.length} applicable questions answered in this module${all.length !== list.length ? ` (${all.length - list.length} hidden as not applicable under current selections)` : ''}.</p>
-    <div class="bar"><div style="width:${list.length ? 100*ansd/list.length : 0}%"></div></div>
-    <nav>
-      <button onclick="show(${scopeList().findIndex(q => q.mod === code)})">${ansd ? 'Continue module →' : 'Begin module →'}</button>
-      <button class="secondary" onclick="dashboard()">Back to overview</button>
-    </nav>
-    ${flows.map(flowCard).join('')}
-  </article>`;
-  updateHud();
-  window.scrollTo(0,0);
-}
-window.moduleView = moduleView;
-
-function flowCard(f){
-  const st = state.workflows[f.mod + '|' + f.name] || {};
-  const status = st.status || '';
-  const badge = status === 'confirmed' ? ' <span class="tag ok">Confirmed</span>'
-    : status === 'modified' ? ' <span class="tag mod">Changes requested</span>'
-    : status === 'deferred' ? ' <span class="tag def">Deferred</span>' : '';
-  const rows = f.lanes.map((lane, li) => {
-    const chips = f.steps.filter(s => s[0] === li).map((s, i, arr) => {
-      const dec = s[2] === 1;
-      const exc = s[3] ? `<div class="excn">${esc(s[3])}</div>` : '';
-      return `<span class="chip${dec ? ' dec' : ''}" title="${dec ? 'Decision point' : ''}">${dec ? '◆ ' : ''}${esc(s[1])}${exc}</span><span class="arrow">→</span>`;
-    }).join('').replace(/<span class="arrow">→<\/span>$/, '');
-    return `<div class="lrow"><div class="lname">${esc(lane)}</div><div class="lsteps">${chips || '<span class="muted">-</span>'}</div></div>`;
-  }).join('');
-  return `
-  <section class="flowcard">
-    <h2>Proposed workflow: ${esc(f.name)}${badge}</h2>
-    <p class="muted">Our proposed business process for this module - for discussion. Confirm as proposed, request changes, or defer.</p>
-    <div class="lanes">${rows}</div>
-    ${st.note ? `<p class="note">Your note: ${esc(st.note)}</p>` : ''}
-    <nav>
-      <button class="secondary ${status==='confirmed'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','confirmed')">Confirm as proposed</button>
-      <button class="secondary ${status==='modified'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','modified')">Request changes</button>
-      <button class="secondary ${status==='deferred'?'sel':''}" onclick="flowSet('${f.mod}','${esc(f.name)}','deferred')">Defer decision</button>
-    </nav>
-  </section>`;
-}
-window.flowSet = function(mod, name, status){
-  const key = mod + '|' + name;
-  let note = '';
-  if(status === 'modified'){
-    note = prompt('Describe the changes you would like to this workflow:', (state.workflows[key]||{}).note || '') || '';
-    if(!note.trim()) return;
-  }
-  state.workflows[key] = {status, note, when:new Date().toISOString()};
-  persist();
-  moduleView(mod);
-};
-
-// ---------- question view ----------
-function show(i){
-  const l = scopeList();
-  if(i >= l.length) return review();
-  i = Math.max(0, i);
-  state.pos = i;
-  const q = l[i];
-  const a = state.answers[q.id] || {value:[], note:''};
-  const m = window.MODULES[q.mod];
-  const group = l.filter(x => x.mod === q.mod);
-  const gIdx = group.indexOf(q);
-  const opts = [...(q.o || []), ...(q.t === 'single' || q.t === 'multi' ? SPECIALS : [])];
-  const typeLabel = {single:'Select one option', multi:'Select all that apply', rank:'Click options in order of importance (click again to remove)', num:'Enter a number', priority:'Select the phase for each capability', text:'Share your thoughts'};
-  let body = '';
-  if(q.t === 'single' || q.t === 'multi' || q.t === 'priority'){
-    const po = q.t === 'priority' ? PRIORITY_OPTS : opts;
-    body = `<p class="muted">${q.t === 'priority' ? 'Choose the delivery phase.' : typeLabel[q.t] + '.'}</p>` +
-      po.map(o => `<label class="option"><input name="answer" type="${q.t==='multi'?'checkbox':'radio'}" value="${esc(o)}" ${a.value.includes(o)?'checked':''} ${isSpecial(o)?'data-sp="1"':''}><span>${esc(o)}</span></label>`).join('');
-  } else if(q.t === 'multi'){
-    body = '';
-  } else if(q.t === 'rank'){
-    body = `<p class="muted">${typeLabel[q.t]}.</p>` + (q.o||[]).map(o => {
-      const idx = a.value.indexOf(o);
-      return `<label class="option rank${idx >= 0 ? ' picked' : ''}" data-v="${esc(o)}"><span class="rbadge">${idx >= 0 ? idx+1 : ''}</span><span>${esc(o)}</span></label>`;
-    }).join('');
-  } else if(q.t === 'num'){
-    body = `<label>${q.unit ? 'Value (' + esc(q.unit) + ')' : 'Value'}<input id="numval" type="number" step="any" inputmode="decimal" value="${esc(a.value[0] ?? '')}"></label>`;
-  } else {
-    body = '';
-  }
-  const noteLabel = q.o && q.o.length ? 'Anything else you have in mind? (Optional)' : 'Your thoughts';
-  $('app').innerHTML = `
-  <article>
-    <div class="eyebrow">${esc(window.DOMAINS[m.domain])} · ${esc(m.name)} · ${q.id}${q.core ? ' · CORE' : ''}${q.sc ? ' · SCENARIO' : ''}</div>
-    <div class="bar"><div style="width:${100*group.filter(x => window.answerStatus(x, state.answers) !== 'unanswered').length/group.length}%"></div></div>
-    <div class="flowctx"><small>${gIdx+1} of ${group.length} in this module</small><span class="lamp${window.answerStatus(q, state.answers) !== 'unanswered' ? ' on' : ''}">${window.answerStatus(q, state.answers) !== 'unanswered' ? 'ANSWERED' : 'PENDING'}</span>
-    <select onchange="jumpTo(this.value)" aria-label="Jump to module question">
-      <option value="">Jump to question…</option>
-      ${group.map((x,xi) => `<option value="${x.id}">${xi+1}. ${esc(x.text.slice(0,60))}${window.answerStatus(x,state.answers)!=='unanswered'?' ✓':''}</option>`).join('')}
-    </select></div>
-    ${q.bg ? `<div class="note"><small>OUR UNDERSTANDING / CONTEXT</small><div>${esc(q.bg)}</div></div>` : ''}
-    ${q.sc ? `<div class="scenario"><small>BUSINESS SCENARIO</small></div>` : ''}
-    <div class="qhead">
-      <h1>${esc(q.text)}</h1>
-      ${HINTS[q.id] ? `<button class="ibtn" id="ibtn" type="button" onclick="toggleInfo()" aria-expanded="false" aria-controls="qinfo" aria-label="More information about this question" title="More information"><i>i</i></button>` : ''}
-    </div>
-    ${HINTS[q.id] ? `<div class="ipop" id="qinfo" hidden><small>MECHANIC&rsquo;S NOTE</small><p>${esc(HINTS[q.id])}</p><button class="btn-close" type="button" onclick="toggleInfo()">Got it &mdash; close</button></div>` : ''}
-    ${body}
-    <label>${noteLabel}<textarea id="note" rows="4" placeholder="Share your ideas in your own words…">${esc(a.note)}</textarea></label>
-    <small id="status"></small>
-    <nav>
-      <button class="secondary" onclick="show(${i-1})" ${i===0?'disabled':''}>← Previous</button>
-      <span class="spacer"></span>
-      <button class="secondary" onclick="show(${i+1})">Skip</button>
-      <button onclick="show(${i+1})">${i === l.length-1 ? 'Review' : 'Next question →'}</button>
-    </nav>
-    <nav>
-      <button class="secondary" onclick="dashboard()">Save & exit</button>
-      <button class="secondary" onclick="moduleView('${q.mod}')">Module overview</button>
-      <button class="secondary" onclick="resetAnswer()">Reset answer</button>
-      <button class="secondary" onclick="resetSection('${q.mod}')">Reset module</button>
-    </nav>
-    <span class="keys">Keys &middot; Alt+&larr; / Alt+&rarr; navigate &middot; Alt+I mechanic&rsquo;s note</span>
-  </article>`;
-  // wire inputs
-  const upd = () => {
-    let value;
-    if(q.t === 'num'){
-      value = [$('numval').value].filter(Boolean);
-    } else if(q.t === 'rank'){
-      const picked = [...document.querySelectorAll('.option.rank')].filter(el => el.classList.contains('picked'));
-      value = picked.length ? picked.map(el => el.dataset.v) : ((state.answers[q.id]||{}).value || []);
-    } else {
-      value = [...document.querySelectorAll('input[name=answer]:checked')].map(x => x.value);
-    }
-    state.answers[q.id] = {value, note: $('note').value};
-    persist();
-    // live cockpit feedback: indicator lamp + tachometer bar
-    const ok = window.answerStatus(q, state.answers) !== 'unanswered';
-    const lamp = document.querySelector('.flowctx .lamp');
-    if(lamp){ lamp.classList.toggle('on', ok); lamp.textContent = ok ? 'ANSWERED' : 'PENDING'; }
-    const fill = document.querySelector('article .bar div');
-    if(fill){ const done = group.filter(x => window.answerStatus(x, state.answers) !== 'unanswered').length;
-      fill.style.width = (group.length ? 100*done/group.length : 0) + '%'; }
-  };
-  document.querySelectorAll('input[name=answer]').forEach(x => {
-    x.onchange = () => {
-      if(x.dataset.sp && x.checked){
-        document.querySelectorAll('input[name=answer]').forEach(y => { if(y !== x) y.checked = false; });
-      } else if(x.checked){
-        document.querySelectorAll('input[name=answer][data-sp]').forEach(y => { y.checked = false; });
-      }
-      upd();
-    };
-  });
-  if(q.t === 'rank'){
-    document.querySelectorAll('.option.rank').forEach(el => {
-      el.onclick = (e) => {
-        e.preventDefault();
-        const v = el.dataset.v;
-        const cur = (state.answers[q.id] || {value:[]}).value;
-        const next = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
-        state.answers[q.id] = {value: next, note: $('note').value};
-        persist();
-        show(i);
-      };
-    });
-  }
-  if(q.t === 'num'){ $('numval').oninput = upd; }
-  $('note').oninput = upd;
-  const sEl = $('status'); if(sEl) sEl.textContent = lastSave ? 'Saved on this device' : 'Local saving unavailable - download a backup';
-  updateHud();
-  window.scrollTo(0,0);
-}
-window.show = show;
-window.jumpTo = id => { if(id) show(qIndex(id)); };
-function isSpecial(o){ return SPECIALS.includes(o); }
-
-// ---------- resets ----------
-window.resetAnswer = function(){
-  const q = scopeList()[state.pos];
-  if(!q) return;
-  if(!confirm('Clear the response to this question? This cannot be undone without a backup.')) return;
-  delete state.answers[q.id];
-  persist(); show(state.pos);
-};
-window.resetSection = function(mod){
-  if(!confirm('Clear all responses in this module? This cannot be undone without a backup.')) return;
-  modQuestions(mod).forEach(q => delete state.answers[q.id]);
-  persist(); show(state.pos);
-};
-window.resetAll = function(){
-  if(!confirm('Clear ALL responses and contact details? This cannot be undone without a backup.')) return;
-  replaceState(window.STORE.blank());
-  persist(); welcome();
-};
-
-// ---------- review ----------
-let reviewFilter = 'all';
-function review(){
-  view = {name:'review'};
-  const l = bank().filter(q => window.qActive(q, state.answers));
-  const all = bank();
-  const pr = prog();
-  const conflicts = window.detectConflicts(state.answers);
-  const filters = [
-    ['all','All'],['unanswered','Unanswered'],['deferred','Deferred'],['recommendation','Needs our recommendation'],
-    ['na','Not applicable'],['inactive','Inactive under selections'],['conflict','Conflict-related']
-  ];
-  const statusChip = {unanswered:'<span class="tag">Unanswered</span>',answered:'<span class="tag ok">Answered</span>',
-    recommendation:'<span class="tag rec">Recommendation needed</span>',deferred:'<span class="tag def">Deferred</span>',
-    na:'<span class="tag na">Not applicable</span>'};
-  const conflictIds = new Set(conflicts.flatMap(c => [c.clarify]));
-  const rows = l.filter(q => {
-    const st = window.answerStatus(q, state.answers);
-    if(reviewFilter === 'all') return true;
-    if(reviewFilter === 'unanswered') return st === 'unanswered';
-    if(reviewFilter === 'deferred') return st === 'deferred';
-    if(reviewFilter === 'recommendation') return st === 'recommendation';
-    if(reviewFilter === 'na') return st === 'na';
-    if(reviewFilter === 'inactive') return false;
-    if(reviewFilter === 'conflict') return conflictIds.has(q.id);
-    return true;
-  });
-  const inactiveRows = reviewFilter === 'inactive'
-    ? all.filter(q => !window.qActive(q, state.answers) && state.answers[q.id] && ((state.answers[q.id].value||[]).length || (state.answers[q.id].note||'').trim()))
-    : [];
-  $('app').innerHTML = `
-  <article>
-    <div class="eyebrow">Response review</div>
-    <h1>Your business discovery report</h1>
-    <div class="statgrid">
-      <div class="stat"><b>${pr.completionPct}%</b><small>Completion</small></div>
-      <div class="stat"><b>${pr.resolutionPct}%</b><small>Decision resolution</small></div>
-      <div class="stat"><b>${pr.unanswered}</b><small>Unanswered</small></div>
-      <div class="stat"><b>${pr.inactive}</b><small>Inactive answers</small></div>
-    </div>
-    ${conflicts.length ? `<div class="conflicts"><h2>Advisory - possible inconsistencies</h2>${conflicts.map(c => `
-      <div class="note warn"><b>${esc(c.name)}</b><br>${esc(c.msg)}<br><button class="secondary" onclick="jumpTo('${c.clarify}')">Review question ${esc(c.clarify)}</button></div>`).join('')}
-      <p class="muted">These checks are advisory only; your answers are never overridden.</p></div>` : ''}
-    <nav class="chips">${filters.map(([k,lab]) => `<button class="chipbtn ${reviewFilter===k?'sel':''}" onclick="setFilter('${k}')">${lab}</button>`).join('')}</nav>
-    <nav>
-      <button onclick="directPDF()">Download PDF report</button>
-      <button class="secondary" onclick="sharePDF()">Share PDF</button>
-      <button class="secondary" onclick="printReport()">Print / Unicode PDF</button>
-      <a class="button secondary" href="mailto:shanker001@gmail.com?subject=${encodeURIComponent('Automotive Marketplace - Business Discovery Response - ' + state.ref)}&body=${encodeURIComponent('Please find attached my discovery report.')}">Email responses</a>
-      <button class="secondary" onclick="backup()">Backup</button>
-    </nav>
-    <p class="note">Download the PDF and attach it to your email, or use Share PDF on supported devices. For non-English text use Print / Unicode PDF. No email is sent automatically.</p>
-    <h2>Workflows</h2>
-    <p class="muted">${Object.values(state.workflows).filter(w => w.status === 'confirmed').length} confirmed, ${Object.values(state.workflows).filter(w => w.status === 'modified').length} change requests, ${Object.values(state.workflows).filter(w => w.status === 'deferred').length} deferred, ${window.FLOWS.length - Object.keys(state.workflows).length} not yet reviewed.</p>
-    <h2>Responses</h2>
-    ${rows.map(q => {
-      const st = window.answerStatus(q, state.answers);
-      const a = state.answers[q.id];
-      const resp = st === 'unanswered' ? '<span class="muted">Not answered</span>'
-        : esc([(a.value||[]).join('; '), a.note].filter(Boolean).join(' — '));
-      return `<div class="review"><small>${esc(window.MODULES[q.mod].name)} · ${q.id}${q.sc ? ' · scenario' : ''}</small>${statusChip[st] || ''}<br><b>${esc(q.text)}</b><p>${resp}</p><button class="secondary" onclick="jumpTo('${q.id}')">Edit</button></div>`;
-    }).join('')}
-    ${inactiveRows.map(q => `<div class="review inactive"><small>${esc(window.MODULES[q.mod].name)} · ${q.id} · INACTIVE UNDER CURRENT SELECTIONS</small><br><b>${esc(q.text)}</b><p>${esc((state.answers[q.id].value||[]).join('; '))}</p><p class="muted">Retained and reactivates automatically if earlier answers change.</p></div>`).join('')}
-    ${!rows.length && !inactiveRows.length ? '<p class="muted">No questions in this filter.</p>' : ''}
-  </article>`;
-  updateHud();
-  window.scrollTo(0,0);
-}
-window.review = review;
-window.setFilter = f => { reviewFilter = f; review(); };
-
-// ---------- backup / restore ----------
-function download(blob, name){
-  const u = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = u; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 10000);
-}
-window.backup = () => download(new Blob([window.STORE.exportJSON(state)], {type:'application/json'}), 'automotive-discovery-backup-' + state.ref + '.json');
-window.restoreBackup = function(){
-  const f = document.createElement('input');
-  f.type = 'file'; f.accept = '.json';
-  f.onchange = async () => {
-    try{
-      const x = JSON.parse(await f.files[0].text());
-      const err = window.STORE.validateBackup(x);
-      if(err) throw Error(err);
-      if(confirm('Replace current responses with this backup?')){
-        replaceState(x);
-        state.pos = Number.isInteger(x.pos) ? x.pos : 0;
-        persist(); dashboard();
-      }
-    }catch(e){ alert('Invalid backup file: ' + e.message); }
-  };
-  f.click();
-};
-
-// ---------- mode toggle ----------
-window.setMode = function(m){
-  state.mode = m;
-  persist();
-  syncModeButtons();
-  dashboard();
-};
-function syncModeButtons(){
-  const c = $('modecore'), d = $('modedet');
-  if(c && d){ c.classList.toggle('sel', state.mode === 'core'); d.classList.toggle('sel', state.mode === 'detailed'); }
-}
-
-// ---------- boot ----------
-renderHeader();
-syncModeButtons();
-updateHud();
-if(state.person.name){ dashboard(); } else { welcome(); }
-})();
+/* ---------------- boot ---------------- */
+window.addEventListener("hashchange", render);
+applyI18n();
+buildCatNav();
+render();
+startTicker();
+window.addEventListener("load", () => {
+  setTimeout(() => { const sp = $("#splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 600); } }, 350);
+});
