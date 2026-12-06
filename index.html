@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=9">
-<link rel="stylesheet" href="styles-x.css?v=9">
+<link rel="stylesheet" href="styles-x.css?v=8">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -95,6 +95,10 @@
         </span>
         <span id="navWishLbl" data-i18n="nav_wishlist">Wishlist</span>
       </a>
+      <a href="#/account" class="nav-ico" id="navAccount" title="Account">
+        <svg viewBox="0 0 24 24" class="ic ic-20"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span id="navAccLbl">Sign in</span>
+      </a>
       <a href="#/cart" class="nav-ico nav-cart" title="Cart">
         <span class="badge-wrap">
           <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 5h2l2.2 10.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20.6 9H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg>
@@ -120,6 +124,9 @@
   <!-- category strip -->
   <div class="catnav-wrap"><div class="catnav" id="catNav"></div></div>
 </header>
+
+<!-- v5: platform announcement banner (populated by api.js when live) -->
+<div id="annBar" class="ann-bar" hidden></div>
 
 <main id="view" class="view" tabindex="-1"></main>
 
@@ -182,12 +189,13 @@
 </button>
 
 <script src="data.js?v=9"></script>
-<script src="core.js?v=9"></script>
-<script src="views.js?v=9"></script>
-<script src="views2.js?v=9"></script>
-<script src="views3.js?v=9"></script>
-    <script src="views4.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="guard.js?v=9"></script>
+<script src="core.js?v=8"></script>
+<script src="views.js?v=8"></script>
+<script src="views2.js?v=8"></script>
+<script src="views3.js?v=8"></script>
+    <script src="views4.js?v=2"></script>
+<script src="app.js?v=8"></script>
+<script src="guard.js?v=8"></script>
+<script src="account.js?v=1"></script>
 </body>
 </html>
