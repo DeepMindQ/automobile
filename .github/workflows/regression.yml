@@ -17,6 +17,8 @@ jobs:
           node-version: '22'
       - name: Storefront and catalogue
         run: node tests/storefront.cjs
+      - name: Expanded vehicle catalogue coverage
+        run: node tests/vehicle-coverage.cjs
       - name: BI calculations and native workbook
         run: node tests/bi.cjs
       - name: Order operations model

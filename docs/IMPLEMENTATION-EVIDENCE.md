@@ -36,3 +36,7 @@ Dealer pricing and inventory workspaces now derive listing price gaps, recorded 
 ## Vehicle selection visual resolver
 
 Explicit model-to-body-profile mapping, ten body styles with side/front/rear assets, neutral unknown-profile fallback, immediate make/model draft preview, class-adjusted navigation points and selected make/model/year/fuel identity across homepage, catalogue, product and Garage. Draft previews do not navigate using an unconfirmed vehicle. The assets are body-style references, not exact manufacturer drawings. Five new source/model checks and browser selection tests cover distinct profiles, fallback, full vehicle identity, preview, persistence and cross-page images. Extended catalogue unmapped models use a disclosed general fallback; exact per-model manufacturer imagery remains a separate data dependency.
+
+## Catalogue-wide profile audit and authenticity
+
+Added an automatic audit that decompresses the full catalogue in CI, reports all unresolved make/model combinations and checks every side/front/rear/chassis asset path. Garage switching synchronizes the selected vehicle and draft fields, including distinct saved variants. Removed fabricated verified-purchase reviews and fixed percentage distributions from the disconnected product page; local feedback is identified as local, not published. A connected reviews service is unchanged. Actual purchase verification remains outstanding.

@@ -63,7 +63,7 @@ const ACT = {
   "fd-watch": el=>fdToggleWatch(el.dataset.id),
   "fd-zoom": el=>fdZoom(el.dataset.id),
   "fd-spec-download": el=>fdSpecsDownload(el.dataset.id),
-  "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){S.veh=v;save();render();}},
+  "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){fdActivateVehicle(v);save();render();}},
   "fd-anatomy-view":el=>fdChangeAnatomy(el),
   "fd-car-system": el=>{const key=el.dataset.cat;go("#/search?cat="+encodeURIComponent(key)+(activeVeh()?"&fit=1":"&fit=0"));},
   "fd-clear-recent": ()=>{S.recentParts=[];save();render();},
@@ -395,8 +395,8 @@ const ACT = {
   },
 
   /* garage */
-  "veh-active": el => { S.veh = S.vehicles[+el.dataset.i] || null; save(); render(); toast("🚗 " + t("active_v") + ": " + vehLabel(S.veh)); },
-  "veh-shop": el => { S.veh = S.vehicles[+el.dataset.i] || S.veh; save(); },
+  "veh-active": el => { const v=S.vehicles[+el.dataset.i];if(!v)return;fdActivateVehicle(v);save();render();toast("🚗 " + t("active_v") + ": " + vehLabel(S.veh)); },
+  "veh-shop": el => { const v=S.vehicles[+el.dataset.i];if(v){fdActivateVehicle(v);save();} },
   "veh-rm":el=>{const v=S.vehicles[+el.dataset.i];if(!v)return;modal(`<h3>Remove vehicle?</h3><p>${esc(vehLabel(v))} will be removed from this device.</p><button class="btn btn-acc" data-action="fd-vehicle-remove" data-vid="${esc(v.id)}">Remove vehicle</button> <button class="btn btn-ghost" data-action="modal-close">Cancel</button>`,"modal-sm");},
 
   /* rfq */

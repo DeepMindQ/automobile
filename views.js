@@ -399,16 +399,7 @@ VIEWS.product = function (r) {
   const condOffers = p.conds.map(c => p.offers.filter(x => x.cond === c));
   const save = p.mrp > of.price ? Math.round((1 - of.price / p.mrp) * 100) : 0;
   // reviews
-  const myRevs = (S.reviews[p.id] || []);
-  const nSeed = Math.min(4, Math.max(2, Math.round(p.rc / 80)));
-  const revs = [];
-  for (let i = 0; i < nSeed; i++) {
-    const bucket = p.rating >= 4.5 ? (i % 4 === 3 ? "4" : "5") : p.rating >= 4 ? (i % 3 === 2 ? "3" : i % 3 === 1 ? "4" : "5") : "3";
-    const pool = DB.seeds.reviews[bucket];
-    revs.push({ n: DB.seeds.reviewers[(hashInt(p.id + i)) % DB.seeds.reviewers.length], r: +bucket, t: pool[hashInt(p.id + bucket + i) % pool.length] });
-  }
-  myRevs.forEach(x => revs.unshift(x));
-  const bars = [72, 20, 5, 2, 1];
+  const myRevs=(S.reviews[p.id]||[]),revs=myRevs.slice(),bars=[];
   const related = DB.parts.filter(x => x.cat === p.cat && x.id !== p.id && (!veh||fitsPart(x,veh))&&x.offers.some(o=>o.stock>0)).slice(0, 4);
   const fbt = related.slice(0, 2);
   const fbtTotal = of.price + fbt.reduce((a, x) => a + FDCommerce.offer(x,"").o.price, 0);
@@ -431,7 +422,7 @@ VIEWS.product = function (r) {
           <div class="pdt-nav">
             <button class="pdt on" data-action="pd-tab" data-tab="specs">${t("specs")}</button>
             <button class="pdt" data-action="pd-tab" data-tab="fit">${t("check_fit")}</button>
-            <button class="pdt" data-action="pd-tab" data-tab="reviews">${t("reviews_t")} (${p.rc})</button>
+            <button class="pdt" data-action="pd-tab" data-tab="reviews">${t("reviews_t")}${window.SH_API?.on?"":" ("+myRevs.length+" local)" }</button>
           </div>
           <div class="pdt-panel" id="pdPanel">
             ${pdSpecs(p)}
@@ -448,7 +439,7 @@ VIEWS.product = function (r) {
           <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-copy-reference" data-id="${esc(p.id)}">Copy OEM reference</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
           <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
-            <span class="pd-brand">${esc(p.brand)}</span> ${stars(p.rating)}<b>${p.rating}</b><a href="#/product/${p.id}" onclick="return false" class="pd-revlink">${p.rc} ${t("reviews_t").toLowerCase()}</a>
+            <span class="pd-brand">${esc(p.brand)}</span><span class="fd-offer-note">${window.SH_API?.on?"See customer reviews below":"Customer reviews require a connected purchase history"}</span>
             ${p.opts.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}
           </div>
         </div>
@@ -578,18 +569,13 @@ function pdFit(p, fit, veh) {
 function pdReviews(p, revs, bars) {
   if (window.SH_API && window.SH_API.on) return `<div class="pdt-pane" data-pane="reviews"><div id="pdSocial" class="pd-social"><div class="hint">${t("loading") || "Loading…"}</div></div></div>`;
   return `<div class="pdt-pane" data-pane="reviews">
-    <div class="rev-sum">
-      <div class="rev-big"><b>${p.rating}</b>${stars(p.rating)}<span>${p.rc} ${t("reviews_t").toLowerCase()}</span></div>
-      <div class="rev-bars">${bars.map((v, i) => `<div class="rb-row"><span>${5 - i}★</span><div class="rb-bar"><i style="width:${v}%"></i></div><em>${v}%</em></div>`).join("")}</div>
-    </div>
-    <div class="rev-list">
-      ${revs.map(x => `<div class="rev"><div class="rev-h"><span class="t-ava sm">${esc(x.n.split(" ").map(w => w[0]).slice(0, 2).join(""))}</span><b>${esc(x.n)}</b>${stars(x.r, 1)}<em>Verified purchase</em></div><p>${esc(x.t)}</p></div>`).join("")}
-    </div>
+    <p class="fd-offer-note">Verified purchase reviews are not available in this catalogue. Feedback saved on this device is not published or verified.</p>
+    <div class="rev-list">${revs.map(x=>`<div class="rev"><div class="rev-h"><b>Local feedback</b>${stars(x.r,1)}</div><p>${esc(x.t)}</p></div>`).join("")||"<p>No feedback saved on this device.</p>"}</div>
     <div class="rev-form">
       <b>${t("write_review")}</b>
       <div class="rf-stars" id="rfStars">${[1, 2, 3, 4, 5].map(i => `<button data-action="rf-star" data-v="${i}">★</button>`).join("")}</div>
       <textarea id="rfText" rows="2" placeholder="${t("rfq_note")}"></textarea>
-      <button class="btn btn-acc btn-sm" data-action="review-add" data-id="${p.id}">${t("rfq_send")}</button>
+      <button class="btn btn-acc btn-sm" data-action="review-add" data-id="${p.id}">Save local feedback</button>
     </div>
   </div>`;
 }
