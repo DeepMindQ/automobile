@@ -177,10 +177,10 @@ VIEWS.home = function () {
   </section>
 
   <section class="fd-service-strip wrap" aria-label="Shopping tools">
-    <a href="#/garage"><span class="fd-service-icon">01</span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
-    <a href="#/compare"><span class="fd-service-icon">02</span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>
-    <a href="#/orders"><span class="fd-service-icon">03</span><div><b>Order tracking</b><small>View orders and shipment updates</small></div><span>↗</span></a>
-    <a href="#/rfq"><span class="fd-service-icon">04</span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
+    <a href="#/garage"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14 5 7h14l2 7v5h-3v-2H6v2H3z M3 14h18 M7 14v1 M17 14v1"/></svg></span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
+    <a href="#/compare"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16 M15 3l5 4-5 4 M20 17H4 M9 13l-5 4 5 4"/></svg></span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>
+    <a href="#/orders"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h12v12H3z M15 9h4l3 4v4h-7 M6 19h1 M18 19h1"/></svg></span><div><b>Order tracking</b><small>View orders and shipment updates</small></div><span>↗</span></a>
+    <a href="#/rfq"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 9h8 M8 13h5 M8 17h8"/></svg></span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
   </section>
 
   <section class="wrap fd-category-section">
