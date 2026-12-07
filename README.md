@@ -94,3 +94,7 @@ The intelligence workspaces now support grouping compatible categorical columns,
 ### Offer-level search integrity and pagination
 
 Search constraints now apply to one eligible seller offer rather than mixing price, delivery and warranty across unrelated offers. Search cards, product links and cart actions retain that offer. Full catalogue uses 24-record pages with direct page selection and no fixed 2,400-record ceiling. Missing product images use an explicit unavailable state rather than a substitute photograph.
+
+### Signature automotive visual release
+
+Recomposed homepage with separate photographic feature panel, compact automotive system shortcuts, reordered buying sections, consistent product card identity and a high-contrast refurbished collection. Preserves ten Grade A products in five desktop columns. Product detail includes a delivered-price breakdown. Business report visual styling is strengthened. The browser workflow captures real page screenshots, not design mockups.

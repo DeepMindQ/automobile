@@ -35,8 +35,8 @@ function card(p, o) {
     <div class="pc-body">
       <div class="pc-cats">${`<span class="chip ${condCls(best.cond)}">${esc(condLabel(best.cond))}</span>`}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
       <a class="pc-name" href="${productUrl}">${esc(p.name)}</a>
-      <div class="pc-brand">${esc(p.brand)} · <span class="pc-oem">${esc(p.oem)}</span></div>
-      <div class="pc-rate"><span class="fd-part-ref">Compare ${p.offers.length} ${p.offers.length===1?"offer":"offers"}</span></div>
+      <div class="pc-brand">${esc(p.brand)}<span class="pc-oem">REF / ${esc(p.oem)}</span></div>
+      <div class="pc-rate"><span class="fd-part-ref">${p.offers.length} ${p.offers.length===1?"dealer offer":"dealer offers"} available in catalogue</span></div>
       <div class="pc-price">
         <b>${fmt(displayPrice)}</b>${p.mrp > displayPrice && !o.condition ? `<s>${fmt(p.mrp)}</s><em>${t("you_save")} ${fmt(p.mrp - displayPrice)}</em>` : ""}
       </div>
@@ -154,8 +154,8 @@ VIEWS.home = function () {
   const refurbs = FDCommerce.refurbished(DB.parts);
   const brands = Object.keys(DB.carDB);
   return `
-  <section class="hero fd-hero">
-    <div class="hero-bg" style="background-image:url('img/W1.jpg')"></div><div class="fd-road-grid" aria-hidden="true"></div>
+  <section class="hero fd-hero fd-signature-hero" id="fd-home-top">
+    <div class="hero-bg" aria-hidden="true"></div><div class="fd-road-grid" aria-hidden="true"></div>
     <div class="hero-in">
       <div class="hero-l">
         <span class="fd-kicker"><i></i> AUTOMOTIVE PARTS MARKETPLACE</span>
@@ -172,10 +172,9 @@ VIEWS.home = function () {
         </div>
         <div class="hero-chips"><span>Compare dealer offers</span><span>Condition &amp; warranty</span><span>Model-level fitment</span></div>
       </div>
-      <aside class="fd-hero-side" aria-label="Popular part searches">
-        <div class="fd-gauge" aria-hidden="true"><svg viewBox="0 0 220 128" fill="none"><path d="M20 108a90 90 0 0 1 180 0" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M20 108a90 90 0 0 1 180 0" stroke="#ff6b1a" stroke-width="4" stroke-dasharray="3 12"/><path d="M110 108 168 44" stroke="#ff6b1a" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="108" r="7" fill="#ff6b1a"/></svg></div>
-        <small>SHOP BY SYSTEM</small><h2>Built around<br>your vehicle.</h2>
-        <div class="fd-hero-links">${DB.cats.slice(0,4).map(c=>`<a href="#/search?cat=${esc(c.id)}"><span>${esc(catName(c.id))}</span><span aria-hidden="true">↗</span></a>`).join("")}</div>
+      <aside class="fd-signature-side" aria-label="Explore automotive systems">
+        <div class="fd-hero-photo"><img src="img/W1.jpg" alt="" fetchpriority="high" width="720" height="420"><div class="fd-photo-overlay"><span>FIXIT DRIVE / PARTS &amp; COMPONENTS</span><strong>Precision.<br>Performance.<br><em>Possibility.</em></strong></div></div>
+        <div class="fd-hero-system-panel"><div class="fd-hero-system-title"><b>Start with a system</b><a href="#/search">All parts →</a></div><div class="fd-hero-system-grid">${["engine","brakes","suspension","electrical"].map(key=>DB.cats.find(c=>c.id===key)).filter(Boolean).map(c=>`<a href="#/search?cat=${esc(c.id)}"><img src="img/${esc(c.img)}.jpg" alt="" loading="lazy"><span>${esc(catName(c.id))}</span><span aria-hidden="true">↗</span></a>`).join("")}</div></div>
       </aside>
     </div>
   </section>
@@ -188,9 +187,7 @@ VIEWS.home = function () {
   </section>
 
   ${fdGarageHome()}
-  ${fdCarExplorer()}
-  ${fdSystemDirectory()}
-  <section class="wrap fd-category-section">
+  <section class="wrap fd-category-section" id="fd-home-systems">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
     <div class="cat-grid fd-system-grid">
       ${DB.cats.map((c, i) => `<a class="cat-tile rv" href="#/search?cat=${c.id}" style="--d:${i * 40}ms">
@@ -200,9 +197,8 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  ${fdMaintenanceHome()}
-  ${fdBuyingTools()}
-  <section class="wrap fd-feature-band">
+  ${fdCarExplorer()}
+  <section class="wrap fd-feature-band" id="fd-home-collections">
     <div class="fd-editorial-grid">
       <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
       <a class="fd-editorial" href="#/search?cond=OES" style="--fd-photo:url('img/W4.jpg')"><div><small>ALTERNATIVE OPTIONS</small><h2>Explore OES parts</h2><span>Browse parts →</span></div></a>
@@ -210,7 +206,7 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  <section class="wrap">
+  <section class="wrap fd-home-products" id="fd-home-offers">
     ${sectionHead(t("gst_inc"), t("h_deals"), "#/search?sort=deal")}
     <div class="rail" id="dealsRail">
       ${deals.map((p, i) => card(p, { i })).join("")}
@@ -224,11 +220,11 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  <section class="refurb-band">
+  <section class="refurb-band fd-refurb-signature" id="fd-home-refurb">
     <div class="wrap">
       <div class="sec-head rv"><div><span class="sec-kick">${t("trust_chip_insp")}</span><h2>${t("h_refurb")}</h2></div>
         <a class="sec-link" href="#/search?cond=REFA">${t("view_all")}</a></div>
-      <p class="refurb-sub rv">${t("h_refurb_sub")}</p>
+      <p class="refurb-sub rv">${t("h_refurb_sub")}</p><div class="fd-refurb-intro"><span><b>Grade A</b> · Compare condition, warranty and inspection evidence</span><a href="#/search?cond=REFA&amp;stock=1">Browse available offers →</a></div>
       <div class="grade-grid">
         <div class="grade-card gA rv" style="--d:0ms"><span class="gbadge">A</span><b>${t("h_gradea")}</b><p>${t("h_gradea_d")}</p></div>
         <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p></div>
@@ -240,6 +236,9 @@ VIEWS.home = function () {
     </div>
   </section>
 
+  ${fdMaintenanceHome()}
+  ${fdBuyingTools()}
+  ${fdSystemDirectory()}
   <section class="wrap">
     ${sectionHead(t("footer_shop"), t("h_shopbrand"))}
     <div class="fd-brand-grid">${brands.map(b => `<button type="button" data-action="home-make" data-make="${esc(b)}">${esc(b)}<span aria-hidden="true">↗</span></button>`).join("")}</div>
@@ -469,13 +468,13 @@ VIEWS.product = function (r) {
           </div>
           ${p.side ? `<div class="pb-side">${t("side_lbl")}: <b>${esc(p.side)}</b> · ${t("colour_lbl")}: <b>${esc(p.colour || "—")}</b></div>` : p.colour ? `<div class="pb-side">${t("colour_lbl")}: <b>${esc(p.colour)}</b></div>` : ""}
 
-          <div class="fd-delivered"><span>Estimated delivered price · 1 unit</span><b>${fmt(delivered(of))}</b><small>At ${esc(S.pin)} · before coupon · sample checkout rules</small></div>
+          <div class="fd-delivered fd-price-breakdown"><span>Estimated delivered price · 1 unit</span><b>${fmt(delivered(of))}</b><div><span>Part price</span><strong>${fmt(of.price)}</strong></div><div><span>Estimated shipping</span><strong>${fmt(delivered(of)-of.price)}</strong></div><small>At ${esc(S.pin)} · before coupon · catalogue checkout rules</small></div>
           <div class="pb-rows">
             <div><span>${t("sold_by")}</span><a href="#/shop/${esc(of.seller)}" class="pb-seller">${esc(sl.name)}${sl.verified ? `<i class="vbadge" title="Verified">✓</i>` : ""} · ${stars(sl.rating, 1)} ${sl.rating}</a></div>
             <div><span>${t("delivered_by")}</span><b>${etaLabel(of.eta)} ${t("delivery_est")}</b></div>
             <div><span>${t("warranty_lbl")}</span><b>${esc(of.wty)}</b></div>
             <div><span>${t("returns_lbl")}</span><b>${of.cond === "OEM" || of.cond === "OES" ? t("ret_oem") : of.cond === "SAL" ? t("ret_sal") : t("ret_ref")}</b></div>
-            <div><span>${t("in_stock")}</span><b class="${of.stock <= 5 ? "txt-warn" : "txt-ok"}">${of.stock <= 5 ? t("low_stock") + " · " + of.stock : t("in_stock")}</b></div>
+            <div><span>${t("in_stock")}</span><b class="${of.stock <= 5 ? "txt-warn" : "txt-ok"}">${of.stock<=0?"Out of stock":of.stock <= 5 ? t("low_stock") + " · " + of.stock : t("in_stock")}</b></div>
           </div>
 
           ${fit === false ? `<div class="pb-block">${t("block_fit")}</div>` : ""}
