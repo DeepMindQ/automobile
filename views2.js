@@ -162,14 +162,14 @@ VIEWS.order = function (r) {
     ${confetti}
     <div class="ord-hero rv">
       <div class="oh-check">✓</div>
-      <div><h1>${stage >= 5 ? t("st5") : t("order_ok_t")}</h1>
-      <p>${t("order_ok_d")}</p></div>
+      <div><h1>${o.localOnly?"Local order recorded":stage >= 5 ? t("st5") : t("order_ok_t")}</h1>
+      <p>${o.localOnly?"Saved on this device. No payment or shipment initiated.":t("order_ok_d")}</p></div>
       <div class="oh-id"><span>${t("order_no")}</span><b>${o.id}</b><em>${o.date}</em></div>
     </div>
     <div class="ord-grid">
       <div class="ord-l">
         <div class="tl-card rv">
-          <h3>${t("timeline")}</h3>
+          <h3>${o.localOnly?"Local status timeline":t("timeline")}</h3>${o.localOnly?`<p class="fd-offer-note">Status stages are local simulations, not courier updates.</p>`:""}
           <ol class="tl">
             ${stages.map(([k, d], i) => `
             <li class="tl-step ${stage > i ? "done" : ""} ${stage === i + 1 ? "now" : ""}">
@@ -185,7 +185,7 @@ VIEWS.order = function (r) {
           ${o.items.map(it => { const p = partById(it.p); const sl = sellerById(it.seller); return `
           <div class="mini-item"><img src="img/${p.img}.jpg" alt="" loading="lazy"><div><span>${esc(p.name)}</span><em>×${it.q} · ${esc(condLabel(it.cond))} · ${esc(sl.name)}</em></div><b>${fmt(it.price * it.q)}</b></div>`; }).join("")}
           <div class="ord-acts">
-            <button class="btn btn-ghost btn-sm" data-action="invoice" data-id="${o.id}">🧾 ${t("invoice_dl")}</button>
+            <button class="btn btn-ghost btn-sm" data-action="invoice" data-id="${o.id}">🧾 ${o.localOnly?"Save order summary":t("invoice_dl")}</button>
             <button class="btn btn-ghost btn-sm" data-action="reorder" data-id="${o.id}">↺ ${t("reorder")}</button>
             ${stage < 3 ? `<button class="btn btn-ghost btn-sm" data-action="cancel-item" data-id="${o.id}">${t("cancel_ord")}</button>` : ""}
             ${stage === 5 ? `<button class="btn btn-ghost btn-sm" data-action="return-req" data-id="${o.id}">${t("ret_req")}</button>` : ""}
@@ -201,7 +201,7 @@ VIEWS.order = function (r) {
         </div>
         <div class="tl-card rv" style="--d:120ms">
           <h4>${t("pay_method")}</h4>
-          <p class="ord-pay">${{ upi: t("pm_upi"), card: t("pm_card"), nb: t("pm_nb") }[o.pay] || o.pay} · ${fmt(o.total)} ✓</p>
+          <p class="ord-pay">${{ upi: t("pm_upi"), card: t("pm_card"), nb: t("pm_nb") }[o.pay] || o.pay} · ${fmt(o.total)} ${o.localOnly?" · Not collected":""}</p>
           <p class="ord-note">${t("ret_window", "") || ""}${t("pol_lbl_window")}: ${o.items.some(it => it.cond === "OEM" || it.cond === "OES") ? t("pol_none") : "30 / 15 / 7 " + t("days")}</p>
         </div>
         <div class="tl-card help-card rv" style="--d:160ms">
@@ -221,13 +221,13 @@ VIEWS.orders = function () {
     <div class="ord-list">
     ${S.orders.map((o, i) => {
       const stage = orderStage(o);
-      const stageLbl = t(["st1", "st2", "st3", "st4", "st5"][stage - 1]);
+      const stageLbl = o.localOnly?"Local order":t(["st1", "st2", "st3", "st4", "st5"][stage - 1]);
       return `<a class="ord-row rv" href="#/order/${o.id}" style="--d:${i * 60}ms">
         <div class="or-l">
           <span class="or-id">${o.id}</span><em>${o.date}</em>
           <div class="or-thumbs">${o.items.slice(0, 4).map(it => { const p = partById(it.p); return p ? `<img src="img/${p.img}.jpg" alt="" loading="lazy">` : ""; }).join("")}</div>
         </div>
-        <div class="or-mid"><b>${esc(o.items[0] ? partById(o.items[0].p).name.slice(0, 40) : "")}${o.items.length > 1 ? ` +${o.items.length - 1}` : ""}</b>
+        <div class="or-mid"><b>${esc(o.items[0] ? (partById(o.items[0].p)?.name||o.items[0].p).slice(0, 40) : "")}${o.items.length > 1 ? ` +${o.items.length - 1}` : ""}</b>
           <div class="or-prog"><i style="width:${stage / 5 * 100}%"></i></div><small>${stageLbl}</small></div>
         <div class="or-r"><b>${fmt(o.total)}</b><span class="chip ${stage === 5 ? "c-oem" : "c-oes"}">${stageLbl}</span></div>
       </a>`;

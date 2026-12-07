@@ -60,3 +60,7 @@ The central merchandising selector reserves ten available Grade A cards, priorit
 ## Cart integrity and disconnected checkout protection
 
 Added accepted-price snapshots and acknowledgement for stale or legacy prices, 99-unit limit, minimum/expiry checks, bulky freight exclusion for free-shipping coupons, basic Indian PIN-format validation, address completeness, local order duplicate guard, and persisted subtotal/fee/discount breakdown. Removed unconnected card/UPI credential fields and inaccurate SMS message; local checkout remains explicitly non-transactional. U223/U231/U232/U238 receive further source evidence. Actual payment, courier serviceability and tax validation still require provider/backend integration. Six additional model checks target the implemented rules; CI acceptance pending at commit time.
+
+## Local order journey evidence gate
+
+Extended desktop/mobile browser coverage to add a Grade A item, cart, local verification, invalid PIN rejection, address entry, non-credential payment selection, local order confirmation and cart clearing. Order summaries no longer imply tax invoice or payment receipt; new local orders are explicitly identified in list and detail. Corrected invalid PIN and delayed OTP input edge cases. U240/U489/U490 receive targeted browser journey coverage, not end-to-end production acceptance.

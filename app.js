@@ -9,14 +9,9 @@ function downloadText(name, html) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function invoiceHTML(o) {
-  const rows = o.items.map(it => { const p = partById(it.p); const sl = sellerById(it.seller); return `<tr><td>${p.name}<br><small>${p.oem} · ${condLabel(it.cond)}</small></td><td>${it.q}</td><td>₹${it.price.toLocaleString("en-IN")}</td><td>₹${(it.price * it.q).toLocaleString("en-IN")}</td><td>${sl.name}</td></tr>`; }).join("");
-  return `<html><head><meta charset="utf-8"><title>Invoice ${o.id}</title>
-  <style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#111}h1{color:#0A1220}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}th{background:#f4f6fb}.tot{font-size:18px;font-weight:700;margin-top:12px}.note{color:#666;font-size:12px;margin-top:18px}</style></head><body>
-  <h1>Fixit Drive — Tax Invoice (demo)</h1>
-  <p>Invoice ${o.id} · ${o.date} · Payment: ${{upi:"UPI",card:"Card",nb:"Net banking"}[o.pay]||o.pay} ✓<br>Buyer: ${o.addr ? esc(o.addr.name) + " · " + esc(o.addr.city) + " " + esc(o.addr.pin) : "Guest"}${o.veh ? "<br>Vehicle reference: " + esc(o.veh) : ""}</p>
-  <table><tr><th>Item</th><th>Qty</th><th>Rate (incl. GST)</th><th>Amount</th><th>Seller</th></tr>${rows}</table>
-  <p class="tot">Total: ₹${o.total.toLocaleString("en-IN")} <small style="font-weight:400">(inclusive of all taxes)</small></p>
-  <p class="note">Pure marketplace — sellers own stock. Settlement released after return window. Payment receipt issued instantly. Demo document — not a legal invoice.</p></body></html>`;
+ const rows=o.items.map(it=>{const p=partById(it.p),sl=sellerById(it.seller);return `<tr><td>${esc(p?.name||it.p)}<br><small>${esc(p?.oem||"")} · ${esc(condLabel(it.cond))}</small></td><td>${esc(it.q)}</td><td>${fmt(it.price)}</td><td>${fmt(it.price*it.q)}</td><td>${esc(sl?.name||it.seller)}</td></tr>`;}).join("");
+ const breakdown=Number.isFinite(o.subtotal)?`<p>Parts subtotal: ${fmt(o.subtotal)}<br>Discount: ${fmt(o.discount||0)}<br>Delivery estimate: ${fmt((o.deliveryFee||0)+(o.remoteFee||0))}</p>`:"";
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Order summary ${esc(o.id)}</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#15283c}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}th{background:#f1f5fa}.note{padding:12px;background:#f1f5fa;color:#435d73}.tot{font-size:20px;font-weight:bold}</style></head><body><h1>Fixit Drive — Order summary</h1><p class="note">Local record only. Not a tax invoice, payment receipt or shipping confirmation.</p><p>Reference: ${esc(o.id)} · ${esc(o.date)}<br>Selected payment method: ${esc({upi:"UPI",card:"Card",nb:"Net banking"}[o.pay]||o.pay)} (not collected)<br>Buyer: ${o.addr?esc(o.addr.name)+" · "+esc(o.addr.city):"Guest"}${o.veh?"<br>Vehicle: "+esc(o.veh):""}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th><th>Dealer</th></tr></thead><tbody>${rows}</tbody></table>${breakdown}<p class="tot">Recorded total: ${fmt(o.total)}</p></body></html>`;
 }
 let CHAT_GREETED = false;
 function chatMsg(who, msg) {
@@ -322,7 +317,7 @@ const ACT = {
   },
   "otp-auto": () => { $("#coOtp").value = "4821"; ACT["otp-verify"](); },
   "otp-verify": () => {
-    const code = $("#coOtp").value.trim();
+    const input=$("#coOtp");if(!input||S.co.step!==1)return;const code=input.value.trim();
     if (S.co.otpSent && $("#coPhone")?.value.trim()===S.co.phone && code === DB.meta.otp) { S.co.otpOk = true; S.co.step = 2; save(); render(); window.scrollTo({ top: 0 }); toast("✅ " + t("verify") + " — +91 " + S.co.phone); }
     else { toast("✕ " + t("otp_bad"), "bad"); }
   },
@@ -354,7 +349,7 @@ const ACT = {
   },
   "invoice": el => {
     const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
-    downloadText("FixitDrive-Invoice-" + o.id + ".html", invoiceHTML(o));
+    downloadText("FixitDrive-Order-Summary-" + o.id + ".html", invoiceHTML(o));
     toast("🧾 " + t("invoice_dl"));
   },
   "reorder": el => {
@@ -625,7 +620,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "pinIn" || e.target.id === "adPin") {
     const z = pinZone(e.target.value);
     const m = e.target.id === "pinIn" ? $("#pinMsg2") : $("#pinMsg");
-    if (m && /^\d{6}$/.test(e.target.value)) { m.className = "pin-msg " + (z.remote ? "warn" : "ok"); m.textContent = z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city; }
+    if(m){m.className="pin-msg "+(!z||z.remote?"warn":"ok");m.textContent=!z?"Enter a valid six-digit PIN":z.remote?"Estimated remote surcharge: "+fmt(z.fee):"Estimated zone: "+z.city;}
   }
 });
 document.addEventListener("submit", e => {
