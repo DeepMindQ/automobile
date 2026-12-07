@@ -40,3 +40,7 @@ Explicit model-to-body-profile mapping, ten body styles with side/front/rear ass
 ## Catalogue-wide profile audit and authenticity
 
 Added an automatic audit that decompresses the full catalogue in CI, reports all unresolved make/model combinations and checks every side/front/rear/chassis asset path. Garage switching synchronizes the selected vehicle and draft fields, including distinct saved variants. Removed fabricated verified-purchase reviews and fixed percentage distributions from the disconnected product page; local feedback is identified as local, not published. A connected reviews service is unchanged. Actual purchase verification remains outstanding.
+
+## Full-catalogue body-profile mapping and EV reference
+
+CI audit at 55955ac exposed 116 unmapped names in the 305-model extended catalogue. This follow-up maps those exact catalogue names to approximate body styles (including sports coupe/roadster and estate/wagon), and adds an explicit zero-unmapped-model CI gate. The electric chassis reference uses battery/motor/power electronics, not a combustion drivetrain, when Electric fuel is selected. Reference visuals are not OEM-approved drawings and model classification is for visual navigation only. Sources checked for less obvious categories: https://www.citroen.in/models/c3.html ; https://www.hyundai.com/in/en/find-a-car/ioniq-5/highlights ; https://www.autocarindia.com/cars/mg/windsor/specifications . Full model/asset audit and browser acceptance must pass before closure.
