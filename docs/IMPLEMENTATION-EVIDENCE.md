@@ -48,3 +48,7 @@ CI audit at 55955ac exposed 116 unmapped names in the 305-model extended catalog
 ## Commercial functionality follow-up
 
 Price watches now use part + seller + condition as the identity, compare only that offer, support local target prices and identify legacy watches without seller identity as non-comparable. Bulk reference enquiries deduplicate normalized references, label ambiguity, and invalidate exports immediately on edits or rejected queries. No external alerts or actual dealer quote submissions are implied. Three additional regression checks cover offer identity and bulk validation. U186–U190 and U197–U199 receive further source coverage, with remote alerts/quotes still external dependencies.
+
+## Unified automotive homepage
+
+Removed the duplicate standalone Car Explorer and repetitive system shortcut panel. The hero now owns one vehicle canvas, four selectable perspectives, system catalogue counts and component navigation. Draft vehicle selection updates that single canvas without changing the active shopping vehicle until confirmation. Added regression and browser assertions for exactly one vehicle canvas across view switching and vehicle selection; retained existing Grade A grid checks. U001/U007/U014/U021/U022/U034/U035/U039/U040 receive additional source coverage; formal design acceptance remains subject to review.

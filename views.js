@@ -174,7 +174,6 @@ VIEWS.home = function () {
       </div>
       <aside class="fd-signature-side" aria-label="Explore automotive systems">
         ${fdVehicleHero()}
-        <div class="fd-hero-system-panel"><div class="fd-hero-system-title"><b>Start with a system</b><a href="#/search">All parts →</a></div><div class="fd-hero-system-grid">${["engine","brakes","suspension","electrical"].map(key=>DB.cats.find(c=>c.id===key)).filter(Boolean).map(c=>`<a href="#/search?cat=${esc(c.id)}"><img src="img/${esc(c.img)}.jpg" alt="" loading="lazy"><span>${esc(catName(c.id))}</span><span aria-hidden="true">↗</span></a>`).join("")}</div></div>
       </aside>
     </div>
   </section>
@@ -186,7 +185,6 @@ VIEWS.home = function () {
     <a href="#/rfq"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 9h8 M8 13h5 M8 17h8"/></svg></span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
   </section>
 
-  ${fdCarExplorer()}
   ${fdGarageHome()}
   <section class="wrap fd-category-section" id="fd-home-systems">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
