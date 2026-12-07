@@ -68,3 +68,7 @@ Extended desktop/mobile browser coverage to add a Grade A item, cart, local veri
 ## RVR-01A — model-family visual assets
 
 Added 18 curated model-family visual sets (54 side/front/rear SVGs), plus a generic right-hand-drive cabin reference. Distinct paint, glazing, body proportions, wheel stance, light treatment, trim and fascia are used. All assets are original, approximate non-OEM design references, not exact model-year images. The resolver preserves the twelve body-class fallback sets for the remainder of the catalogue. Asset coverage and distinct model-family references are regression-gated. U023/U024/U028/U037 receive additional source evidence; exact OEM imagery remains outstanding.
+
+## RVR-01B — expanded component discovery
+
+Five views: side (12), front (12), rear (10), combustion systems (15), cabin (12); electric systems replace the combustion list (12). Numeric markers have hover/focus labels and a scrollable numbered directory with catalogue counts. Each link includes category, optional component query, in-stock filter and confirmed vehicle filter. Draft previews remain non-navigable. The lists cover all 18 catalogue categories across combustion and EV contexts. Counts use actual loaded catalogue matching, not assumed component availability. Markers are conceptual, not fitment/installation instructions; some catalogue queries legitimately return zero results. Browser and source tests updated; formal acceptance depends on CI results.
