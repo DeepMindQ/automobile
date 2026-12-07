@@ -350,18 +350,18 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U344 | Admin catalogue BI | In-stock inventory count | Partial / verify |
 | U345 | Admin catalogue BI | Out-of-stock alert | Partial / verify |
 | U346 | Admin catalogue BI | Low-stock alert threshold | Partial / verify |
-| U347 | Admin catalogue BI | Catalogue coverage by vehicle | Blocked / external dependency |
-| U348 | Admin catalogue BI | Category coverage heatmap | Blocked / external dependency |
-| U349 | Admin catalogue BI | Missing OEM reference report | Blocked / external dependency |
-| U350 | Admin catalogue BI | Missing images report | Blocked / external dependency |
-| U351 | Admin catalogue BI | Missing fitment evidence report | Blocked / external dependency |
-| U352 | Admin catalogue BI | Duplicate reference report | Blocked / external dependency |
+| U347 | Admin catalogue BI | Catalogue coverage by vehicle | Partial / verify |
+| U348 | Admin catalogue BI | Category coverage heatmap | Partial / verify |
+| U349 | Admin catalogue BI | Missing OEM reference report | Partial / verify |
+| U350 | Admin catalogue BI | Missing images report | Partial / verify |
+| U351 | Admin catalogue BI | Missing fitment evidence report | Partial / verify |
+| U352 | Admin catalogue BI | Duplicate reference report | Partial / verify |
 | U353 | Admin catalogue BI | Part moderation status | Partial / verify |
-| U354 | Admin catalogue BI | Dealer catalogue overlap | Blocked / external dependency |
+| U354 | Admin catalogue BI | Dealer catalogue overlap | Partial / verify |
 | U355 | Admin catalogue BI | Inventory ageing ingestion | Blocked / external dependency |
 | U356 | Admin catalogue BI | Stock turnover calculation | Blocked / external dependency |
 | U357 | Admin catalogue BI | Unsuccessful search report | Blocked / external dependency |
-| U358 | Admin catalogue BI | Catalogue gap prioritisation | Blocked / external dependency |
+| U358 | Admin catalogue BI | Catalogue gap prioritisation | Partial / verify |
 | U359 | Admin catalogue BI | Inventory workbook | Source coverage / acceptance pending |
 | U360 | Admin catalogue BI | Catalogue KPI reconciliation | Partial / verify |
 | U361 | Admin customer BI | Customer count definition | Blocked / external dependency |
@@ -410,9 +410,9 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U404 | Dealer BI and pricing | Dealer margin source | Blocked / external dependency |
 | U405 | Dealer BI and pricing | Dealer fee breakdown | Partial / verify |
 | U406 | Dealer BI and pricing | Price-position grouping | Partial / verify |
-| U407 | Dealer BI and pricing | Comparable offer conditions | Blocked / external dependency |
+| U407 | Dealer BI and pricing | Comparable offer conditions | Partial / verify |
 | U408 | Dealer BI and pricing | Competitor price timestamp | Blocked / external dependency |
-| U409 | Dealer BI and pricing | Price gap distribution | Blocked / external dependency |
+| U409 | Dealer BI and pricing | Price gap distribution | Partial / verify |
 | U410 | Dealer BI and pricing | Offer stock value | Partial / verify |
 | U411 | Dealer BI and pricing | Fast-moving stock | Blocked / external dependency |
 | U412 | Dealer BI and pricing | Slow-moving stock | Blocked / external dependency |

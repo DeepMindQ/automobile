@@ -21,6 +21,8 @@ jobs:
         run: node tests/vehicle-coverage.cjs
       - name: BI calculations and native workbook
         run: node tests/bi.cjs
+      - name: Full catalogue intelligence reconciliation
+        run: node tests/catalogue-bi.cjs
       - name: Order operations model
         run: node tour/operations-test.cjs
       - name: Syntax checks
