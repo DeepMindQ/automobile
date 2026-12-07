@@ -74,3 +74,7 @@ Added local photo request preparation (no recognition or network transmission), 
 ### Expanded storefront assurance
 
 Added stock-aware and condition-aware search, delivered-price sorting, list/grid layout, responsive filters, saved search, offer filters, technical comparison differences, product sharing and printing, saved-for-later cart, checkout validation and stock-aware bundle/reorder operations. These are local catalogue features; payment, availability and fitment require server verification.
+
+### Intelligence studio
+
+Six dedicated admin and five dealer analytical workspaces are generated from the captured tables, with source-module navigation, grouped charts, data tables, and read-only status-based order boards. Native XLSX export creates a ZIP/Open XML workbook with formatted headers, frozen first rows, filters, numeric cells and a report-context sheet. No external BI library or licence required. Captured row totals are not treated as complete period totals. Operational mutations still require authenticated backend.
