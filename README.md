@@ -86,3 +86,7 @@ Added persistent mobile shopping navigation, modal focus management, reduced-mot
 ### Catalogue discovery and vehicle identity
 
 Added automotive component directory, category landing panels, contextual facet counts, manufacturer search, warranty duration filter, exact OEM relevance ranking, deterministic spelling suggestions, keyboard suggestions, owner-entered vehicle details, stable garage identity, confirmation before removal, local recent-search privacy and reference copying. No engine-level fitment or VIN resolution is inferred.
+
+### Interactive analytical exploration
+
+The intelligence workspaces now support grouping compatible categorical columns, chart-to-table group filtering, sum/average/count calculations, chart/table presentation, saved analysis configurations and an additional grouped-analysis worksheet in native Excel exports. Source data remains captured and read-only.
