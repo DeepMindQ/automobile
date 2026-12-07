@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" aria-labelledby="title desc">
+<title id="title">Fixit Drive automotive design illustration</title><desc id="desc">Original illustrative metallic graphite sports sedan in side profile, not a specific vehicle model.</desc>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d1e0e9"/><stop offset=".12" stop-color="#718c9f"/><stop offset=".38" stop-color="#31465b"/><stop offset=".55" stop-color="#667d8e"/><stop offset=".69" stop-color="#23384b"/><stop offset=".91" stop-color="#0b1826"/><stop offset="1" stop-color="#43586b"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#a3bac8"/><stop offset=".13" stop-color="#405c72"/><stop offset=".4" stop-color="#182f42"/><stop offset="1" stop-color="#091726"/></linearGradient>
+<linearGradient id="hood" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#8ba4b7"/><stop offset=".48" stop-color="#4d6578"/><stop offset="1" stop-color="#1f3446"/></linearGradient>
+<radialGradient id="tire"><stop offset=".55" stop-color="#303d49"/><stop offset=".82" stop-color="#111920"/><stop offset=".96" stop-color="#080f16"/><stop offset="1" stop-color="#384656"/></radialGradient>
+<radialGradient id="rim"><stop stop-color="#435568"/><stop offset=".65" stop-color="#223043"/><stop offset=".85" stop-color="#8c9dab"/><stop offset=".96" stop-color="#c3d0d7"/><stop offset="1" stop-color="#344456"/></radialGradient>
+<linearGradient id="spoke"><stop stop-color="#e0e7e9"/><stop offset=".45" stop-color="#899eaf"/><stop offset="1" stop-color="#3b5062"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+<g id="wheel"><circle r="79" fill="#0b121b"/><circle r="75" fill="url(#tire)" stroke="#394956" stroke-width="1.5"/><circle r="57" fill="url(#rim)" stroke="#98aab7" stroke-width="2"/><circle r="46" fill="#273749" stroke="#697e8e" stroke-width="1"/><path d="M25-31q18 13 12 34L25 8 16-23Z" fill="#ed7535"/><g fill="url(#spoke)" stroke="#b2c0cc" stroke-width=".5"><path id="s" d="m-7-8-6-46 10-2 12 47-3 8z"/><use href="#s" transform="rotate(36)"/><use href="#s" transform="rotate(72)"/><use href="#s" transform="rotate(108)"/><use href="#s" transform="rotate(144)"/><use href="#s" transform="rotate(180)"/><use href="#s" transform="rotate(216)"/><use href="#s" transform="rotate(252)"/><use href="#s" transform="rotate(288)"/><use href="#s" transform="rotate(324)"/></g><circle r="13" fill="#b8c6d0" stroke="#46596b" stroke-width="2"/><circle r="5" fill="#2c4053"/><g fill="#354556"><circle cy="-9" r="1.5"/><circle cx="9" r="1.5"/><circle cy="9" r="1.5"/><circle cx="-9" r="1.5"/></g></g>
+</defs>
+<ellipse cx="505" cy="364" rx="426" ry="24" fill="#02070b" opacity=".8" filter="url(#blur)"/>
+<path d="M57 281 63 236q4-19 23-28l74-22 101-31 82-61q37-27 100-31l107-4q74-1 135 34l95 60 92 17q54 10 75 46l13 34-3 47-20 16-52 7q-9-91-83-91-81 0-89 91H294q-8-91-83-91-81 0-88 91l-39-4-21-16z" fill="url(#body)" stroke="#9db1c0" stroke-width="2.2"/>
+<path d="M270 154 353 98q34-24 95-28l107-3q66 0 124 32l80 55-29 4-445 1z" fill="url(#glass)" stroke="#bdccd4" stroke-width="2"/>
+<path d="M286 151 360 104q26-18 69-22l65-4-9 75zM508 78l47-1q56 0 108 28l65 46-223 2z" fill="#203749" opacity=".74"/>
+<path d="m498 73-13 85 20 1 12-86" fill="#0c1b2a" stroke="#647c8f" stroke-width="1.2"/>
+<path d="m673 99 83 55 21 1-90-60z" fill="#7e94a2"/>
+<path d="M287 157 260 169 180 182 104 207 79 215 65 237 164 224 269 190 475 175 732 175 791 183 903 193 938 224 948 232 941 215 917 192 860 177 776 159z" fill="url(#hood)" opacity=".9"/>
+<path d="M77 240q168-49 331-53l290-2 194 14" stroke="#b6c8d2" stroke-width="2.2" opacity=".8" fill="none"/>
+<path d="M303 187 284 228 305 301h181l15-129M505 175l-8 126h192l30-65-15-62" stroke="#1a2d40" stroke-width="2" fill="none"/>
+<path d="M322 204h36m177-3h38" stroke="#aabcc8" stroke-width="5" stroke-linecap="round"/><path d="m319 205 39 0m177-3h39" stroke="#24394b" stroke-width="1.4"/>
+<path d="m294 168 12-15 28 2 10 9-10 13-32-1z" fill="#668195" stroke="#b9c9d1" stroke-width="1"/>
+<path d="M73 268 125 258l-5 38-39 5-12-9zM883 259l61-16 3 36-18 15-45 5z" fill="#0b1927"/>
+<path d="m73 234 58-14-12 13-44 11z" fill="#ff7154" stroke="#ffb08d" stroke-width="1.5"/><path d="m861 192 53 11 25 21-58-12-27-8z" fill="#eaf9ff" stroke="#b7e4f1" stroke-width="2"/>
+<path d="M871 203 925 216" stroke="#9ed8ee" stroke-width="3"/>
+<path d="M298 308h393l-9 12H306z" fill="#091521"/><path d="M303 307h384" stroke="#f18143" stroke-width="3" opacity=".9"/>
+<use href="#wheel" x="209" y="300"/><use href="#wheel" x="793" y="300"/>
+<path d="M130 284q11-70 79-70t82 70M715 284q11-70 78-70t82 70" stroke="#c0cdd5" opacity=".65" stroke-width="2" fill="none"/>
+<path d="M73 326h39m196 0h383m195 0h43" stroke="#536d83" stroke-width="2" opacity=".7"/>
+</svg>

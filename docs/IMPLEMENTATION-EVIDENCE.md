@@ -18,3 +18,7 @@ Source coverage is not final acceptance. The register separates partial and exte
 - `a31a35cdaf77bd7786f3d09643a6f5ed8ec036e3`: offer-level search integrity, 33/33 targeted storefront checks, complete 24-item pagination, explicit missing-image state.
 - `d3f2bde3ed22c43ac9252e3eb870afbf2bbb2913`: signature homepage composition, category ordering, visual product cards, high-contrast Grade A collection, item/shipping breakdown and executive BI visual styling.
 - Visual workflow compares the actual prior revision to the current release in Chromium at 1440 and 390 px. Artifacts contain before/after home and Grade A screenshots, category, product, admin and dealer screenshots and individual check outcomes. **No visual acceptance until CI passes and the actual screenshots are reviewed.**
+
+## Automotive identity follow-up
+
+Prior browser workflow 47764839901 completed successfully and produced artifact 16035293391. The follow-up replaces the generic photographic feature panel with an original editable SVG vehicle illustration and six direct component navigation links, moves the car explorer directly after shopping shortcuts, and retains the Grade A grid. Browser tests now include the hero image load and six navigation anchors. This is a generic vehicle illustration, not a model-specific engineering drawing or a photograph.
