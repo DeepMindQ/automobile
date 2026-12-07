@@ -253,6 +253,10 @@ function render() {
   document.dispatchEvent(new CustomEvent("view:rendered", { detail: r }));
 }
 function updateChrome() {
+  const vehicle=activeVeh(), label=$("#arVehicleLabel"), detail=$("#arVehicleDetail");
+  const words={en:["Select Your Vehicle","Find compatible parts","Change vehicle"],hi:["अपना वाहन चुनें","संगत पुर्जे खोजें","वाहन बदलें"],mr:["आपले वाहन निवडा","सुसंगत सुटे भाग शोधा","वाहन बदला"]}[S.lang]||["Select Your Vehicle","Find compatible parts","Change vehicle"];
+  if(label)label.textContent=vehicle?vehLabel(vehicle):words[0];
+  if(detail)detail.textContent=vehicle?[vehicle.fuel,words[2]].filter(Boolean).join(" · "):words[1];
   const cc = cartCount();
   const el = $("#cartCount"); if (el) { el.textContent = cc; el.hidden = cc === 0; }
   const wc = $("#wishCount"); if (wc) { wc.textContent = S.wish.length; wc.hidden = S.wish.length === 0; }
