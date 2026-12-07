@@ -10,16 +10,16 @@ function card(p, o) {
   o = o || {};
   const veh = activeVeh();
   const fit = veh ? fitsPart(p, veh) : null;
-  const picked = FDCommerce.offer(p,o.condition,o.seller);
+  const picked = o.pick || FDCommerce.offer(p,o.condition,o.seller);
   if(!picked)return "";
   const best = picked.o, oi = picked.i, displayPrice = best.price;
-  const productUrl = "#/product/" + encodeURIComponent(p.id) + ((o.condition||o.seller) ? "?" + new URLSearchParams({...(o.condition?{cond:o.condition}:{}),...(o.seller?{seller:o.seller}:{})}).toString() : "");
+  const productUrl = "#/product/" + encodeURIComponent(p.id) + "?" + new URLSearchParams({cond:best.cond,seller:best.seller}).toString();
   const deal = p.opts.deal || 0;
   const wished = S.wish.includes(p.id);
   const cmpd = S.cmp.includes(p.id);
   return `<article class="pcard rv ${o.cls || ""}" data-pid="${p.id}" style="--d:${(o.i % 8) * 60}ms">
     <a class="pc-img" href="${productUrl}" aria-label="${esc(p.name)}">
-      <img src="img/${p.img}.jpg" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/P03.jpg'">
+      <img src="img/${esc(p.img)}.jpg" alt="Representative catalogue image: ${esc(p.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="fd-card-no-image" hidden>Image unavailable</span>
       ${deal ? `<span class="pc-deal">-${deal}%</span>` : ""}
       ${p.opts.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}
       ${p.opts.new ? `<span class="pc-new">${t("new_badge")}</span>` : ""}
@@ -33,7 +33,7 @@ function card(p, o) {
       </button>
     </div>
     <div class="pc-body">
-      <div class="pc-cats">${o.condition ? `<span class="chip ${condCls(best.cond)}">${esc(condLabel(best.cond))}</span>` : condChips(p)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
+      <div class="pc-cats">${`<span class="chip ${condCls(best.cond)}">${esc(condLabel(best.cond))}</span>`}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
       <a class="pc-name" href="${productUrl}">${esc(p.name)}</a>
       <div class="pc-brand">${esc(p.brand)} · <span class="pc-oem">${esc(p.oem)}</span></div>
       <div class="pc-rate"><span class="fd-part-ref">Compare ${p.offers.length} ${p.offers.length===1?"offer":"offers"}</span></div>
@@ -47,7 +47,7 @@ function card(p, o) {
       </div>
       <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
       <div class="pc-row">
-        <span class="pc-offers">${o.condition ? esc(best.wty) : p.nOffers+" "+t("offers_from")}</span>
+        <span class="pc-offers">${esc(best.wty||"Warranty not specified")}</span>
         <button class="btn btn-cart" data-action="add-cart" data-id="${p.id}" data-oi="${oi}" ${best.stock<=0||fit===false?"disabled":""}>${t("add_cart")}</button>
       </div>
     </div>
@@ -298,12 +298,12 @@ VIEWS.search = function (r) {
   }
   const resEff = relaxed ? resAll : res;
   const perPage = 24;
-  const shown = Math.max(1,Math.min(100,Number.parseInt(p.pg||"1",10)||1))*perPage;
-  const list = resEff.list.slice(0, shown);
+  const page=FDCommerce.pageInfo(resEff.list.length,p.pg,perPage);
+  const list=resEff.list.slice(page.start,page.end);
   const facetBase=searchParts(o.q,{...o,cat:"",cond:"",brand:"",stock:"",min:"",max:"",veh,fitOnly:o.fitOnly}).list;const partBrands=Array.from(new Set(facetBase.map(x=>x.brand))).sort();const catCounts=new Map(),condCounts=new Map();for(const x of facetBase){catCounts.set(x.cat,(catCounts.get(x.cat)||0)+1);for(const c of new Set(x.offers.filter(o=>o.stock>0).map(o=>o.cond)))condCounts.set(c,(condCounts.get(c)||0)+1);}
   const anyFilter = o.cat || o.cond || o.brand || o.min || o.max || o.rating || o.wty || o.eta || o.deal || o.stock;
   function setParam(k, v) {
-    const np = Object.assign({}, p); delete np.pg;
+    const np = Object.assign({}, p); if(k!=="pg")delete np.pg;
     if (v === "" || v == null) delete np[k]; else np[k] = v;
     const qs = Object.entries(np).map(([a, b]) => `${a}=${encodeURIComponent(b)}`).join("&");
     go("#/search" + (qs ? "?" + qs : ""));
@@ -376,10 +376,10 @@ VIEWS.search = function (r) {
               ${veh && o.fitOnly ? `<button class="btn btn-ghost" data-action="fit-toggle">${t("only_fit_off")}</button>` : `<button class="btn btn-ghost" data-action="filter-clear">${t("clear_all")}</button>`}
             </div>
           </div>` : `
-          <div class="fd-result-count">Showing ${list.length.toLocaleString("en-IN")} of ${resEff.list.length.toLocaleString("en-IN")} matches</div><div class="pgrid pg-list ${p.layout==="list"?"fd-list-view":""}">
-            ${list.map((x, i) => card(x, { i, condition:o.cond })).join("")}
+          <div class="fd-result-count">Showing ${(page.start+1).toLocaleString("en-IN")}–${page.end.toLocaleString("en-IN")} of ${resEff.list.length.toLocaleString("en-IN")} matches</div><div class="pgrid pg-list ${p.layout==="list"?"fd-list-view":""}">
+            ${list.map((x, i) => card(x, { i, condition:o.cond,pick:resEff.picks.get(x.id) })).join("")}
           </div>
-          ${resEff.list.length > shown ? `<div class="load-more"><button class="btn btn-ghost" data-action="load-more">${t("load_more")} (${resEff.list.length - shown})</button></div>` : ""}`}
+          ${page.pages>1?`<nav class="fd-pagination" aria-label="Catalogue pages"><button class="btn btn-ghost" data-action="fd-page" data-page="${page.current-1}" ${page.current===1?"disabled":""}>← Previous</button><label>Page <input type="number" id="fd-page-number" min="1" max="${page.pages}" value="${page.current}" aria-label="Catalogue page number"> of ${page.pages}</label><button class="btn btn-ghost" data-action="fd-page-go">Go</button><button class="btn btn-acc" data-action="fd-page" data-page="${page.current+1}" ${page.current===page.pages?"disabled":""}>Next →</button></nav>`:""}`}
       </div>
     </div>
   </div>`;

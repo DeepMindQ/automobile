@@ -118,23 +118,10 @@ function searchParts(q, o) {
   if (nq) {
     list = list.filter(p => FDCommerce.match(p,q,catName(p.cat)));
   }
-  // condition filter
-  if (o.cond) list = list.filter(p => p.offers.some(x=>x.cond===o.cond));
-  if(o.stock==="1")list=list.filter(p=>p.offers.some(x=>x.stock>0&&(!o.cond||x.cond===o.cond)));
-  // category
-  if (o.cat) list = list.filter(p => p.cat === o.cat);
-  // part brand
-  if (o.brand) list = list.filter(p => p.brand === o.brand);
-  // price
-  const comparePrice=p=>FDCommerce.offer(p,o.cond)?.o.price??p.from;
-  if (o.min) list = list.filter(p => comparePrice(p) >= +o.min);
-  if (o.max) list = list.filter(p => comparePrice(p) <= +o.max);
-  // rating
-  if (o.rating) list = list.filter(p => p.rating >= +o.rating);
-  // warranty filter (Q383): has any offer with warranty ≥ 12 months wording
-  if(o.wty==="1"||o.wty==="0"){const duration=w=>{const m=String(w||"").match(/(\d+)\s*(year|month|day)/i);return m?Number(m[1])*(/year/i.test(m[2])?12:/day/i.test(m[2])?1/30:1):null;};list=list.filter(p=>p.offers.some(x=>{const d=duration(x.wty);return (!o.cond||x.cond===o.cond)&&d!==null&&(o.wty==="1"?d>=12:d<12);}));}
-  // delivery (Q183): min eta ≤ N
-  if (o.eta) list = list.filter(p => p.offers.some(x=>x.eta<=+o.eta&&(!o.cond||x.cond===o.cond)&&x.stock>0));
+  // Offer constraints must be satisfied by the SAME offer shown on the card.
+  const remote=!!pinZone(S.pin)?.remote, picks=new Map();
+  list=list.filter(p=>{if(o.cat&&p.cat!==o.cat)return false;if(o.brand&&p.brand!==o.brand)return false;if(o.rating&&p.rating<+o.rating)return false;const pick=FDCommerce.searchOffer(p,o,remote);if(!pick)return false;picks.set(p.id,pick);return true;});
+  const comparePrice=p=>picks.get(p.id).o.price;
   // discount
   if (o.deal) list = list.filter(p => p.opts.deal);
   // fitment: hide incompatible when vehicle selected (Q028)
@@ -147,8 +134,8 @@ function searchParts(q, o) {
     case "price_h": list.sort((a, b) => comparePrice(b) - comparePrice(a)); break;
     case "rating": list.sort((a, b) => b.rating - a.rating || b.rc - a.rc); break;
     case "new": list.sort((a, b) => (b.id > a.id ? 1 : -1)); break;
-    case "fast": {const eta=p=>Math.min(...p.offers.filter(x=>x.stock>0&&(!o.cond||x.cond===o.cond)).map(x=>x.eta));list.sort((a,b)=>eta(a)-eta(b));break;}
-    case "delivered": list.sort((a,b)=>FDCommerce.delivered(a,FDCommerce.offer(a,o.cond).o,!!pinZone(S.pin)?.remote)-FDCommerce.delivered(b,FDCommerce.offer(b,o.cond).o,!!pinZone(S.pin)?.remote));break;
+    case "fast": list.sort((a,b)=>Number(picks.get(b.id).o.stock>0)-Number(picks.get(a.id).o.stock>0)||picks.get(a.id).o.eta-picks.get(b.id).o.eta);break;
+    case "delivered": list.sort((a,b)=>FDCommerce.delivered(a,picks.get(a.id).o,remote)-FDCommerce.delivered(b,picks.get(b.id).o,remote));break;
     case "deal": list.sort((a, b) => (b.opts.deal || 0) - (a.opts.deal || 0)); break;
     default: // featured: sponsored first, then rating
       list.sort((a,b)=>FDCommerce.score(b,q,catName(b.cat))-FDCommerce.score(a,q,catName(a.cat))||Number(!!b.opts.sponsored)-Number(!!a.opts.sponsored)||b.rating-a.rating||a.id.localeCompare(b.id));
@@ -159,7 +146,7 @@ function searchParts(q, o) {
     const words=new Set();for(const p of DB.parts)for(const w of p.name.toLowerCase().split(/[\s—,\/]+/))if(w.length>3)words.add(w);
     if(nq.length<=40){const limit=nq.length>5?2:1;let best=limit+1;for(const w of [...words].sort()){const n=norm(w);if(Math.abs(n.length-nq.length)>limit)continue;const d=lev(nq,n);if(d<best){best=d;corrected=w;}}}
   }
-  return { list, corrected };
+  return { list, corrected, picks };
 }
 
 /* ---------------- cart ---------------- */

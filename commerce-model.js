@@ -7,11 +7,15 @@ const FDCommerce = (function model(){
  function vehicleKey(v){return [v.make,v.model,String(v.year||""),v.fuel||"",v.variant||""].map(x=>String(x||"").trim()).join("|");}
  function validateVehicle(v,carDB){const m=(carDB[v.make]||[]).find(x=>x.m===v.model);return !!m&&Number.isInteger(+v.year)&&+v.year>=m.y[0]&&+v.year<=m.y[1]&&m.f.includes(v.fuel)&&(!v.variant||m.v.includes(v.variant));}
  function offer(p,condition,seller){const options=(p?.offers||[]).map((o,i)=>({o,i})).filter(x=>(!condition||x.o.cond===condition)&&(!seller||x.o.seller===seller));return options.sort((a,b)=>Number(b.o.stock>0)-Number(a.o.stock>0)||a.o.price-b.o.price)[0]||null;}
+ function warrantyMonths(w){const m=String(w||"").match(/(\d+)\s*(year|month|day)/i);return m?Number(m[1])*(/year/i.test(m[2])?12:/day/i.test(m[2])?1/30:1):null;}
+ function eligibleOffers(p,filters={}){return (p?.offers||[]).map((o,i)=>({o,i})).filter(({o})=>{const w=warrantyMonths(o.wty);return (!filters.cond||o.cond===filters.cond)&&(!filters.seller||o.seller===filters.seller)&&(!(filters.stock==="1"||filters.eta)||o.stock>0)&&(!filters.eta||o.eta<=Number(filters.eta))&&(!filters.min||o.price>=Number(filters.min))&&(!filters.max||o.price<=Number(filters.max))&&(!(filters.wty==="1"||filters.wty==="0")||(w!==null&&(filters.wty==="1"?w>=12:w<12)));});}
+ function searchOffer(p,filters={},remote=false){const rows=eligibleOffers(p,filters);return rows.sort((a,b)=>Number(b.o.stock>0)-Number(a.o.stock>0)||(filters.sort==="fast"?a.o.eta-b.o.eta:filters.sort==="delivered"?delivered(p,a.o,remote)-delivered(p,b.o,remote):0)||a.o.price-b.o.price||a.i-b.i)[0]||null;}
+ function pageInfo(total,page,size=24){const pages=Math.max(1,Math.ceil(total/size)),current=Math.min(pages,Math.max(1,Number.parseInt(page,10)||1)),start=(current-1)*size;return {pages,current,start,end:Math.min(start+size,total)};}
  function delivered(p,o,remote){return o.price+(p.opts.bulky?499:o.price<499?79:0)+(remote?150:0);}
  function refurbished(parts){const ids=new Set();return parts.filter(p=>{if(ids.has(p.id)||!p.offers.some(o=>o.cond==="REFA"&&o.stock>0))return false;ids.add(p.id);return true;}).slice(0,10);}
  function recent(list,id){return [id,...(Array.isArray(list)?list:[]).filter(x=>x!==id)].slice(0,12);}
  function vehicleMatch(p,v){return !!v&&(p.fits.includes("*")||p.fits.includes(v.make+"|"+v.model));}
  function selectCategory(parts,v,cat){return parts.filter(p=>p.cat===cat&&(!v||vehicleMatch(p,v))&&p.offers.some(o=>o.stock>0));}
- return {match,score,vehicleKey,validateVehicle,offer,delivered,refurbished,recent,vehicleMatch,selectCategory};
+ return {match,score,vehicleKey,validateVehicle,offer,warrantyMonths,eligibleOffers,searchOffer,pageInfo,delivered,refurbished,recent,vehicleMatch,selectCategory};
 })();
 if(typeof module!=="undefined")module.exports=FDCommerce;

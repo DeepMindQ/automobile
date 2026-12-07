@@ -90,3 +90,7 @@ Added automotive component directory, category landing panels, contextual facet 
 ### Interactive analytical exploration
 
 The intelligence workspaces now support grouping compatible categorical columns, chart-to-table group filtering, sum/average/count calculations, chart/table presentation, saved analysis configurations and an additional grouped-analysis worksheet in native Excel exports. Source data remains captured and read-only.
+
+### Offer-level search integrity and pagination
+
+Search constraints now apply to one eligible seller offer rather than mixing price, delivery and warranty across unrelated offers. Search cards, product links and cart actions retain that offer. Full catalogue uses 24-record pages with direct page selection and no fixed 2,400-record ceiling. Missing product images use an explicit unavailable state rather than a substitute photograph.

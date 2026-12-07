@@ -208,7 +208,9 @@ const ACT = {
   "filter-rm": el => window.__setParam && window.__setParam(el.dataset.k, ""),
   "filter-clear": () => { const p = route().params; const keep = p.q ? "?q=" + encodeURIComponent(p.q) : ""; go("#/search" + keep); },
   "fit-toggle": () => { const p = route().params; window.__setParam && window.__setParam("fit", p.fit === "0" ? "1" : "0"); },
-  "load-more": () => { const p = route().params; window.__setParam && window.__setParam("pg", String((+p.pg || 1) + 1)); },
+  "load-more": () => { const p=route().params;window.__setParam?.("pg",String((+p.pg||1)+1)); },
+  "fd-page":el=>window.__setParam?.("pg",el.dataset.page),
+  "fd-page-go":()=>{const input=$("#fd-page-number"),n=Number(input?.value);if(!input||!Number.isInteger(n)||n<1||n>Number(input.max)){toast("Choose a valid page number.","bad");return;}window.__setParam?.("pg",String(n));},
   "price-go":()=>{const mn=$('[data-action="price-min"]').value,mx=$('[data-action="price-max"]').value;if((mn&&+mn<0)||(mx&&+mx<0)||(mn&&mx&&+mn>+mx)){toast("Enter a valid price range","bad");return;}const p=new URLSearchParams(location.hash.split("?")[1]||"");p.delete("pg");for(const [k,v] of [["min",mn],["max",mx]]){if(v)p.set(k,v);else p.delete(k);}go("#/search?"+p);},
   "rfq-quick": el => { S.rfqPre = { q: el.dataset.q || "" }; save(); go("#/rfq"); },
 
