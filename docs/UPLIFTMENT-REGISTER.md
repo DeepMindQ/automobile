@@ -9,19 +9,19 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U003 | Homepage | Homepage collection scheduling | Review / verify |
 | U004 | Homepage | Hero image responsive sources | Review / verify |
 | U005 | Homepage | Hero loading priority | Review / verify |
-| U006 | Homepage | Category merchandising rules | Review / verify |
+| U006 | Homepage | Category merchandising rules | Partial / verify |
 | U007 | Homepage | Saved-vehicle hero shortcut | Source coverage / acceptance pending |
 | U008 | Homepage | Garage-specific recommendations | Source coverage / acceptance pending |
-| U009 | Homepage | Recently viewed empty state | Review / verify |
-| U010 | Homepage | Popular search evidence | Review / verify |
+| U009 | Homepage | Recently viewed empty state | Partial / verify |
+| U010 | Homepage | Popular search evidence | Partial / verify |
 | U011 | Homepage | Search entry analytics | Review / verify |
 | U012 | Homepage | Editorial campaign landing links | Source coverage / acceptance pending |
-| U013 | Homepage | Condition education navigation | Review / verify |
+| U013 | Homepage | Condition education navigation | Partial / verify |
 | U014 | Homepage | Accessibility of car hotspots | Partial / verify |
 | U015 | Homepage | Homepage section configuration | Review / verify |
-| U016 | Homepage | Catalogue coverage disclosure | Review / verify |
-| U017 | Homepage | Local language homepage labels | Review / verify |
-| U018 | Homepage | Desktop visual alignment | Review / verify |
+| U016 | Homepage | Catalogue coverage disclosure | Partial / verify |
+| U017 | Homepage | Local language homepage labels | Partial / verify |
+| U018 | Homepage | Desktop visual alignment | Partial / verify |
 | U019 | Homepage | Tablet hero visual acceptance | Review / verify |
 | U020 | Homepage | Mobile first-screen performance | Review / verify |
 | U021 | Automotive explorer | Front and rear vehicle views | Review / verify |

@@ -54,6 +54,7 @@ function startTicker() {
   _tickTimer = setInterval(() => { _tickIdx = (_tickIdx + 1) % TICKER_KEYS.length; tickPromo(); }, 3800);
 }
 const ACT = {
+  "fd-home-jump":el=>{const target=document.getElementById(el.dataset.target);if(target&&route().name==="home"){target.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},
   "fd-quick": el=>fdQuickView(el.dataset.id,+el.dataset.oi),
   "fd-watch": el=>fdToggleWatch(el.dataset.id,el.dataset.seller,el.dataset.cond),
   "fd-watch-remove":el=>{delete (S.priceWatch||{})[el.dataset.key];save();render();},

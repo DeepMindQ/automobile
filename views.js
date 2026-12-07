@@ -148,7 +148,7 @@ function vehSelector(id) {
 /* ---------------- HOME ---------------- */
 VIEWS.home = function () {
   const {deals,featured,refurbs,personal}=FDCommerce.homeCollections(DB.parts,activeVeh());
-  const brands = Object.keys(DB.carDB);
+  const brands = Object.keys(DB.carDB),stats=FDCommerce.homeStats(DB.parts,activeVeh());
   return `
   <section class="hero fd-hero fd-signature-hero" id="fd-home-top">
     <div class="hero-bg" aria-hidden="true"></div><div class="fd-road-grid" aria-hidden="true"></div>
@@ -174,6 +174,7 @@ VIEWS.home = function () {
     </div>
   </section>
 
+  ${fdHomeCoverage(stats)}
   <section class="fd-service-strip wrap" aria-label="Shopping tools">
     <a href="#/garage"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14 5 7h14l2 7v5h-3v-2H6v2H3z M3 14h18 M7 14v1 M17 14v1"/></svg></span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
     <a href="#/compare"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16 M15 3l5 4-5 4 M20 17H4 M9 13l-5 4 5 4"/></svg></span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>
@@ -181,22 +182,17 @@ VIEWS.home = function () {
     <a href="#/rfq"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 9h8 M8 13h5 M8 17h8"/></svg></span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
   </section>
 
+  ${fdHomeJourney()}
   ${fdGarageHome(personal)}
-  <section class="wrap fd-category-section" id="fd-home-systems">
-    ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
-    <div class="cat-grid fd-system-grid">
-      ${DB.cats.map((c, i) => `<a class="cat-tile rv" href="#/search?cat=${c.id}${activeVeh()?"&amp;fit=1":""}" style="--d:${i * 40}ms">
-        <img src="img/${c.img}.jpg" alt="" loading="lazy" onerror="this.hidden=true">
-        <b>${esc(catName(c.id))}</b><span>${esc(c.note)}</span><i class="ct-go"></i>
-      </a>`).join("")}
-    </div>
-  </section>
+  ${fdRecentHome(new Set([...deals,...featured,...refurbs,...personal].map(p=>p.id)))}
+  ${fdSystemDirectory(stats)}
+  ${fdHomeConditions(stats)}
 
   <section class="wrap fd-feature-band" id="fd-home-collections">
     <div class="fd-editorial-grid">
-      <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
-      <a class="fd-editorial" href="#/search?cond=OES" style="--fd-photo:url('img/W4.jpg')"><div><small>ALTERNATIVE OPTIONS</small><h2>Explore OES parts</h2><span>Browse parts →</span></div></a>
-      <a class="fd-editorial" href="#/search?cond=REFA" style="--fd-photo:url('img/W5.jpg')"><div><small>CONDITION &amp; VALUE</small><h2>Refurbished parts</h2><span>Browse parts →</span></div></a>
+      <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM&amp;stock=1${activeVeh()?"&amp;fit=1":""}" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
+      <a class="fd-editorial" href="#/search?cond=OES&amp;stock=1${activeVeh()?"&amp;fit=1":""}" style="--fd-photo:url('img/W4.jpg')"><div><small>ALTERNATIVE OPTIONS</small><h2>Explore OES parts</h2><span>Browse parts →</span></div></a>
+      <a class="fd-editorial" href="#/search?cond=REFA&amp;stock=1${activeVeh()?"&amp;fit=1":""}" style="--fd-photo:url('img/W5.jpg')"><div><small>CONDITION &amp; VALUE</small><h2>Refurbished parts</h2><span>Browse parts →</span></div></a>
     </div>
   </section>
 
@@ -207,7 +203,7 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  <section class="wrap">
+  <section class="wrap" id="fd-home-featured">
     ${sectionHead("Catalogue selection", t("h_feat"), "#/search")}
     <div class="pgrid">
       ${featured.slice(0, 10).map((p, i) => card(p, { i })).join("")}
@@ -232,40 +228,13 @@ VIEWS.home = function () {
 
   ${fdMaintenanceHome()}
   ${fdBuyingTools()}
-  ${fdSystemDirectory()}
-  <section class="wrap">
+  <section class="wrap" id="fd-home-brands">
     ${sectionHead(t("footer_shop"), t("h_shopbrand"))}
     <div class="fd-brand-grid">${brands.map(b => `<button type="button" data-action="home-make" data-make="${esc(b)}">${esc(b)}<span aria-hidden="true">↗</span></button>`).join("")}</div>
   </section>
 
-  <section class="how-band">
-    <div class="wrap">
-      ${sectionHead("Fixit Drive", t("h_how"), "#/trust", t("view_all"))}
-      <div class="how-grid">
-        <div class="how-step rv"><span class="hs-n">1</span><img src="img/W2.jpg" alt="" loading="lazy"><b>${t("h_how1_t")}</b><p>${t("h_how1_d")}</p></div>
-        <div class="how-step rv" style="--d:100ms"><span class="hs-n">2</span><img src="img/W4.jpg" alt="" loading="lazy"><b>${t("h_how2_t")}</b><p>${t("h_how2_d")}</p></div>
-        <div class="how-step rv" style="--d:200ms"><span class="hs-n">3</span><img src="img/W5.jpg" alt="" loading="lazy"><b>${t("h_how3_t")}</b><p>${t("h_how3_d")}</p></div>
-      </div>
-    </div>
-  </section>
+  ${fdHomeAssurance()}
 
-  <section class="support-band">
-    <div class="wrap sb-in">
-      <div class="rv">
-        <h2>${t("h_support_t")}</h2>
-        <p>${t("h_support_d")}</p>
-        <a class="btn btn-ghost" href="#/support">${t("sp_title")}</a>
-      </div>
-      <div class="sb-cards rv" style="--d:120ms">
-        <a href="#/support"><b>${t("sp_phone")}</b><span>+91 98220 30002</span><small>Mon–Sat · 10:00–19:00</small></a>
-        <a href="#/support"><b>${t("sp_wa")}</b><span>+91 98220 30002</span><small>${t("wa_note")}</small></a>
-        <a href="#/support"><b>${t("sp_email")}</b><span>support@fixitdrive.in</span><small>${t("sp_sla")}</small></a>
-        <a href="#/support"><b>${t("sp_ticket")}</b><span>${t("sp_hours_v")}</span><small>${t("tk_sent")}</small></a>
-      </div>
-    </div>
-  </section>
-
-  ${fdRecentHome()}
   <section class="wrap fd-help-band">
     <div><h2>Can't find your part?</h2><p>Share your vehicle and part reference to explore replacement options.</p></div>
     <a class="btn btn-acc" href="#/rfq">${t("request_part")}</a>

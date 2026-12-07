@@ -80,3 +80,7 @@ Added Admin-linked full-catalogue analytics using the actual compressed public c
 ## Captured business date slicers and measure reconciliation
 
 Added explicit full-date field selection, inclusive date range, day/month/year grouping, period report, local saved view, and recorded-date worksheet exports in Admin and Dealer workspaces. Only unambiguous complete dates qualify; partial dates are excluded rather than inventing the year. Status distribution responds to search, group and date scope; numeric KPI respects selected sum/average/count. Eight date tests plus browser date-filter/saved-view journey added. U308/U310/U317/U318/U332/U397/U402 receive partial coverage, not full live historical BI acceptance.
+
+## Homepage commerce architecture
+
+Merged repeated category and directory sections into one 18-system expandable component grid with available-part counts and active-vehicle/stock-aware routes. Added four goal-based shopping journeys, section jump controls, scoped local recent searches, loaded catalogue KPIs, five condition education/availability cards, and a compact buying-assurance panel. Removed repeated generic how-to image tiles and unsupported contact details from homepage; support route remains. Recent products exclude main collection duplicates. New source and browser checks cover counts, navigation, directory uniqueness and filter links. U006/U009/U010/U013/U016/U017/U018 receive additional source coverage, not blanket completion. New localized headings are partial, not complete multilingual translation.
