@@ -52,3 +52,9 @@ cPanel/GoDaddy setup. This demo remains 100% static and works standalone.
 ## Investor experience update
 
 Homepage now centres on vehicle and OEM search. The former top ribbon has been removed; the order and role links remain under Investor walkthrough. Catalogue loading no longer rerenders an actively used screen. Product estimates use the existing single-item cart delivery rules (₹499 bulky, ₹79 below ₹499, ₹150 remote). Model-only matching is not dealer-confirmed fitment. The PHP/MySQL package is not in this branch; GitHub Pages is static. No dealer verification, production payments or backend deployment is implied.
+
+### Interactive order workspace (browser-only)
+
+`tour/operations.html` adds a shared sample order across buyer, Dealer A, Dealer B, finance, and admin. Order events, independent tracking, mirror return, partial refund, payout reconciliation and operational queues persist locally. It is separate from the real storefront cart and original captured portal pages, and cannot process actual money or shipments. Role selection is a demo switch, not authentication. Do not put real customer information in this workspace. Model test: `node tour/operations-test.cjs`.
+
+PHP/MySQL integration remains a separate acceptance gate: connect the actual developer backend and staging database, enforce server-side role permissions, transactions and idempotency, verify courier/payment sandbox, link the real cart and audit trail, and run end-to-end tests. No credentials or private dealer data belong in this public repository.
