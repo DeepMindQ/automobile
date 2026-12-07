@@ -49,6 +49,33 @@ const base="http://127.0.0.1:8080",before="http://127.0.0.1:8081";
    await page.locator("#fd-catalogue-input").waitFor({state:"visible"});
    assert.ok(await page.locator("#fd-catalogue-query").evaluate(e=>e.scrollWidth<=e.clientWidth+1),"Search overflow");
   });
+  if([320,768,1024,844].includes(width)){
+   await run("responsive "+width+" product and checkout",async()=>{
+    await open(page,base+"/","#fd-home-refurb");
+    await page.locator(".fd-refurb-grid .pc-name").first().click();
+    await page.locator(".fd-price-breakdown").waitFor({state:"visible"});
+    assert.ok(await page.locator(".fd-price-breakdown").evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+    await open(page,base+"/","#fd-home-refurb");
+    await page.locator("#fd-home-refurb [data-action=add-cart]:not([disabled])").first().click();
+    await open(page,base+"/#/cart",".cart-page");
+    await page.locator("[data-action=go-checkout]").click();
+    await page.locator("#coPhone").fill("9000000000");
+    await page.locator("[data-action=otp-send]").click();
+    await page.locator("[data-action=otp-auto]").click();
+    for(const [id,value] of [["adName","Responsive test"],["adAddr","Test address"],["adPin","411001"],["adCity","Pune"],["adState","Maharashtra"]])await page.locator("#"+id).fill(value);
+    await page.locator("[data-action=co-next]").click();
+    await page.locator("[data-action=place-order]").waitFor({state:"visible"});
+    assert.equal(await page.locator("#cardNo,#upiId").count(),0);
+    await capture(page,"responsive-"+width+"-checkout");
+   });
+   for(const [role,screen] of [["admin","bi-executive"],["dealer","bi-inventory"]]){
+    await run("responsive "+width+" "+role+" workspace",async()=>{
+     await open(page,base+"/tour/?role="+role+"#"+screen,".fd-bi-report");
+     assert.ok(await page.locator(".fd-bi-report").evaluate(e=>e.getBoundingClientRect().width<=innerWidth+2),"Report exceeds viewport");
+     await capture(page,"responsive-"+width+"-"+role);
+    });
+   }
+  }
   await ctx.close();
  }
  await browser.close();fs.writeFileSync("visual-evidence/results.json",JSON.stringify(results,null,2));for(const r of results)console.log((r.pass?"PASS ":"FAIL ")+r.name+(r.error?" "+r.error:""));if(results.some(r=>!r.pass))process.exitCode=1;
