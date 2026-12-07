@@ -104,3 +104,7 @@ Disconnected storefront now exposes an explicitly device-only account workspace,
 ## Persistent category menu
 
 The original 18 component categories remain in the primary sticky header. Replaced multi-row wrapping and clipping masks with one horizontally scrollable row, previous/next controls, keyboard Home/End/arrows, selected-category state, retained scroll position, and active-vehicle-aware links. Header height is measured to offset sticky desktop filters and content scrolling. Desktop/mobile browser tests cover scroll persistence, access to the last category and selected-state navigation. CI acceptance pending.
+
+### Local account browser failure correction
+
+Run 47779040051 passed 36 browser checks and failed the two new account address tests at record creation. The address form used a named input `id`, which can shadow the form's DOM id property and prevent the delegated submit handler from matching. Renamed the field to `recordId` and used explicit attribute lookup. Regression rerun required; not yet accepted.
