@@ -330,7 +330,7 @@ VIEWS.rfq = function () {
           <div><b>3</b><span>${t("rfq_sent_d")}</span></div>
         </div>
       </div>
-      <div class="rfq-r rv" style="--d:100ms">
+      <div class="rfq-r rv" style="--d:100ms"><p class="fd-offer-note">You can also <a href="#/part-assistant">prepare a photo-assisted part request</a>.</p>
         <label><span>${t("rfq_name")} *</span><input id="rqName" value="${esc(prefill.q || "")}" placeholder="Rear brake caliper, i20 2019"></label>
         <label><span>${t("rfq_oem")}</span><input id="rqOem" value="${esc(prefill.oem || "")}" placeholder="58520-BX0"></label>
         <label><span>${t("rfq_veh")} *</span><input id="rqVeh" value="${esc(activeVeh() ? vehLabel(activeVeh()) : "")}" placeholder="Hyundai i20 2019 Petrol"></label>

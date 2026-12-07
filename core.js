@@ -165,9 +165,10 @@ function searchParts(q, o) {
 function cartCount() { return S.cart.reduce((a, c) => a + c.q, 0); }
 function cartItem(pid, oi) { return S.cart.find(c => c.pid === pid && c.oi === oi); }
 function cartAdd(pid, oi, q) {
-  const p = partById(pid); if (!p) return false;
-  const it = cartItem(pid, oi);
-  if (it) it.q += (q || 1); else S.cart.push({ pid, oi, q: q || 1 });
+  const p = partById(pid),of=p?.offers[oi],qty=Number(q??1),v=activeVeh();
+  if(!of||!Number.isInteger(qty)||qty<1||(v&&fitsPart(p,v)===false))return false;
+  const it=cartItem(pid,oi);if((it?.q||0)+qty>of.stock)return false;
+  if(it)it.q+=qty;else S.cart.push({pid,oi,q:qty});
   save(); updateChrome(); return true;
 }
 function cartGroups() {

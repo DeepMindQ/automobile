@@ -10,10 +10,10 @@ function card(p, o) {
   o = o || {};
   const veh = activeVeh();
   const fit = veh ? fitsPart(p, veh) : null;
-  const picked = FDCommerce.offer(p,o.condition) || FDCommerce.offer(p,"");
+  const picked = FDCommerce.offer(p,o.condition,o.seller);
   if(!picked)return "";
   const best = picked.o, oi = picked.i, displayPrice = best.price;
-  const productUrl = "#/product/" + encodeURIComponent(p.id) + (o.condition ? "?cond=" + encodeURIComponent(o.condition) : "");
+  const productUrl = "#/product/" + encodeURIComponent(p.id) + ((o.condition||o.seller) ? "?" + new URLSearchParams({...(o.condition?{cond:o.condition}:{}),...(o.seller?{seller:o.seller}:{})}).toString() : "");
   const deal = p.opts.deal || 0;
   const wished = S.wish.includes(p.id);
   const cmpd = S.cmp.includes(p.id);
@@ -200,6 +200,7 @@ VIEWS.home = function () {
   </section>
 
   ${fdMaintenanceHome()}
+  ${fdBuyingTools()}
   <section class="wrap fd-feature-band">
     <div class="fd-editorial-grid">
       <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
@@ -387,9 +388,9 @@ VIEWS.product = function (r) {
   const veh = activeVeh();
   const fit = fitsPart(p, veh);
   // selected offer (persisted per product)
-  const requested = r.params?.cond ? FDCommerce.offer(p,r.params.cond) : null;
-  const sel = (S.pdSel && S.pdSel.pid === p.id && (!requested||p.offers[S.pdSel.oi]?.cond===r.params.cond)) ? S.pdSel.oi : (requested?.i ?? 0);
-  const of = p.offers[Math.min(sel, p.offers.length - 1)];
+  const requested = (r.params?.cond||r.params?.seller) ? FDCommerce.offer(p,r.params.cond,r.params.seller) : null;
+  const sel = (S.pdSel && S.pdSel.pid === p.id && (!requested||((!r.params.cond||p.offers[S.pdSel.oi]?.cond===r.params.cond)&&(!r.params.seller||p.offers[S.pdSel.oi]?.seller===r.params.seller)))) ? S.pdSel.oi : (requested?.i ?? 0);
+  const of = p.offers[Math.max(0,Math.min(sel, p.offers.length - 1))];
   const sl = sellerById(of.seller);
   const condOffers = p.conds.map(c => p.offers.filter(x => x.cond === c));
   const save = p.mrp > of.price ? Math.round((1 - of.price / p.mrp) * 100) : 0;

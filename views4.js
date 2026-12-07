@@ -36,7 +36,7 @@ VIEWS.shop = function (r) {
   <div class="wrap">
     <h1 class="pg-title rv">${t("shop_title")} <span class="pg-note">${t("shop_listings").replace("{n}", parts.length)}</span></h1>
     <div class="pgrid pg-grid">
-      ${parts.map((p, i) => card(p, { i })).join("") || `<p class="pg-note">${t("no_results_t")}</p>`}
+      ${parts.map((p, i) => card(p, { i,seller:sl.id })).join("") || `<p class="pg-note">${t("no_results_t")}</p>`}
     </div>
   </div>`;
 };

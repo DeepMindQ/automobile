@@ -199,18 +199,18 @@ const ACT = {
     const p = partById(el.dataset.id); if (!p) return;
     const veh = activeVeh();
     if (veh && fitsPart(p, veh) === false) { toast("🚫 " + t("block_fit").slice(0, 60) + "…", "bad"); return; }
-    const qEl = $("#pdQty"); const q = qEl ? +qEl.textContent : 1;
-    cartAdd(p.id, +el.dataset.oi || 0, q);
-    flyToCart(el); toast("🛒 " + p.name.slice(0, 26) + "…" + " × " + q);
+    const qEl = el.closest(".pd-buybox") ? $("#pdQty") : null; const q = qEl ? +qEl.textContent : 1;
+    if(!cartAdd(p.id,+el.dataset.oi||0,q)){toast("This offer has insufficient stock or is unavailable.","bad");return false;}
+    flyToCart(el); toast("🛒 " + p.name.slice(0, 26) + "…" + " × " + q); return true;
   },
-  "buy-now": el => { ACT["add-cart"](el); go("#/checkout"); },
+  "buy-now": el => { if(ACT["add-cart"](el))go("#/checkout"); },
   "qty-local": el => { const q = $("#pdQty"); let v = +q.textContent + +el.dataset.d; v = Math.max(1, Math.min(9, v)); q.textContent = v; },
   "offer-cond": el => {
     const p = partById(el.dataset.id);
-    const i = p.offers.findIndex(o => o.cond === el.dataset.cond);
-    S.pdSel = { pid: p.id, oi: Math.max(0, i) }; save(); render();
+    const picked=FDCommerce.offer(p,el.dataset.cond);if(!picked)return;
+    S.pdSel={pid:p.id,oi:picked.i};history.replaceState(null,"","#/product/"+encodeURIComponent(p.id));save();render();
   },
-  "offer-sel": el => { S.pdSel = { pid: route().id, oi: +el.dataset.i }; save(); render(); },
+  "offer-sel": el => { const id=route().id,p=partById(id),i=+el.dataset.i;if(!p?.offers[i])return;S.pdSel={pid:id,oi:i};history.replaceState(null,"","#/product/"+encodeURIComponent(id));save();render(); },
   "pd-tab": el => {
     $$(".pdt").forEach(b => b.classList.toggle("on", b === el));
     $$(".pdt-pane").forEach(pn => pn.classList.toggle("on", pn.dataset.pane === el.dataset.tab));
@@ -634,7 +634,7 @@ document.addEventListener("input", e => {
     const q = e.target.value.trim().toLowerCase();
     const box = $("#searchSug");
     if (!q || q.length < 2) { box.hidden = true; return; }
-    const hits = DB.parts.filter(p => p.name.toLowerCase().includes(q) || p.oem.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)).slice(0, 6);
+    const hits = searchParts(q,{veh:activeVeh(),fitOnly:!!activeVeh()}).list.slice(0,6);
     box.innerHTML = hits.length ? hits.map(p => `<a href="#/product/${p.id}"><img src="img/${p.img}.jpg" alt=""><span>${esc(p.name)}</span><em>${fmt(p.from)}</em></a>`).join("")
       : `<div class="sug-none">${t("no_results_t")} — <a href="#/rfq">${t("request_part")}</a></div>`;
     box.hidden = false;

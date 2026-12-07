@@ -66,3 +66,7 @@ The storefront includes automotive system navigation, category/editorial collect
 ### Commerce enrichment
 
 Ten distinct in-stock Grade A products are selected (five columns on wide screens). Condition-scoped cards preserve the selected offer index and price. Added vehicle system explorer, active-garage recommendations, maintenance category planner, local price watch and recent history, quick view, larger image and specification download, reference alias search and technical comparison. Catalogue model match does not imply engine-level compatibility. The planner uses category browsing rather than invented service intervals. Browser-local features are not backend notifications or live dealer integrations.
+
+### Additional buying and reporting tools
+
+Added local photo request preparation (no recognition or network transmission), a service-kit selector with stock and model-match checks, one-column reference CSV lookup, dealer-scoped product cards, filtered numeric reporting, report focus mode and local saved report views. The sample order/price information is not live. Server-side messaging, authenticated data and dealer workflows still need the production backend.
