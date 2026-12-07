@@ -12,3 +12,9 @@ Source baseline: `6a6f44d8c4cb62761efddba0a6506dc4414a87cd`.
 ## Status calibration
 
 Source coverage is not final acceptance. The register separates partial and external-dependency rows from source-covered rows. Payment gateway integration, authenticated operations, real inventory/financial data, supplier evidence, production infrastructure, and production tests cannot be treated as delivered by the static frontend. The classifications are a preliminary scope review; individual source/test mapping must be checked before acceptance.
+
+## Visual release and proof gate
+
+- `a31a35cdaf77bd7786f3d09643a6f5ed8ec036e3`: offer-level search integrity, 33/33 targeted storefront checks, complete 24-item pagination, explicit missing-image state.
+- `d3f2bde3ed22c43ac9252e3eb870afbf2bbb2913`: signature homepage composition, category ordering, visual product cards, high-contrast Grade A collection, item/shipping breakdown and executive BI visual styling.
+- Visual workflow compares the actual prior revision to the current release in Chromium at 1440 and 390 px. Artifacts contain before/after home and Grade A screenshots, category, product, admin and dealer screenshots and individual check outcomes. **No visual acceptance until CI passes and the actual screenshots are reviewed.**
