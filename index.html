@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0A1220">
-<title>Fixit Drive | Automotive Parts Marketplace</title>
-<meta name="description" content="Find automotive spare parts by vehicle, part name or OEM reference. Compare dealer offers, part condition, delivery estimates and warranty information on Fixit Drive.">
-<meta property="og:title" content="Fixit Drive — Car Parts Marketplace">
+<meta name="theme-color" content="#151719">
+<title>Autorockz | Automotive Parts Marketplace</title>
+<meta name="description" content="Find automotive spare parts by vehicle, part name or OEM reference. Compare dealer offers, part condition, delivery estimates and warranty information on Autorockz.">
+<meta property="og:title" content="Autorockz — Car Parts Marketplace">
 <meta property="og:description" content="Find the right part for your car. Compare automotive parts and dealer offers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1220'/%3E%3Cpath d='M6.5 18.5a9.5 9.5 0 0 1 19 0' fill='none' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23FF6B1A'/%3E%3Cpath d='M16 22v5.5' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,13 +16,12 @@
 <link rel="stylesheet" href="styles-x.css?v=8">
 <link rel="stylesheet" href="experience.css?v=5">
 <link rel="stylesheet" href="commerce-plus.css?v=6">
-<link rel="stylesheet" href="signature.css?v=18">
+<link rel="stylesheet" href="signature.css?v=19">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-in">
-    <svg class="splash-mark" viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-    <span class="splash-name">FIXIT<b>DRIVE</b></span>
+    <div class="ar-splash-logo"><img src="img/autorockz-header.png" width="280" height="93" alt="Autorockz"></div>
     <span class="splash-bar"><i></i></span>
   </div>
 </div>
@@ -34,13 +33,13 @@
     <div class="utop-l">
       <div class="utop-ticker" id="utopTicker">
         <svg viewBox="0 0 24 24" class="ic ic-14 tick-ic" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="currentColor"/></svg>
-        <span class="utop-promise" id="utopPromo">Guaranteed fitment or full refund</span>
+        <span class="utop-promise" id="utopPromo">Right Parts. Right Price. Rock On.</span>
       </div>
     </div>
     <div class="utop-r">
       <a href="#/support" data-i18n="top_support">Support</a>
       <a href="#/orders" data-i18n="top_track">Track order</a>
-      <a href="tour/?role=dealer" class="utop-sell" data-i18n="top_sell">Sell on Fixit Drive</a>
+      <a href="tour/?role=dealer" class="utop-sell">Sell on Autorockz</a>
       <span class="utop-div"></span>
       <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
         <button data-action="set-lang" data-lang="en" class="on">EN</button><i></i>
@@ -54,12 +53,8 @@
 <!-- main header -->
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#/home" aria-label="Fixit Drive home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-      </span>
-      <span class="brand-txt">FIXIT<b>DRIVE</b><small data-i18n="brand_short">Trusted parts marketplace</small></span>
-    </a>
+    <a class="brand ar-brand" href="#/home" aria-label="Autorockz home"><img src="img/autorockz-header.png" class="ar-logo" alt="Autorockz — Right Parts. Right Price. Rock On." width="280" height="93" fetchpriority="high"></a>
+    <div class="ar-header-note" aria-hidden="true"><span>AUTOMOTIVE PARTS MARKETPLACE</span><b>Find. Compare. Drive.</b></div>
 
     <nav class="topnav" aria-label="Primary">
       <button class="loc-chip" id="locChip" data-action="pin-modal" title="Delivery location">
@@ -71,7 +66,7 @@
         <span id="navGarageLbl" data-i18n="nav_garage">My Garage</span>
       </a>
       <a href="#/orders" class="nav-ico" title="Orders">
-        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M6 2h12v6a6 6 0 0 1-12 0V2Zm0 4H3a3 3 0 0 0 3 4m12-4h3a3 3 0 0 1-3 4M10 14h4v3h-4z M8 17h8v4H8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" class="ic ic-20"><path d="M4 7h16v14H4z M3 7l3-4h12l3 4 M9 7v4h6V7 M8 16h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
         <span id="navOrdersLbl" data-i18n="nav_orders">Orders</span>
       </a>
       <a href="#/wishlist" class="nav-ico" id="navWish" title="Wishlist">
@@ -163,7 +158,7 @@
 </button>
 
 <script src="data.js?v=10"></script>
-<script src="core.js?v=21"></script>
+<script src="core.js?v=22"></script>
 <script src="commerce-model.js?v=10"></script>
 <script src="vehicle-profiles.js?v=3"></script>
 <script src="commerce-plus.js?v=21"></script>
@@ -175,7 +170,7 @@
 <script src="views2.js?v=20"></script>
 <script src="views3.js?v=9"></script>
     <script src="views4.js?v=4"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script src="guard.js?v=8"></script>
 <script src="account.js?v=6"></script>
 <script src="investor-v9.js?v=13"></script>

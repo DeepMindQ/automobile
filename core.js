@@ -241,7 +241,7 @@ function render() {
   const view = $("#view");
   const fn = VIEWS[r.name] || VIEWS.home;
   view.innerHTML = fn(r);
-  const pageTitle=r.name==="product"?partById(r.id)?.name:r.name==="home"?"Automotive Parts Marketplace":r.name==="search"?(r.params.q||catName(r.params.cat||"")||"Catalogue"):r.name.replace(/-/g," ");document.title="Fixit Drive | "+(pageTitle||"Automotive Parts Marketplace");
+  const pageTitle=r.name==="product"?partById(r.id)?.name:r.name==="home"?"Automotive Parts Marketplace":r.name==="search"?(r.params.q||catName(r.params.cat||"")||"Catalogue"):r.name.replace(/-/g," ");document.title="Autorockz | "+(pageTitle||"Automotive Parts Marketplace");
   view.classList.remove("page-in"); void view.offsetWidth; view.classList.add("page-in");
   updateChrome(); applyI18n();
   revealInit(); countUpInit(); startTickers();

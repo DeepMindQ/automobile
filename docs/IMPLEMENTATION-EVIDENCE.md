@@ -124,3 +124,7 @@ Implemented dedicated oil, air, cabin and additional filter positions, selectabl
 ### Simplified top row
 
 Removed the top header search field by request. Homepage hero search remains, and an in-page catalogue query field preserves category/filter parameters for continued search. Top-row brand and navigation realigned. The eighteen-category grid is unchanged. Added desktop/mobile acceptance checks.
+
+### Autorockz header branding
+
+User-supplied Autorockz road/gear logo integrated as a web-sized transparent PNG (280 × 93, original aspect ratio). Git blob checksum verified against the optimized source asset. Reworked utility bar, logo placement, header actions, cart emphasis, category tile styling and responsive spacing. Preserved fixed nine-by-two desktop grid, no header search, actual catalogue navigation and account controls. Removed rotating unsupported marketing guarantees from utility strip. Header and page title use Autorockz; repository name, internal compatibility identifiers and other application copy remain unchanged. Added branded asset and geometry browser checks.

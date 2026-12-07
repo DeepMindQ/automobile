@@ -34,25 +34,7 @@ function botReply(q) {
 
 /* ---------------- actions ---------------- */
 /* utility-bar promo ticker (rotates trilingual marketplace promises) */
-const TICKER_KEYS = ["top_p1", "top_p2", "top_p3", "top_p4"];
-let _tickIdx = 0, _tickTimer = null;
-function tickPromo() {
-  const el = document.getElementById("utopPromo");
-  if (!el) return;
-  el.classList.remove("tick-in"); void el.offsetWidth; /* restart animation */
-  el.textContent = t(TICKER_KEYS[_tickIdx % TICKER_KEYS.length]);
-  el.classList.add("tick-in");
-}
-function startTicker() {
-  if (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const el = document.getElementById("utopPromo");
-    if (el) el.textContent = t(TICKER_KEYS[0]);
-    return;
-  }
-  if (_tickTimer) clearInterval(_tickTimer);
-  _tickIdx = 0; tickPromo();
-  _tickTimer = setInterval(() => { _tickIdx = (_tickIdx + 1) % TICKER_KEYS.length; tickPromo(); }, 3800);
-}
+function startTicker(){const el=document.getElementById("utopPromo");if(el)el.textContent="Right Parts. Right Price. Rock On.";}
 const ACT = {
   "fd-home-jump":el=>{const target=document.getElementById(el.dataset.target);if(target&&route().name==="home"){target.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},
   "fd-quick": el=>fdQuickView(el.dataset.id,+el.dataset.oi),
