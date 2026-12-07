@@ -108,7 +108,7 @@ const ACT = {
     $("#pinMsg2").textContent = z ? (z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city) : t("vin_bad");
     if (z) { S.pin = v; save(); setTimeout(() => { closeModal(); updateChrome(); toast("📍 " + (z.remote ? t("remote_fee") : z.city)); }, 600); }
   },
-  "search": () => { const q = $("#q").value.trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
+  "search": () => { const q = ($("#q")?.value||"").trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
 
   "home-make": el => { S.fitDraft = {brand:el.dataset.make,model:"",year:"",fuel:""}; save(); const panel=document.getElementById("heroSel"); if(panel){panel.outerHTML=vehSelector("heroSel");fdRefreshVehiclePreview(); const target=document.getElementById("heroSel"); target.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); target.querySelector('[data-action="cbx-open"][data-k="model"]')?.focus({preventScroll:true});} },
   /* fitment */
@@ -625,6 +625,7 @@ document.addEventListener("input", e => {
   }
 });
 document.addEventListener("submit", e => {
+  if(e.target.id==="fd-catalogue-query"){e.preventDefault();const q=String(new FormData(e.target).get("q")||"").trim();const p=new URLSearchParams(location.hash.split("?")[1]||"");p.delete("pg");if(q)p.set("q",q);else p.delete("q");go("#/search"+(p.toString()?"?"+p:""));return;}
   if (e.target.id !== "heroSearch") return;
   e.preventDefault();
   const d = S.fitDraft || {};

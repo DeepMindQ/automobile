@@ -79,3 +79,6 @@ html{scroll-padding-top:calc(var(--fd-header-height,160px) + 12px)}
 @media print{#topbar{display:none!important}}
 
 .fd-kit-row{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:5px 12px;align-items:end;padding:12px 0;border-bottom:1px solid #dfe7ef}.fd-kit-row label{min-width:0}.fd-kit-row select,.fd-kit-row input{width:100%;min-width:0}.fd-kit-warranty{grid-column:1/-1;color:#526c83;font-size:11px}.fd-kit-row input:disabled{opacity:.5}@media(max-width:600px){.fd-kit-row{grid-template-columns:minmax(0,1fr) 65px;gap:5px 7px}}
+
+/* Simplified top row; search lives in the hero and catalogue content. */
+#topbar .topbar-in{justify-content:space-between;gap:16px}#topbar .topnav{margin-left:auto}.fd-catalogue-query{margin:12px 0;max-width:700px}.fd-catalogue-query label{display:block;font-size:12px;font-weight:650;margin-bottom:5px;color:#264963}.fd-catalogue-query>div{display:flex;gap:8px}.fd-catalogue-query input{flex:1;min-width:0;padding:10px 12px;border:1px solid #cfdeea;border-radius:6px;font:inherit}.fd-catalogue-query button{flex:none}@media(max-width:760px){#topbar .topbar-in{gap:8px;padding:9px 12px}.fd-catalogue-query input{font-size:12px}}

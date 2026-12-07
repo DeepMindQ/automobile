@@ -279,6 +279,7 @@ VIEWS.search = function (r) {
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
     ${fdVehicleContext(veh,o.cat,"catalogue")}${o.browseMake?`<p class="fd-offer-note">Browsing ${esc(o.browseMake+" "+o.browseModel)} catalogue references · verify exact year and fuel.</p>`:""}${o.seller?`<p class="fd-offer-note">Dealer scope: ${esc(sellerById(o.seller)?.name||o.seller)}</p>`:""}
     ${fdCategoryIntro(o.cat,veh)}
+    <form id="fd-catalogue-query" class="fd-catalogue-query" role="search"><label for="fd-catalogue-input">Search parts by name or OEM number</label><div><input id="fd-catalogue-input" type="search" name="q" maxlength="150" value="${esc(o.q)}" placeholder="Part name or OEM reference"><button class="btn btn-acc" type="submit">Search parts</button></div></form>
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}
         <span class="sh-count">${resEff.list.length.toLocaleString("en-IN")} ${t("results_found")}</span></h1>

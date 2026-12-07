@@ -120,3 +120,7 @@ Run 47779953715 passed 36 checks and failed four desktop/mobile checks. Address 
 ## Maintenance kit quantity and checklist functionality
 
 Implemented dedicated oil, air, cabin and additional filter positions, selectable dealer/condition offers, quantities, recorded warranty/stock disclosure, consolidated duplicate quantities, current price/identity validation and existing-cart stock limits. Entire selection is validated before adding; rollback restores cart if a later add fails. CSV checklist exports the actual selected dealer and quantities, not a manufacturer service schedule. U204/U205/U206/U208/U209/U210 receive source evidence, with live stock verification and OEM specification data still outstanding. Three new model checks pending CI.
+
+### Simplified top row
+
+Removed the top header search field by request. Homepage hero search remains, and an in-page catalogue query field preserves category/filter parameters for continued search. Top-row brand and navigation realigned. The eighteen-category grid is unchanged. Added desktop/mobile acceptance checks.
