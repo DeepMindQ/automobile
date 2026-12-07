@@ -90,8 +90,8 @@ const ACT = {
   /* fitment */
   "fit-brand": el => { S.fitDraft = { brand: el.value, model: "", year: "", fuel: "" }; save(); render(); },
   "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
-  "fit-year": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { year: el.value }); save(); render(); },
-  "fit-fuel": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { fuel: el.value }); save(); render(); },
+  "fit-year": el => updateFitOption("year", el.value),
+  "fit-fuel": el => updateFitOption("fuel", el.value),
   /* searchable combobox (brand / model) */
   "cbx-open": el => {
     const box = el.closest(".cbx");
@@ -118,10 +118,11 @@ const ACT = {
     const k = el.dataset.k, v = el.dataset.v;
     if (k === "brand") S.fitDraft = { brand: v, model: "", year: "", fuel: "" };
     else if (k === "model") S.fitDraft = Object.assign(S.fitDraft || {}, { model: v, year: "", fuel: "" });
-    save(); closeCbx(); render();
+    save(); closeCbx();
+    document.querySelectorAll(".vsel").forEach(panel => { panel.outerHTML = vehSelector(panel.id); });
     /* after re-render, move focus to the next control for fast keyboard flow */
     const next = document.querySelector('.vsel [data-action="cbx-open"][data-k="' + (k === "brand" ? "model" : "brand") + '"]');
-    if (next && k === "brand") { try { next.focus(); } catch (err) {} }
+    if (next && k === "brand") { try { next.focus({ preventScroll: true }); } catch (err) {} }
   },
   "fit-find": () => {
     const d = S.fitDraft || {};
@@ -550,10 +551,21 @@ function cbxFilter(box, q) {
   const lst = box.querySelector(".cbx-list");
   if (lst) lst.scrollTop = 0;
 }
+function updateFitOption(key, value) {
+  const draft = S.fitDraft || (S.fitDraft = {});
+  draft[key] = value;
+  save();
+  document.querySelectorAll(".vsel").forEach(panel => {
+    const select = panel.querySelector('[data-action="fit-' + key + '"]');
+    if (select && select.value !== value) select.value = value;
+    panel.querySelector('[data-action="fit-find"]').disabled = !(draft.brand && draft.model && draft.year && draft.fuel);
+  });
+}
+
 document.addEventListener("click", e => {
   if (!e.target.closest(".cbx") && !e.target.closest("body > .cbx-pop")) closeCbx();
   const el = e.target.closest("[data-action]");
-  if (!el) return;
+  if (!el || el.tagName === "SELECT") return;
   const fn = ACT[el.dataset.action];
   if (fn) {
     if (el.tagName === "A" && el.getAttribute("href") && el.dataset.action !== "veh-shop") { /* let links navigate */ }
