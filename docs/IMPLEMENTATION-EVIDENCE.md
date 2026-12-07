@@ -108,3 +108,7 @@ The original 18 component categories remain in the primary sticky header. Replac
 ### Local account browser failure correction
 
 Run 47779040051 passed 36 browser checks and failed the two new account address tests at record creation. The address form used a named input `id`, which can shadow the form's DOM id property and prevent the delegated submit handler from matching. Renamed the field to `recordId` and used explicit attribute lookup. Regression rerun required; not yet accepted.
+
+### Balanced fixed category grid
+
+Supersedes the horizontal scrolling implementation at user request. All eighteen categories are visible in nine equal desktop columns and two rows; responsive six-column tablet and three-column phone grids have no horizontal scrolling, arrows, masks or truncated labels. Sticky header and active category/vehicle scoping retained. Browser check validates row counts, geometry, no overflow and pinned scrolling behaviour.
