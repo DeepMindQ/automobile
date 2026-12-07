@@ -215,7 +215,6 @@ VIEWS.order = function (r) {
 
 /* ---------------- ORDERS ---------------- */
 VIEWS.orders = function (r={params:{}}) {
-  if (!S.orders.length) return `<div class="wrap empty-state rv"><div class="es-ic">📦</div><h2>${t("no_orders")}</h2><p>${t("cart_empty_d")}</p><a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>`;
   const q=r.params.q||"",scope=r.params.scope||"",rows=FDBuyer.filter(S.orders,q,scope,partById),page=FDCommerce.pageInfo(rows.length,r.params.pg,10);
   return `<div class="wrap orders-page">
     <h1 class="pg-title rv">${t("my_orders")}</h1><form id="fd-order-search" class="fd-order-filter"><label>Search order or part<input name="q" value="${esc(q)}" placeholder="Order number or part"></label><label>Record type<select name="scope">${[["","All records"],["local","Local orders"],["cancelled","Cancelled local orders"],["sample","Sample / external records"]].map(([v,l])=>`<option value="${v}" ${scope===v?"selected":""}>${l}</option>`).join("")}</select></label><button class="btn btn-acc" type="submit">Search</button></form><p class="fd-offer-note">${rows.length} matching records · local orders are not paid or dispatched.</p>

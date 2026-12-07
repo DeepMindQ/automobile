@@ -554,7 +554,8 @@ function stLabel(st) {
 
 /* ORDERS list override — shipment chips per order */
 const VIEWS_ORDERS_PREV6 = VIEWS.orders;
-VIEWS.orders = function () {
+VIEWS.orders = function (r={params:{}}) {
+  if (!ALIVE()) return VIEWS_ORDERS_PREV6(r);
   if (!S.orders.length) return `<div class="wrap empty-state rv"><div class="es-ic">📦</div><h2>${t("no_orders")}</h2><p>${t("cart_empty_d")}</p><a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>`;
   return `<div class="wrap orders-page">
     <h1 class="pg-title rv">${t("my_orders")}</h1>

@@ -112,3 +112,7 @@ Run 47779040051 passed 36 browser checks and failed the two new account address 
 ### Balanced fixed category grid
 
 Supersedes the horizontal scrolling implementation at user request. All eighteen categories are visible in nine equal desktop columns and two rows; responsive six-column tablet and three-column phone grids have no horizontal scrolling, arrows, masks or truncated labels. Sticky header and active category/vehicle scoping retained. Browser check validates row counts, geometry, no overflow and pinned scrolling behaviour.
+
+### Browser acceptance follow-up
+
+Run 47779953715 passed 36 checks and failed four desktop/mobile checks. Address creation now works, but the legacy connected-account order-list override replaced the new disconnected order-history view. Restored delegation to the local view when the service is disconnected and kept the search form even for empty history. Category grid geometry and sticky checks reached the final navigation assertion; wait for rendered aria-current state after the hash change, rather than inspecting before render completes. Final acceptance awaits rerun.
