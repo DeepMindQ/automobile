@@ -234,7 +234,11 @@ function route() {
   return { name: seg[0] || "home", id: seg[1] || null, params };
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+let fdLastRenderedHash=null;
 function render() {
+  const nextHash=location.hash,routeChanged=fdLastRenderedHash!==nextHash,previousY=window.scrollY||0;fdLastRenderedHash=nextHash;
+  if(typeof closeCbx==="function"&&document.body.classList.contains("cbx-open"))closeCbx();
+  if(routeChanged&&typeof arCloseCategories==="function")arCloseCategories();
   applyPendingCatalogue();reconcileCartOffers();
   const r = route();
   fdReconcileGarage();
@@ -245,8 +249,7 @@ function render() {
   view.classList.remove("page-in"); void view.offsetWidth; view.classList.add("page-in");
   updateChrome(); applyI18n();
   revealInit(); countUpInit(); startTickers();
-  if (r.name !== "search") window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-  else window.scrollTo({ top: 0 });
+  window.scrollTo({top:routeChanged?0:previousY,behavior:"instant"});
   document.dispatchEvent(new CustomEvent("view:rendered", { detail: r }));
 }
 function updateChrome() {
