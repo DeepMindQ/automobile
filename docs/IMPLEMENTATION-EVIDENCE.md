@@ -88,3 +88,7 @@ Merged repeated category and directory sections into one 18-system expandable co
 ### Date slicer browser defect correction
 
 Run 47776201073 failed two browser date-slicer checks. Order IDs and dates in adjacent nested nodes were concatenated by textContent, causing full-date detection to fail. Date-specific cell extraction now inserts node boundaries consistently for options, range filtering, period grouping and completeness counts. Browser test explicitly requires the Order date option before selection. Acceptance pending rerun.
+
+## Premium homepage follow-up A
+
+Added make/model landing pages with independent catalogue scoping, local Hindi/Marathi component synonyms and Unicode search, delivery PIN estimate (not courier serviceability), workshop procurement workspace, technical comparison tied to the selected offer, owner-defined local maintenance reminders and EV-aware service-kit categories. Knowledge centre and homepage entry points added. Genuine exact generation images, verified dealers, external notifications and live delivery are not implied. Four new regression checks. Browser acceptance pending.

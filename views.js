@@ -175,6 +175,7 @@ VIEWS.home = function () {
   </section>
 
   ${fdHomeCoverage(stats)}
+  ${fdPremiumTools()}
   <section class="fd-service-strip wrap" aria-label="Shopping tools">
     <a href="#/garage"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14 5 7h14l2 7v5h-3v-2H6v2H3z M3 14h18 M7 14v1 M17 14v1"/></svg></span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
     <a href="#/compare"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16 M15 3l5 4-5 4 M20 17H4 M9 13l-5 4 5 4"/></svg></span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>
@@ -230,7 +231,7 @@ VIEWS.home = function () {
   ${fdBuyingTools()}
   <section class="wrap" id="fd-home-brands">
     ${sectionHead(t("footer_shop"), t("h_shopbrand"))}
-    <div class="fd-brand-grid">${brands.map(b => `<button type="button" data-action="home-make" data-make="${esc(b)}">${esc(b)}<span aria-hidden="true">↗</span></button>`).join("")}</div>
+    <div class="fd-brand-grid">${brands.map(b => `<a class="fd-make-link" href="#/vehicle-models?make=${encodeURIComponent(b)}">${esc(b)}<span aria-hidden="true">↗</span></a>`).join("")}</div>
   </section>
 
   ${fdHomeAssurance()}
@@ -246,7 +247,7 @@ VIEWS.search = function (r) {
   const p = r.params;
   const veh = activeVeh();
   const o = {
-    q: p.q || "", cat: p.cat || "", cond: p.cond || "", brand: p.brand || "",
+    q: p.q || "", cat: p.cat || "", cond: p.cond || "", brand: p.brand || "", seller:p.seller||"",browseMake:p.make||"",browseModel:p.model||"",
     min: p.min || "", max: p.max || "", rating: p.rating || "", wty: p.wty || "",
     eta: p.eta || "", deal: p.deal || "", stock:p.stock||"", sort: p.sort || "feat", fitOnly: p.fit !== "0",
   };
@@ -275,7 +276,7 @@ VIEWS.search = function (r) {
   return `
   <div class="wrap search-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
-    ${fdVehicleContext(veh,o.cat,"catalogue")}
+    ${fdVehicleContext(veh,o.cat,"catalogue")}${o.browseMake?`<p class="fd-offer-note">Browsing ${esc(o.browseMake+" "+o.browseModel)} catalogue references · verify exact year and fuel.</p>`:""}${o.seller?`<p class="fd-offer-note">Dealer scope: ${esc(sellerById(o.seller)?.name||o.seller)}</p>`:""}
     ${fdCategoryIntro(o.cat,veh)}
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}

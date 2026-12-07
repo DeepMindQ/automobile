@@ -241,6 +241,7 @@ VIEWS.garage = function () {
   const v=activeVeh();
   return `<div class="wrap garage-page">
     <div class="fd-garage-showroom"><div><span class="sec-kick">YOUR VEHICLES / YOUR PARTS</span><h2>${v?esc(FDVehicle.identity(v)):"Your personal garage."}</h2><p>${esc(fdProfileNote(v))}</p><a href="#/search?fit=1" class="btn btn-acc">Explore matching parts</a></div><img src="${fdVehicleImage(v)}" alt="${esc(FDVehicle.resolve(v).label+" reference visual")}" width="1000" height="440" data-vehicle-profile="${FDVehicle.resolve(v).type}"></div>
+    ${fdReminderPanel()}
     <div class="gg-head rv">
       <div><h1>${t("my_vehicles")}</h1><p>${t("vehicles_note")}</p><p class="gg-rc">🔒 ${t("no_rc")}</p></div>
       <div class="gg-acts">
@@ -288,20 +289,20 @@ VIEWS.compare = function () {
   const rows = [
     ["", p => `<img class="cp-img" src="img/${p.img}.jpg" alt="">`],
     ["", p => `<a class="cp-name" href="#/product/${p.id}">${esc(p.name)}</a>`],
-    [t("f_price"), p => `<b class="cp-price">${fmt(p.from)}</b>`],
+    [t("f_price"), p => `<b class="cp-price">${fmt(FDCommerce.offer(p,"")?.o.price||p.from)}</b>`],
     ["Estimated delivered price", p => {const o=FDCommerce.offer(p,"");return o?fmt(FDCommerce.delivered(p,o.o,!!pinZone(S.pin)?.remote)):"—";}],
     ["Catalogue fitment", p => activeVeh()?(fitsPart(p,activeVeh())?"Model match · verify exact fit":"Not matched"):"Select vehicle"],
     ["Installation position", p=>esc(p.side||"Not specified")],
     ["Cross references", p=>esc((p.oes||[]).join(" · ")||"Not listed")],
-    ["Weight", p=>esc(p.weight||"Not listed")],
+    ["Weight", p=>esc(p.weight||"Not listed")],["Material",p=>esc(p.material||"Not listed")],["Dimensions",p=>esc(p.dimensions||"Not listed")],["System",p=>esc(catName(p.cat))],["Selected seller",p=>esc(sellerById(FDCommerce.offer(p,"")?.o.seller)?.name||"Not listed")],["Selected condition",p=>esc(condLabel(FDCommerce.offer(p,"")?.o.cond||""))],
     [t("f_cond"), p => p.conds.map(c => `<span class="chip ${condCls(c)}">${esc(condLabel(c))}</span>`).join(" ")],
-    [t("f_warranty"), p => esc(p.warranty)],
-    [t("f_delivery"), p => etaLabel(Math.min(...p.offers.map(x => x.eta)))],
+    [t("f_warranty"), p => esc(FDCommerce.offer(p,"")?.o.wty||"Not listed")],
+    [t("f_delivery"), p => {const o=FDCommerce.offer(p,"");return o&&o.o.stock>0?etaLabel(o.o.eta):"Unavailable";}],
     [t("all_offers"), p => `${p.nOffers}`],
     [t("f_brand"), p => esc(p.brand)],
     [t("oem_no"), p => `<span class="cp-oem">${esc(p.oem)}</span>`],
     [t("origin"), p => esc(p.origin)],
-    ["", p => `<button class="btn btn-cart btn-sm" data-action="add-cart" data-id="${p.id}" data-oi="0">${t("add_cart")}</button>`],
+    ["", p => `<button class="btn btn-cart btn-sm" data-action="add-cart" data-id="${p.id}" data-oi="${FDCommerce.offer(p,"")?.i??-1}" ${FDCommerce.offer(p,"")?.o.stock>0?"":"disabled"}>${t("add_cart")}</button>`],
   ];
   return `<div class="wrap cmp-page">
     <h1 class="pg-title rv">${t("cmp_title")}</h1><p class="fd-offer-note">Compare catalogue specifications, vehicle model match and estimated single-unit delivery totals. Verify exact fit and dealer terms before purchase.</p>

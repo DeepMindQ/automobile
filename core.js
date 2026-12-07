@@ -79,7 +79,7 @@ function pinZone(pin) {
   if (!/^[1-9]\d{5}$/.test(pin)) return null;
   const pre = pin.slice(0, 2);
   if (METRO_PINS[pre]) return { zone: "metro", city: METRO_PINS[pre], fee: 0, remote: false };
-  return { zone: "remote", city: "Serviceable — remote", fee: 150, remote: true };
+  return { zone: "remote", city: "Other PIN zone — serviceability unconfirmed", fee: 150, remote: true };
 }
 
 /* ---------------- fitment ---------------- */
@@ -114,13 +114,13 @@ function lev(a, b) {
 function searchParts(q, o) {
   o = o || {};
   let list = DB.parts.slice();
-  const nq = norm(q);
+  const nq = String(q||"").trim();
   if (nq) {
     list = list.filter(p => FDCommerce.match(p,q,catName(p.cat)));
   }
   // Offer constraints must be satisfied by the SAME offer shown on the card.
   const remote=!!pinZone(S.pin)?.remote, picks=new Map();
-  list=list.filter(p=>{if(o.cat&&p.cat!==o.cat)return false;if(o.brand&&p.brand!==o.brand)return false;if(o.rating&&p.rating<+o.rating)return false;const pick=FDCommerce.searchOffer(p,o,remote);if(!pick)return false;picks.set(p.id,pick);return true;});
+  list=list.filter(p=>{if(o.cat&&p.cat!==o.cat)return false;if(o.browseMake&&!p.fits.includes("*")&&!p.fits.some(x=>x.startsWith(o.browseMake+"|")&&(!o.browseModel||x===o.browseMake+"|"+o.browseModel)))return false;if(o.brand&&p.brand!==o.brand)return false;if(o.rating&&p.rating<+o.rating)return false;const pick=FDCommerce.searchOffer(p,o,remote);if(!pick)return false;picks.set(p.id,pick);return true;});
   const comparePrice=p=>picks.get(p.id).o.price;
   // discount
   if (o.deal) list = list.filter(p => p.opts.deal);
