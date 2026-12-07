@@ -16,9 +16,10 @@ const FDCommerce = (function model(){
  function recent(list,id){return [id,...(Array.isArray(list)?list:[]).filter(x=>x!==id)].slice(0,12);}
  function vehicleMatch(p,v){return !!v&&(p.fits.includes("*")||p.fits.includes(v.make+"|"+v.model));}
  function selectCategory(parts,v,cat){return parts.filter(p=>p.cat===cat&&(!v||vehicleMatch(p,v))&&p.offers.some(o=>o.stock>0));}
+ function homeCollections(parts,v){const used=new Set(),inStock=p=>p.offers.some(o=>o.stock>0),matching=p=>!v||vehicleMatch(p,v),priority=(a,b)=>Number(matching(b))-Number(matching(a));const take=(list,n)=>{const out=[];for(const p of list){if(out.length>=n)break;if(!used.has(p.id)&&inStock(p)){used.add(p.id);out.push(p);}}return out;};const refurbs=take(refurbished(parts.slice().sort(priority)),10);const personal=v?take(parts.filter(p=>vehicleMatch(p,v)),5):[];const deals=take(parts.filter(p=>p.opts.deal).sort(priority),10);const featured=take(parts.slice().sort((a,b)=>priority(a,b)||Number(!!b.opts.sponsored)-Number(!!a.opts.sponsored)||b.rating-a.rating),10);return {refurbs,personal,deals,featured};}
  function watchKey(pid,seller,cond){return JSON.stringify([String(pid),String(seller),String(cond)]);}
  function watchOffer(p,w){return p?.offers.find(o=>o.seller===w.seller&&o.cond===w.cond)||null;}
  function bulkReferences(raw){const lines=String(raw||"").replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim().replace(/^"|"$/g,"")).filter(x=>x&&!/^(reference|oem)$/i.test(x));if(!lines.length||lines.length>100||lines.some(x=>x.length>150||x.includes(",")||!normalize(x)))return {error:"Provide 1–100 valid references, one per line, with no extra CSV columns.",refs:[],duplicates:0};const seen=new Set(),refs=lines.filter(x=>{const k=normalize(x);if(seen.has(k))return false;seen.add(k);return true;});return {error:"",refs,duplicates:lines.length-refs.length};}
- return {match,score,vehicleKey,validateVehicle,offer,warrantyMonths,eligibleOffers,searchOffer,pageInfo,delivered,refurbished,recent,vehicleMatch,selectCategory,watchKey,watchOffer,bulkReferences};
+ return {match,score,vehicleKey,validateVehicle,offer,warrantyMonths,eligibleOffers,searchOffer,pageInfo,delivered,refurbished,recent,vehicleMatch,selectCategory,homeCollections,watchKey,watchOffer,bulkReferences};
 })();
 if(typeof module!=="undefined")module.exports=FDCommerce;

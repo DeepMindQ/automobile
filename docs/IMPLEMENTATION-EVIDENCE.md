@@ -52,3 +52,7 @@ Price watches now use part + seller + condition as the identity, compare only th
 ## Unified automotive homepage
 
 Removed the duplicate standalone Car Explorer and repetitive system shortcut panel. The hero now owns one vehicle canvas, four selectable perspectives, system catalogue counts and component navigation. Draft vehicle selection updates that single canvas without changing the active shopping vehicle until confirmation. Added regression and browser assertions for exactly one vehicle canvas across view switching and vehicle selection; retained existing Grade A grid checks. U001/U007/U014/U021/U022/U034/U035/U039/U040 receive additional source coverage; formal design acceptance remains subject to review.
+
+## Homepage collection integrity
+
+The central merchandising selector reserves ten available Grade A cards, prioritises active-model matches, then selects non-overlapping personal, deal and featured records. No invented inspection certification is presented: the Grade A heading remains, with evidence and warranty confirmation guidance. Two additional model checks verify distinct collections and active-vehicle recommendations. Visual test adds duplicate-product detection. U006/U008/U141/U159/U160 receive further source coverage, pending formal acceptance and authentic supplier data.

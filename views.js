@@ -147,11 +147,7 @@ function vehSelector(id) {
 
 /* ---------------- HOME ---------------- */
 VIEWS.home = function () {
-  const deals = DB.parts.filter(p => p.opts.deal).slice(0, 10);
-  const dealIds = new Set(DB.parts.filter(p => p.opts.deal).map(p => p.id));
-  const featured = DB.parts.filter(p => p.opts.sponsored && !dealIds.has(p.id)).slice(0, 4)
-    .concat(DB.parts.filter(p => !p.opts.sponsored && !dealIds.has(p.id) && p.rating >= 4.7).slice(0, 6));
-  const refurbs = FDCommerce.refurbished(DB.parts);
+  const {deals,featured,refurbs,personal}=FDCommerce.homeCollections(DB.parts,activeVeh());
   const brands = Object.keys(DB.carDB);
   return `
   <section class="hero fd-hero fd-signature-hero" id="fd-home-top">
@@ -185,12 +181,12 @@ VIEWS.home = function () {
     <a href="#/rfq"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 9h8 M8 13h5 M8 17h8"/></svg></span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
   </section>
 
-  ${fdGarageHome()}
+  ${fdGarageHome(personal)}
   <section class="wrap fd-category-section" id="fd-home-systems">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
     <div class="cat-grid fd-system-grid">
-      ${DB.cats.map((c, i) => `<a class="cat-tile rv" href="#/search?cat=${c.id}" style="--d:${i * 40}ms">
-        <img src="img/${c.img}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='img/P03.jpg'">
+      ${DB.cats.map((c, i) => `<a class="cat-tile rv" href="#/search?cat=${c.id}${activeVeh()?"&amp;fit=1":""}" style="--d:${i * 40}ms">
+        <img src="img/${c.img}.jpg" alt="" loading="lazy" onerror="this.hidden=true">
         <b>${esc(catName(c.id))}</b><span>${esc(c.note)}</span><i class="ct-go"></i>
       </a>`).join("")}
     </div>
@@ -212,7 +208,7 @@ VIEWS.home = function () {
   </section>
 
   <section class="wrap">
-    ${sectionHead("Sponsored + top rated · " + t("sort_feat"), t("h_feat"), "#/search")}
+    ${sectionHead("Catalogue selection", t("h_feat"), "#/search")}
     <div class="pgrid">
       ${featured.slice(0, 10).map((p, i) => card(p, { i })).join("")}
     </div>
@@ -220,13 +216,13 @@ VIEWS.home = function () {
 
   <section class="refurb-band fd-refurb-signature" id="fd-home-refurb">
     <div class="wrap">
-      <div class="sec-head rv"><div><span class="sec-kick">${t("trust_chip_insp")}</span><h2>${t("h_refurb")}</h2></div>
+      <div class="sec-head rv"><div><span class="sec-kick">${S.lang==="hi"?"निरीक्षण विवरण की पुष्टि करें":S.lang==="mr"?"तपासणीचा पुरावा तपासा":"Inspection evidence required"}</span><h2>${S.lang==="hi"?"ग्रेड A — रिफर्बिश्ड पार्ट्स":S.lang==="mr"?"ग्रेड A — नूतनीकृत भाग":"Refurbished — Grade A picks"}</h2></div>
         <a class="sec-link" href="#/search?cond=REFA">${t("view_all")}</a></div>
-      <p class="refurb-sub rv">${t("h_refurb_sub")}</p><div class="fd-refurb-intro"><span><b>Grade A</b> · Compare condition, warranty and inspection evidence</span><a href="#/search?cond=REFA&amp;stock=1">Browse available offers →</a></div>
+      <p class="refurb-sub rv">${S.lang==="hi"?"खरीदने से पहले विक्रेता से निरीक्षण रिपोर्ट और वारंटी की पुष्टि करें।":S.lang==="mr"?"खरेदीपूर्वी विक्रेत्याकडून तपासणी अहवाल आणि हमीची खात्री करा.":"Check the selected dealer’s inspection evidence and warranty before purchasing."}</p><div class="fd-refurb-intro"><span><b>Grade A</b> · Compare condition, warranty and inspection evidence</span><a href="#/search?cond=REFA&amp;stock=1">Browse available offers →</a></div>
       <div class="grade-grid">
-        <div class="grade-card gA rv" style="--d:0ms"><span class="gbadge">A</span><b>${t("h_gradea")}</b><p>${t("h_gradea_d")}</p></div>
-        <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p></div>
-        <div class="grade-card gC rv" style="--d:180ms"><span class="gbadge">C</span><b>${t("h_gradec")}</b><p>${t("h_gradec_d")}</p></div>
+        <div class="grade-card gA rv" style="--d:0ms"><span class="gbadge">A</span><b>Grade A</b><p>Request inspection report, serial reference and replaced-component details.</p></div>
+        <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>Grade B</b><p>Request function-test report, source evidence and stated warranty.</p></div>
+        <div class="grade-card gC rv" style="--d:180ms"><span class="gbadge">C</span><b>Grade C</b><p>Request repair disclosure, fitment evidence and return terms.</p></div>
       </div>
       <div class="pgrid fd-refurb-grid">
         ${refurbs.map((p, i) => card(p, { i, condition:"REFA" })).join("")}
