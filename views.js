@@ -113,7 +113,7 @@ function cbxBox(key, val, opts, disabled) {
 function vehSelector(id) {
   const d = S.fitDraft || {};
   const makes = Object.keys(DB.carDB);
-  const models = d.brand ? DB.carDB[d.brand] : [];
+  const models = d.brand ? (DB.carDB[d.brand] || []) : [];
   const mdl = models.find(m => m.m === d.model);
   const years = [];
   if (mdl) for (let y = mdl.y[1]; y >= mdl.y[0]; y--) years.push(y);
@@ -150,31 +150,24 @@ VIEWS.home = function () {
   const refurbs = DB.parts.filter(p => p.conds.includes("REFA")).slice(0, 6);
   const brands = Object.keys(DB.carDB);
   return `
-  <section class="hero">
+  <section class="hero fd-hero">
     <div class="hero-bg" style="background-image:url('img/W1.jpg')"></div>
     <div class="hero-in">
       <div class="hero-l">
-        <span class="hero-badge rv">${t("hero_badge")}</span>
-        <h1 class="rv" style="--d:80ms">${t("hero_t1")}<br><span>${t("hero_t2")}</span></h1>
-        <p class="hero-sub rv" style="--d:160ms">${t("hero_sub")}</p>
-        <div class="hero-sel rv" style="--d:240ms">${vehSelector("heroSel")}</div>
-        <div class="hero-chips rv" style="--d:320ms">
-          <span>✓ ${t("trust_chip_fit")}</span><span>✓ ${t("trust_chip_verify")}</span><span>✓ ${t("trust_chip_returns")}</span><span>✓ ${t("trust_chip_insp")}</span>
+        <span class="fd-kicker">FIXIT DRIVE / PARTS MARKETPLACE</span>
+        <h1>${S.lang === "hi" ? "अपनी कार के लिए सही पार्ट खोजें।" : S.lang === "mr" ? "आपल्या कारसाठी योग्य भाग शोधा." : "Find the right part for your car."}</h1>
+        <p class="hero-sub">${t("hero_sub")}</p>
+        <div class="fd-finder">
+          <div class="fd-finder-label">01 / Select your vehicle</div>
+          <div class="hero-sel">${vehSelector("heroSel")}</div>
+          <form id="heroSearch" class="fd-search" role="search">
+            <label for="heroQuery">02 / Part name or OEM number</label>
+            <div><input type="search" id="heroQuery" placeholder="e.g. headlamp, brake pads or OEM number" autocomplete="off"><button type="submit" class="btn btn-acc">Search parts</button></div>
+          </form>
+          <small class="fd-finder-note">Select your car to filter catalogue matches, or search by reference number.</small>
         </div>
+        <div class="hero-chips"><span>✓ Compare dealer offers</span><span>✓ Condition &amp; warranty</span><span>✓ Model-level fitment</span></div>
       </div>
-      <div class="hero-r rv" style="--d:300ms">
-        <div class="hero-card hc-1"><img src="img/P04.jpg" alt="${t("hero_c1")}" loading="lazy"><div><b>${fmt(1190)}</b><span>${t("hero_c1")}</span></div></div>
-        <div class="hero-card hc-2"><img src="img/P15.jpg" alt="${t("hero_c2")}" loading="lazy"><div><b>Grade A</b><span>${t("hero_c2")}</span></div></div>
-        <div class="hero-card hc-3"><img src="img/P72.jpg" alt="${t("hero_c3")}" loading="lazy"><div><b>${fmt(5790)}</b><span>${t("hero_c3")}</span></div></div>
-        <div class="hero-card hc-4"><img src="img/P43.jpg" alt="${t("hero_c4")}" loading="lazy"><div><b>4.8★</b><span>${t("hero_c4")}</span></div></div>
-        <div class="hero-orb o1"></div><div class="hero-orb o2"></div>
-      </div>
-    </div>
-    <div class="hero-stats rv">
-      <div><b data-count="124000" data-suffix="+">0</b><span>${t("stat_parts")}</span></div>
-      <div><b data-count="40" data-suffix="+">0</b><span>${t("stat_sellers")}</span></div>
-      <div><b data-count="5">0</b><span>${t("stat_metros")}</span></div>
-      <div><b data-count="1200" data-suffix="+">0</b><span>${t("stat_garages")}</span></div>
     </div>
   </section>
 
@@ -313,7 +306,7 @@ VIEWS.search = function (r) {
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}
-        <span class="sh-count">${resEff.list.length} ${t("results_found")}</span></h1>
+        <span class="sh-count">${resEff.list.length.toLocaleString("en-IN")} ${t("results_found")}</span></h1>
       <div class="sh-tools">
         <label class="sh-sort"><span>${t("sort_by")}:</span>
           <select data-action="sort">${[["feat", t("sort_feat")], ["price_l", t("sort_price_l")], ["price_h", t("sort_price_h")], ["rating", t("sort_rating")], ["new", t("sort_new")], ["fast", t("sort_fast")], ["deal", t("h_deals")]].map(([v, l]) => `<option value="${v}" ${o.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
@@ -329,6 +322,7 @@ VIEWS.search = function (r) {
       <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}` : `${veh ? `<div class="fitbar rv"><span class="fb-car"><svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 13.5 5 6.8A2 2 0 0 1 6.9 5.4h10.2a2 2 0 0 1 1.9 1.4l2 6.7M3 13.5h18M3 13.5V19h3m12 0H3m18-5.5V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="fb-t"><b>${esc(vehLabel(veh))}</b> — ${o.fitOnly ? t("only_fit") : t("all_fit")}</span></span>
       <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}`}
 
+    <p class="fd-offer-note">Sample catalogue · model matches are not engine-level or dealer-confirmed fitment.</p>
     <div class="search-body">
       <aside class="sfil">
         <div class="sfil-head"><b>${t("filters")}</b>${anyFilter ? `<button data-action="filter-clear">${t("clear_all")}</button>` : ""}</div>
@@ -405,7 +399,9 @@ VIEWS.product = function (r) {
   const fbt = related.slice(0, 2);
   const fbtTotal = p.from + fbt.reduce((a, x) => a + x.from, 0);
   const descLoc = DB.descLoc[p.id] && DB.descLoc[p.id][S.lang];
-  const gallery = [p.img, p.img, p.img]; // demo gallery: same shot, different crops via CSS
+  const gallery = [p.img]; // one representative catalogue image, not three separate photos
+  const delivered = x => x.price + (p.opts.bulky ? 499 : x.price < 499 ? 79 : 0) + (pinZone(S.pin)?.remote ? 150 : 0);
+  const ranked = p.offers.map((x,i) => ({x,i})).sort((a,b) => delivered(a.x)-delivered(b.x));
   return `
   <div class="wrap pd-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search?cat=${p.cat}">${esc(catName(p.cat))}</a> / <b>${esc(p.name)}</b></nav>
@@ -435,6 +431,7 @@ VIEWS.product = function (r) {
         <div class="pd-head rv">
           <div class="pc-cats">${condChips(p, 6)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}${p.opts.verifiedOnly ? `<span class="chip c-oem">${t("verified_only_note")}</span>` : ""}</div>
           <h1>${esc(p.name)}</h1>
+          <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
             <span class="pd-brand">${esc(p.brand)}</span> ${stars(p.rating)}<b>${p.rating}</b><a href="#/product/${p.id}" onclick="return false" class="pd-revlink">${p.rc} ${t("reviews_t").toLowerCase()}</a>
             ${p.opts.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}
@@ -457,6 +454,7 @@ VIEWS.product = function (r) {
           </div>
           ${p.side ? `<div class="pb-side">${t("side_lbl")}: <b>${esc(p.side)}</b> · ${t("colour_lbl")}: <b>${esc(p.colour || "—")}</b></div>` : p.colour ? `<div class="pb-side">${t("colour_lbl")}: <b>${esc(p.colour)}</b></div>` : ""}
 
+          <div class="fd-delivered"><span>Estimated delivered price · 1 unit</span><b>${fmt(delivered(of))}</b><small>At ${esc(S.pin)} · before coupon · sample checkout rules</small></div>
           <div class="pb-rows">
             <div><span>${t("sold_by")}</span><a href="#/shop/${esc(of.seller)}" class="pb-seller">${esc(sl.name)}${sl.verified ? `<i class="vbadge" title="Verified">✓</i>` : ""} · ${stars(sl.rating, 1)} ${sl.rating}</a></div>
             <div><span>${t("delivered_by")}</span><b>${etaLabel(of.eta)} ${t("delivery_est")}</b></div>
@@ -486,17 +484,18 @@ VIEWS.product = function (r) {
     </div>
 
     <div class="pd-offers rv" style="--d:140ms">
-      <h3>${t("all_offers")} <span>(${p.offers.length})</span></h3>
+      <h3>Compare dealer offers <span>(${p.offers.length})</span></h3>
+      <p class="fd-offer-note">Sorted by estimated total delivered price for one unit. Sample prices and delivery estimates; not dealer-confirmed.</p>
       <div class="po-scroll">
       <table class="po-tbl">
-        <thead><tr><th></th><th>${t("cond")}</th><th>${t("sl_price")}</th><th>${t("in_stock")}</th><th>${t("f_delivery")}</th><th>${t("f_warranty")}</th><th>${t("sold_by")}</th></tr></thead>
+        <thead><tr><th></th><th>${t("cond")}</th><th>Part price</th><th>Est. delivered</th><th>${t("in_stock")}</th><th>${t("f_delivery")}</th><th>${t("f_warranty")}</th><th>${t("sold_by")}</th></tr></thead>
         <tbody>
-        ${p.offers.map((x, i) => {
+        ${ranked.map(({x,i}, rank) => {
           const s2 = sellerById(x.seller);
           return `<tr class="${i === Math.min(sel, p.offers.length - 1) ? "on" : ""}" data-action="offer-sel" data-i="${i}">
-            <td>${i === 0 ? `<span class="po-best">${t("best_offer")}</span>` : x.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}</td>
+            <td>${rank === 0 ? `<span class="po-best">Lowest estimated total</span>` : x.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}</td>
             <td><span class="chip ${condCls(x.cond)}">${esc(condLabel(x.cond))}</span></td>
-            <td><b>${fmt(x.price)}</b></td>
+            <td>${fmt(x.price)}</td><td><b>${fmt(delivered(x))}</b></td>
             <td>${x.stock <= 5 ? `<span class="txt-warn">${t("low_stock")}</span>` : t("in_stock")}</td>
             <td>${etaLabel(x.eta)}</td>
             <td><small>${esc(x.wty)}</small></td>
@@ -551,7 +550,7 @@ function pdSpecs(p) {
 function pdFit(p, fit, veh) {
   const models = vehMatchesForFit(p.fits);
   return `<div class="pdt-pane" data-pane="fit">
-    ${veh ? (fit ? `<div class="fit-ok"><b>✓ ${t("fits_your")} ${esc(vehLabel(veh))}</b><span>Verified fitment · ${p.fits.includes("*") ? t("all_fit") : p.fits.length + " model(s)"}</span></div>`
+    ${veh ? (fit ? `<div class="fit-ok"><b>✓ ${t("fits_your")} ${esc(vehLabel(veh))}</b><span>Catalogue model match only · ${p.fits.includes("*") ? t("all_fit") : p.fits.length + " model(s)"}</span></div>`
         : `<div class="fit-no"><b>✕ ${esc(vehLabel(veh))} — ${t("not_fit")}</b><span>${t("block_fit")}</span></div>`)
       : `<div class="fit-ask"><p>${t("h_how1_d")}</p>${vehSelector("pdSel")}</div>`}
     ${models ? `<div class="fit-models"><span>${t("h_shopbrand")}:</span>${models.map(m => `<em>${esc(m)}</em>`).join("")}${p.fits.length > 4 ? `<em>+${p.fits.length - 4}</em>` : ""}</div>` : `<div class="fit-models"><span>${t("all_fit")}</span></div>`}

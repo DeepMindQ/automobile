@@ -1,6 +1,11 @@
 /* Public, sample-only projection of the v9 catalogue. */
 (async function loadInvestorCatalogue() {
   const status = document.getElementById("demo-count");
+  let interacted = false;
+  const mark = () => { interacted = true; };
+  document.addEventListener("pointerdown", mark, true);
+  document.addEventListener("keydown", mark, true);
+  document.addEventListener("focusin", mark, true);
   try {
     const response = await fetch("catalog-v9.gz");
     if (!response.ok) throw new Error("Catalogue unavailable");
@@ -9,11 +14,16 @@
     const body = compressed ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes;
     const catalogue = await new Response(body).json();
     Object.assign(DB, catalogue);
-    status.textContent = DB.parts.length.toLocaleString("en-IN") + " sample parts · " +
+    if (status) status.textContent = DB.parts.length.toLocaleString("en-IN") + " sample parts · " +
       Object.values(DB.carDB).flat().length + " vehicle models · simulated orders";
-    render();
+    // Avoid replacing a focused select, open combobox, cart or typed search mid-interaction.
+    if (!interacted) render();
   } catch {
-    status.textContent = "Starter sample catalogue · refresh to retry the full demo";
+    if (status) status.textContent = "Starter sample catalogue · refresh to retry the full demo";
+  } finally {
+    document.removeEventListener("pointerdown", mark, true);
+    document.removeEventListener("keydown", mark, true);
+    document.removeEventListener("focusin", mark, true);
   }
 })();
 

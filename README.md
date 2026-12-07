@@ -48,3 +48,7 @@ A fully functional PHP + MySQL backend for this storefront (catalog, OTP login, 
 coupons, orders, stock, Razorpay payments, admin console) is available as the
 `spareshub-godaddy-package.zip` deliverable — see `README-DEPLOY.md` inside it for
 cPanel/GoDaddy setup. This demo remains 100% static and works standalone.
+
+## Investor experience update
+
+Homepage now centres on vehicle and OEM search. The former top ribbon has been removed; the order and role links remain under Investor walkthrough. Catalogue loading no longer rerenders an actively used screen. Product estimates use the existing single-item cart delivery rules (₹499 bulky, ₹79 below ₹499, ₹150 remote). Model-only matching is not dealer-confirmed fitment. The PHP/MySQL package is not in this branch; GitHub Pages is static. No dealer verification, production payments or backend deployment is implied.

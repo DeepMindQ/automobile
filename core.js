@@ -263,7 +263,7 @@ function updateChrome() {
   const cc = cartCount();
   const el = $("#cartCount"); if (el) { el.textContent = cc; el.hidden = cc === 0; }
   const wc = $("#wishCount"); if (wc) { wc.textContent = S.wish.length; wc.hidden = S.wish.length === 0; }
-  const rl = $("#roleLbl"); if (rl) rl.textContent = t("role_lbl") + " · " + S.role.charAt(0).toUpperCase() + S.role.slice(1);
+  const rl = $("#roleLbl"); if (rl) rl.textContent = "Investor walkthrough";
   const gc = $("#locCity"); if (gc) { const z = pinZone(S.pin); gc.textContent = z ? (z.city.split(" ")[0] + " " + S.pin) : S.pin; }
   buildCatNav();
 }

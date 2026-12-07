@@ -60,7 +60,7 @@ function startTicker() {
 }
 const ACT = {
   /* chrome */
-  "ribbon-off": el => { $("#demoRibbon").style.display = "none"; },
+  "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
   "role-menu": () => { const rm = $("#roleMenu"); rm.hidden = !rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
   "set-role": el => {
@@ -68,7 +68,7 @@ const ACT = {
     if (r === "seller" && window.SH_API && window.SH_API.on) { window.location.href = "dealer/"; return; }
     const target = r === "seller" ? "#/seller" : r === "admin" ? "#/admin" : r === "garage" ? "#/workspace" : "#/home";
     const rm = $("#roleMenu"); if (rm) rm.hidden = true;
-    $("#roleLbl").textContent = t("role_lbl") + " · " + r.charAt(0).toUpperCase() + r.slice(1);
+    $("#roleLbl").textContent = "Investor walkthrough";
     if (location.hash === target) render(); else location.hash = target;
   },
   "go-top": () => window.scrollTo({ top: 0, behavior: "smooth" }),
@@ -130,7 +130,8 @@ const ACT = {
     const veh = { make: d.brand, model: d.model, year: +d.year, fuel: d.fuel, variant: "", plate: "" };
     if (!S.vehicles.some(v => v.make === veh.make && v.model === veh.model && +v.year === veh.year && v.fuel === veh.fuel)) S.vehicles.push(veh);
     S.veh = veh; save();
-    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1");
+    const query = route().name === "home" ? (document.getElementById("heroQuery")?.value || "").trim() : "";
+    toast("🚗 " + vehLabel(veh)); go("#/search?fit=1" + (query ? "&q=" + encodeURIComponent(query) : ""));
   },
   "vin-modal": () => {
     modal(`<h3>🔍 ${t("vin_lookup")}</h3>
@@ -558,7 +559,8 @@ function updateFitOption(key, value) {
   document.querySelectorAll(".vsel").forEach(panel => {
     const select = panel.querySelector('[data-action="fit-' + key + '"]');
     if (select && select.value !== value) select.value = value;
-    panel.querySelector('[data-action="fit-find"]').disabled = !(draft.brand && draft.model && draft.year && draft.fuel);
+    const find = panel.querySelector('[data-action="fit-find"]');
+    if (find) find.disabled = !(draft.brand && draft.model && draft.year && draft.fuel);
   });
 }
 
@@ -593,6 +595,14 @@ document.addEventListener("input", e => {
     const m = e.target.id === "pinIn" ? $("#pinMsg2") : $("#pinMsg");
     if (m && /^\d{6}$/.test(e.target.value)) { m.className = "pin-msg " + (z.remote ? "warn" : "ok"); m.textContent = z.remote ? "⚠️ " + t("remote_fee") + ": " + fmt(z.fee) : "✓ " + z.city; }
   }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "heroSearch") return;
+  e.preventDefault();
+  const d = S.fitDraft || {};
+  if (d.brand && d.model && d.year && d.fuel) { ACT["fit-find"](); return; }
+  const q = document.getElementById("heroQuery").value.trim();
+  go("#/search?fit=" + (activeVeh() ? "1" : "0") + (q ? "&q=" + encodeURIComponent(q) : ""));
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter") {

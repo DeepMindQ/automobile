@@ -14,7 +14,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=9">
 <link rel="stylesheet" href="styles-x.css?v=8">
-<style>.demo-ribbon{height:auto;min-height:32px;flex-wrap:wrap;padding:5px 12px;gap:8px 14px}.demo-ribbon a{color:inherit;font-weight:700;text-decoration:underline} @media(max-width:640px){.demo-ribbon{font-size:11px}.demo-ribbon>svg{display:none}}</style></head>
+<link rel="stylesheet" href="experience.css?v=1">
+</head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-in">
@@ -24,13 +25,6 @@
   </div>
 </div>
 <a class="skip-link" href="#view">Skip to content</a>
-
-<!-- demo ribbon -->
-<div class="demo-ribbon" id="demoRibbon">
-  <svg viewBox="0 0 24 24" class="ic ic-14"><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <strong>Investor demo</strong><span id="demo-count" aria-live="polite">Loading sample catalogue…</span>
-  <a href="tour/order.html">Two-dealer order</a><a href="tour/?role=admin">Admin portal</a><a href="tour/?role=dealer">Dealer portal</a>
-</div>
 
 <!-- utility topbar -->
 <div class="utop">
@@ -67,7 +61,7 @@
 
     <div class="searchbar" id="searchbar" role="search">
       <svg viewBox="0 0 24 24" class="ic ic-18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Search 1.2 lakh+ parts by name or OEM number" aria-label="Search parts">
+      <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Search parts by name or OEM number" aria-label="Search parts">
       <button class="btn btn-acc btn-sm search-btn" data-action="search" aria-label="Search">
         <svg viewBox="0 0 24 24" class="ic ic-16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -108,10 +102,11 @@
       <div class="role-switch" id="roleSwitch">
         <button class="role-btn" data-action="role-menu" id="roleBtn" aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 12h4l2.5-6 4 12 2.5-6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span id="roleLbl">Buyer view</span>
+          <span id="roleLbl">Investor walkthrough</span>
           <svg viewBox="0 0 24 24" class="ic ic-12 chev"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="role-menu" id="roleMenu" hidden>
+          <a class="walk-link" href="tour/order.html"><b>Two-dealer order</b><small>Follow a sample transaction</small></a>
           <button data-action="set-role" data-role="buyer"><b>Buyer</b><small data-i18n="role_buyer">browse &amp; buy as a car owner</small></button>
           <button data-action="set-role" data-role="garage"><b data-i18n="role_garage">Garage / B2B</b><small data-i18n="ws_sub">Dedicated B2B workspace</small></button>
           <button data-action="set-role" data-role="seller"><b data-i18n="role_seller">Seller portal</b><small data-i18n="sl_sub">Listings, orders &amp; payouts</small></button>
@@ -146,7 +141,7 @@
     <div class="foot-col"><h4 data-i18n="footer_help">Help</h4><a href="#/support" data-i18n="sp_title">Help &amp; support</a><a href="#/orders" data-i18n="nav_orders">Orders</a><a href="#/garage" data-i18n="nav_garage">My Garage</a><a href="#/compare" data-i18n="nav_compare">Compare</a></div>
   </div>
   <div class="foot-base">
-    <span>© 2026 Fixit Drive — demo prototype for the Automotive Marketplace discovery (client: Fixit drive, Vinod Singh). Sample data; not a live store.</span>
+    <span>© 2026 Fixit Drive — demo prototype for the Automotive Marketplace discovery (client: Fixit drive, Vinod Singh). Sample data; not a live store. <span id="demo-count" role="status">Loading sample catalogue…</span></span>
     <span data-i18n="grievance">Grievance officer — details published as per legal review</span>
   </div>
 </footer>
@@ -188,14 +183,14 @@
 </button>
 
 <script src="data.js?v=9"></script>
-<script src="core.js?v=8"></script>
-<script src="views.js?v=8"></script>
+<script src="core.js?v=10"></script>
+<script src="views.js?v=10"></script>
 <script src="views2.js?v=8"></script>
 <script src="views3.js?v=8"></script>
     <script src="views4.js?v=2"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script src="guard.js?v=8"></script>
 <script src="account.js?v=4"></script>
-<script src="investor-v9.js"></script>
+<script src="investor-v9.js?v=10"></script>
 </body>
 </html>

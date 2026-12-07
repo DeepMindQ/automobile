@@ -1,0 +1,30 @@
+/* Fixit Drive investor experience: additive, shared tokens, no change to data. */
+:root{--fd-ink:#0a1220;--fd-orange:#ff6b1a;--fd-line:#dce3ec;--fd-muted:#546477}
+.fd-hero{overflow:visible;background:var(--fd-ink);isolation:isolate}
+.fd-hero .hero-bg{animation:none;opacity:.72;background-position:center right;overflow:hidden}
+.fd-hero .hero-bg::after{background:linear-gradient(90deg,#0a1220 4%,rgba(10,18,32,.94) 37%,rgba(10,18,32,.20) 100%)}
+.fd-hero .hero-in{display:block;padding:clamp(24px,4vw,56px) 20px;max-width:1280px}
+.fd-hero .hero-l{max-width:720px;min-width:0}
+.fd-kicker{font-size:11px;font-weight:700;letter-spacing:.16em;color:#ffb477}
+.fd-hero h1{font-size:clamp(30px,4.5vw,56px);line-height:1.07;max-width:680px;margin:12px 0}
+.fd-finder{background:#fff;color:var(--fd-ink);padding:18px;border-radius:16px;max-width:700px;margin-top:20px;box-shadow:0 12px 30px #0003}
+.fd-finder-label,.fd-search label{display:block;font-weight:700;font-size:12px;letter-spacing:.04em;margin-bottom:8px}
+.fd-finder .vsel{padding:0;box-shadow:none;max-width:none}
+.fd-finder .vsel-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fd-finder .vsel-grid>*{min-width:0}
+.fd-finder .vsel select{min-width:0;height:44px}
+.fd-search{border-top:1px solid var(--fd-line);padding-top:14px;margin-top:14px}
+.fd-search>div{display:flex;gap:8px;align-items:stretch}
+.fd-search input{border:1px solid var(--fd-line);border-radius:9px;padding:10px 12px;flex:1;min-width:0;font:inherit}
+.fd-search button{white-space:nowrap}
+.fd-finder-note,.fd-offer-note{font-size:12px;color:var(--fd-muted);display:block;margin:8px 0 0}
+.fd-offer-note{margin:8px 0 16px}
+.fd-fit-summary,.fd-delivered{display:grid;gap:6px;background:#f4f7fa;border:1px solid var(--fd-line);border-radius:10px;padding:13px;margin:14px 0}
+.fd-fit-summary small,.fd-delivered small{color:var(--fd-muted);font-size:12px}
+.fd-delivered b{font-size:23px;font-variant-numeric:tabular-nums}
+.role-menu .walk-link{display:block;padding:9px 12px;border-radius:9px;text-decoration:none}
+.role-menu .walk-link:hover{background:#f4f6fb}
+.fd-hero :focus-visible,.fd-search :focus-visible,.role-menu :focus-visible{outline:2px solid #0e7cff;outline-offset:2px}
+.po-tbl td{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.fd-hero .hero-in{padding:24px 14px}.fd-hero .hero-bg{opacity:.4}.fd-hero .hero-bg::after{background:linear-gradient(90deg,#0a1220,rgba(10,18,32,.6))}.fd-finder{padding:12px;margin-top:12px}.fd-finder .vsel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-hero .hero-chips{display:none}.fd-hero .hero-sub{font-size:13px;margin:0}.fd-search{margin-top:10px;padding-top:10px}.fd-search input{font-size:16px}.fd-search button{padding:8px 12px;font-size:12px}.fd-finder .vsel select{font-size:16px}.fd-finder .vsel-foot{margin-top:8px}.fd-hero h1{margin:8px 0}.fd-finder-note{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.fd-hero *, .fd-hero *::after{animation:none!important;transition:none!important}}
