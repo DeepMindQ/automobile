@@ -56,3 +56,7 @@ Removed the duplicate standalone Car Explorer and repetitive system shortcut pan
 ## Homepage collection integrity
 
 The central merchandising selector reserves ten available Grade A cards, prioritises active-model matches, then selects non-overlapping personal, deal and featured records. No invented inspection certification is presented: the Grade A heading remains, with evidence and warranty confirmation guidance. Two additional model checks verify distinct collections and active-vehicle recommendations. Visual test adds duplicate-product detection. U006/U008/U141/U159/U160 receive further source coverage, pending formal acceptance and authentic supplier data.
+
+## Cart integrity and disconnected checkout protection
+
+Added accepted-price snapshots and acknowledgement for stale or legacy prices, 99-unit limit, minimum/expiry checks, bulky freight exclusion for free-shipping coupons, basic Indian PIN-format validation, address completeness, local order duplicate guard, and persisted subtotal/fee/discount breakdown. Removed unconnected card/UPI credential fields and inaccurate SMS message; local checkout remains explicitly non-transactional. U223/U231/U232/U238 receive further source evidence. Actual payment, courier serviceability and tax validation still require provider/backend integration. Six additional model checks target the implemented rules; CI acceptance pending at commit time.

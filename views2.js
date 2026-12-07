@@ -16,12 +16,12 @@ VIEWS.cart = function () {
         ${groups.map((g, gi) => `
         <div class="cart-group rv" style="--d:${gi * 70}ms">
           <div class="cg-head">
-            <span class="cg-seller">${esc(g.sl.name)} ${g.sl.verified ? '<i class="vbadge">✓</i>' : ""}</span>
-            <span class="cg-city">📍 ${esc(g.sl.city)} · ${etaLabel(Math.min(...g.items.map(x => x.of.eta)))}</span>
+            <span class="cg-seller">${esc(g.sl?.name||g.seller)}</span>
+            <span class="cg-city">📍 ${esc(g.sl?.city||"Location not recorded")} · ${etaLabel(Math.min(...g.items.map(x => x.of.eta)))}</span>
           </div>
           ${g.items.map(({ c, p, of }) => `
           <div class="cart-item">
-            <a href="#/product/${p.id}"><img src="img/${p.img}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='img/P03.jpg'"></a>
+            <a href="#/product/${p.id}?cond=${encodeURIComponent(of.cond)}&amp;seller=${encodeURIComponent(of.seller)}"><img src="img/${esc(p.img)}.jpg" alt="" loading="lazy" onerror="this.hidden=true"></a>
             <div class="ci-mid">
               <a href="#/product/${p.id}" class="ci-name">${esc(p.name)}</a>
               <div class="ci-meta"><span class="chip ${condCls(of.cond)}">${esc(condLabel(of.cond))}</span><span>${esc(p.brand)}</span><span>${esc(of.wty)}</span></div>
@@ -29,7 +29,7 @@ VIEWS.cart = function () {
             </div>
             <div class="ci-right">
               <div class="pb-qty"><button data-action="qty" data-pid="${p.id}" data-oi="${c.oi}" data-d="-1">−</button><b>${c.q}</b><button data-action="qty" data-pid="${p.id}" data-oi="${c.oi}" data-d="1">+</button></div>
-              <b class="ci-price">${fmt(of.price * c.q)}</b>
+              <b class="ci-price">${fmt(of.price * c.q)}</b>${FDCommerce.priceChanged(c,of)?`<small class="fd-price-change">${Number.isFinite(c.acceptedPrice)?fmt(c.acceptedPrice)+" → "+fmt(of.price)+" per unit":"Confirm current price"}</small>`:""}
               <button class="ci-rm" data-action="fd-save-for-later" data-pid="${p.id}" data-oi="${c.oi}">Save for later</button><button class="ci-rm" data-action="rm" data-pid="${p.id}" data-oi="${c.oi}">${t("remove")}</button>
             </div>
           </div>`).join("")}
@@ -68,7 +68,7 @@ VIEWS.checkout = function () {
   const highValue = totals.total >= 20000;
   const stepCls = n => `cstep ${step === n ? "on" : ""} ${step > n ? "done" : ""}`;
   return `<div class="wrap co-page">
-    <h1 class="pg-title rv">${t("co_title")} <span class="pg-note">${t("guest_note")}</span></h1>
+    <h1 class="pg-title rv">${t("co_title")} <span class="pg-note">${t("guest_note")}</span></h1><p class="fd-checkout-notice" role="note">Local checkout only. No payment, SMS, or shipment is initiated. Use test contact and address information.</p>${cartIssues().length?`<div class="fd-cart-warning" role="alert">${cartIssues().map(x=>`<p>${esc(x)}</p>`).join("")}<a href="#/cart">Review cart →</a></div>`:""}
     <div class="co-steps rv">
       <div class="${stepCls(1)}"><i>1</i><span>${t("step1")}</span></div><em></em>
       <div class="${stepCls(2)}"><i>2</i><span>${t("step2")}</span></div><em></em>
@@ -82,11 +82,11 @@ VIEWS.checkout = function () {
           <p class="co-sub">${t("notif_note")}</p>
           <div class="co-phone">
             <span>+91</span>
-            <input id="coPhone" type="tel" maxlength="10" value="${esc(co.phone)}" placeholder="98220 30002">
+            <input id="coPhone" aria-label="Test mobile number" type="tel" maxlength="10" value="${esc(co.phone)}" placeholder="98220 30002">
           </div>
           ${co.otpSent ? `
             <div class="co-otp">
-              <p>${t("otp_sent_to")} +91 ${esc(co.phone)} · <b>${t("otp_demo_hint")}</b></p>
+              <p>Local code for +91 ${esc(co.phone)} · <b>${t("otp_demo_hint")}</b></p>
               <input id="coOtp" class="otp-in" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="one-time-code">
               <div class="co-otp-acts">
                 <button class="btn btn-acc" data-action="otp-verify">${t("verify")}</button>
@@ -99,7 +99,7 @@ VIEWS.checkout = function () {
         <div class="co-card rv">
           <h3>${t("step2")}</h3>
           <div class="co-addr">
-            <label><span>${t("name_lbl")}</span><input id="adName" value="${esc(co.addr ? co.addr.name : "")}" placeholder="Vinod Singh"></label>
+            <label><span>${t("name_lbl")}</span><input id="adName" value="${esc(co.addr ? co.addr.name : "")}" placeholder="Test customer"></label>
             <label><span>${t("pin_lbl")}</span><input id="adPin" value="${esc(co.addr ? co.addr.pin : S.pin)}" maxlength="6" inputmode="numeric"></label>
             <label class="w2"><span>${t("addr_lbl")}</span><input id="adAddr" value="${esc(co.addr ? co.addr.addr : "")}" placeholder="Shop 4, Baner Road"></label>
             <label><span>${t("city_lbl")}</span><input id="adCity" value="${esc(co.addr ? co.addr.city : (z ? z.city : ""))}"></label>
@@ -126,16 +126,10 @@ VIEWS.checkout = function () {
             <label class="pay-opt ${co.pay === "nb" ? "on" : ""}"><input type="radio" name="pay" data-action="pay-sel" data-v="nb" ${co.pay === "nb" ? "checked" : ""}>
               <b>${t("pm_nb")}</b><span>${t("bank_pick")}</span></label>
           </div>
-          ${co.pay === "upi" ? `<div class="pay-detail"><input id="upiId" placeholder="${t("upi_id_ph")}" value="vinod@upi"></div>` : ""}
-          ${co.pay === "card" ? `<div class="pay-detail">
-            <input id="cardNo" placeholder="${t("card_no_ph")}" maxlength="19" value="4111 1111 1111 1111">
-            <div class="pd-row2"><input placeholder="${t("exp_ph")}" maxlength="5" value="09/29"><input placeholder="CVV" maxlength="3" type="password" value="123"></div>
-          </div>` : ""}
-          ${co.pay === "nb" ? `<div class="pay-detail"><select>${["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", "Kotak Mahindra Bank", "Bank of Maharashtra"].map(b => `<option>${b}</option>`).join("")}</select></div>` : ""}
-          <p class="pay-note">${t("secure_note")} · Razorpay Route / Cashfree split · ${t("pay_receipt_note") || "Receipt issued instantly"}</p>
+          <p class="pay-note">Payment method selection is recorded locally only. A connected payment provider is required for payment collection and settlement.</p>
           <div class="co-nav">
             <button class="btn btn-ghost" data-action="co-back">${t("back")}</button>
-            ${!(window.SH_API && window.SH_API.on) ? `<p class="fd-offer-note" role="note">Test checkout only. No payment will be collected or shipment created. Do not enter real payment details.</p>` : ""}<button class="btn btn-acc btn-lg" data-action="place-order">🔒 ${t("place_order")} · ${fmt(totals.total)}</button>
+            ${!(window.SH_API && window.SH_API.on) ? `<p class="fd-offer-note" role="note">Test checkout only. No payment will be collected or shipment created. Do not enter real payment details.</p>` : ""}<button class="btn btn-acc btn-lg" data-action="place-order" ${cartIssues().length?"disabled":""}>Record local order · ${fmt(totals.total)}</button>
           </div>
         </div>` : ""}
       </div>
@@ -157,7 +151,7 @@ VIEWS.checkout = function () {
 
 /* ---------------- ORDER (success + tracking) ---------------- */
 VIEWS.order = function (r) {
-  const o = S.orders.find(x => x.id === r.id) || S.orders[0];
+  const o = S.orders.find(x => x.id === r.id);
   if (!o) return VIEWS.orders();
   const stage = orderStage(o);
   const stages = [

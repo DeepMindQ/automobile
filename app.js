@@ -284,12 +284,13 @@ const ACT = {
     if (i >= 0) S.cart.splice(i, 1);
     save(); updateChrome(); render(); toast("🗑 " + t("remove"));
   },
+  "fd-accept-prices":()=>{for(const c of S.cart){const o=partById(c.pid)?.offers[c.oi];if(o&&o.seller===c.seller&&o.cond===c.cond)c.acceptedPrice=o.price;}save();render();},
   "coupon-apply": () => {
     const code = ($("#couponIn").value || "").trim().toUpperCase();
     const cp = DB.coupons.find(c => c.code === code);
     const totals = cartTotals();
-    if (cp && totals.sub >= (cp.min || 0)) { S.coupon = code; S.couponInfo = null; save(); toast("🎟 " + t("coupon_ok") + " — " + code); render(); }
-    else if (window.SH_API && window.SH_API.on) {
+    if (FDCommerce.couponValid(cp,totals.sub,totals.bulky)) { S.coupon = code; S.couponInfo = null; save(); toast("🎟 " + t("coupon_ok") + " — " + code); render(); }
+    else if (!cp && window.SH_API && window.SH_API.on) {
       /* dealer promotion? ask the API (scoped to one seller's cart lines) */
       const items = S.cart.map(c => {
         const p = partById(c.pid); const of = p && p.offers[c.oi];
@@ -316,13 +317,13 @@ const ACT = {
   "otp-send": () => {
     const ph = $("#coPhone").value.trim();
     if (!/^\d{10}$/.test(ph)) { toast("📱 10-digit " + t("mobile_lbl"), "bad"); return; }
-    S.co.phone = ph; S.co.otpSent = true; save(); render();
-    toast("📩 " + t("otp_sent_to") + " +91 " + ph);
+    S.co.phone = ph; S.co.otpOk=false; S.co.otpSent = true; save(); render();
+    toast("Local checkout code ready. No SMS was sent.");
   },
   "otp-auto": () => { $("#coOtp").value = "4821"; ACT["otp-verify"](); },
   "otp-verify": () => {
     const code = $("#coOtp").value.trim();
-    if (code === DB.meta.otp) { S.co.otpOk = true; S.co.step = 2; save(); render(); window.scrollTo({ top: 0 }); toast("✅ " + t("verify") + " — +91 " + S.co.phone); }
+    if (S.co.otpSent && $("#coPhone")?.value.trim()===S.co.phone && code === DB.meta.otp) { S.co.otpOk = true; S.co.step = 2; save(); render(); window.scrollTo({ top: 0 }); toast("✅ " + t("verify") + " — +91 " + S.co.phone); }
     else { toast("✕ " + t("otp_bad"), "bad"); }
   },
   "co-back": () => { S.co.step = Math.max(1, S.co.step - 1); save(); render(); },
@@ -331,16 +332,18 @@ const ACT = {
       name: $("#adName").value.trim(), pin: $("#adPin").value.trim(), addr: $("#adAddr").value.trim(),
       city: $("#adCity").value.trim(), state: $("#adState").value.trim(), landmark: $("#adLandmark").value.trim(),
     };
-    if (!addr.name || !/^\d{6}$/.test(addr.pin) || !addr.addr || !addr.city) { toast("📍 " + t("required") + ": " + t("step2"), "bad"); return; }
+    if (!addr.name || !/^[1-9]\d{5}$/.test(addr.pin) || !addr.addr || !addr.city || !addr.state) { toast("📍 " + t("required") + ": " + t("step2"), "bad"); return; }
     S.co.addr = addr; S.pin=addr.pin; S.co.wa = $("#coWa").checked; S.co.step = 3; save(); render(); window.scrollTo({ top: 0 });
     toast("📍 " + addr.city + " " + addr.pin);
   },
-  "pay-sel": el => { S.co.pay = el.dataset.v; save(); render(); },
-  "place-order": () => {
+  "pay-sel": el => { if(!["upi","card","nb"].includes(el.dataset.v))return;S.co.pay = el.dataset.v; save(); render(); },
+  "place-order": (el) => {
     if(!S.cart.length||cartIssues().length||!S.co.otpOk||!S.co.addr||S.co.step!==3){toast("Complete checkout and resolve cart issues first.","bad");return;}
+    if(el?.disabled)return; if(el)el.disabled=true;
     const o = placeOrder(S.co.pay);
+    if(!o){if(el)el.disabled=false;toast("Review checkout details.","bad");return;}
     go("#/order/" + o.id + "?new=1");
-    toast("🎉 " + t("order_ok_t") + " — " + o.id);
+    toast("Local order recorded — " + o.id);
   },
 
   /* orders */

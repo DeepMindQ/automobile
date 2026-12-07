@@ -76,7 +76,7 @@ function etaLabel(eta) { return eta <= 1 ? "24 " + t("hrs") : eta + "–" + (eta
 /* pincode serviceability (mock) — metro pins serviceable, remote shows surcharge (Q125) */
 const METRO_PINS = { "11": "Delhi NCR", "40": "Mumbai", "41": "Pune", "60": "Chennai", "56": "Bengaluru" };
 function pinZone(pin) {
-  if (!/^\d{6}$/.test(pin)) return null;
+  if (!/^[1-9]\d{5}$/.test(pin)) return null;
   const pre = pin.slice(0, 2);
   if (METRO_PINS[pre]) return { zone: "metro", city: METRO_PINS[pre], fee: 0, remote: false };
   return { zone: "remote", city: "Serviceable — remote", fee: 150, remote: true };
@@ -155,8 +155,8 @@ function cartItem(pid, oi) { return S.cart.find(c => c.pid === pid && c.oi === o
 function cartAdd(pid, oi, q) {
   const p = partById(pid),of=p?.offers[oi],qty=Number(q??1),v=activeVeh();
   if(!of||!Number.isInteger(qty)||qty<1||(v&&fitsPart(p,v)===false))return false;
-  const it=cartItem(pid,oi);if((it?.q||0)+qty>of.stock)return false;
-  if(it){it.q+=qty;it.seller=of.seller;it.cond=of.cond;}else S.cart.push({pid,oi,q:qty,seller:of.seller,cond:of.cond});
+  const it=cartItem(pid,oi);if((it?.q||0)+qty>Math.min(99,of.stock))return false;
+  if(it){it.q+=qty;it.seller=of.seller;it.cond=of.cond;}else S.cart.push({pid,oi,q:qty,seller:of.seller,cond:of.cond,acceptedPrice:of.price});
   save(); updateChrome(); return true;
 }
 function cartGroups() {
@@ -185,15 +185,15 @@ function cartTotals() {
   let disc = 0;
   if (S.coupon) {
     const cp = DB.coupons.find(c => c.code === S.coupon);
-    if (cp && sub >= (cp.min || 0)) {
+    if (FDCommerce.couponValid(cp,sub,bulky)) {
       if (cp.pct) disc = Math.min(Math.round(sub * cp.pct / 100), cp.cap || 1e9);
       else if (cp.flat) disc = cp.flat;
       else if (cp.ship) fee = 0;
-    } else if (S.couponInfo && S.couponInfo.dealer) {
+    } else if (!cp && S.couponInfo && S.couponInfo.dealer) {
       /* dealer promotion: discount applies only to that seller's lines */
       let ssub = 0;
       cartGroups().forEach(g => { if (g.seller === S.couponInfo.seller) g.items.forEach(({ c, of }) => { ssub += of.price * c.q; }); });
-      if (ssub >= (S.couponInfo.min || 0)) {
+      if (FDCommerce.couponValid(S.couponInfo,ssub,false)) {
         if (S.couponInfo.pct) disc = Math.min(Math.round(ssub * S.couponInfo.pct / 100), S.couponInfo.cap || 1e9);
         else if (S.couponInfo.flat) disc = Math.min(S.couponInfo.flat, ssub);
       }
@@ -207,8 +207,9 @@ function cartTotals() {
 /* ---------------- orders ---------------- */
 function newOrderId() { return "FDX-" + (20900 + S.orders.length + hashInt(String(Date.now())) % 900); }
 function orderStage(o) { return o.status || 1; }
-function cartIssues(){const v=activeVeh(),issues=[];for(const c of S.cart){const p=partById(c.pid),o=p?.offers[c.oi];if(!o||!Number.isInteger(c.q)||c.q<1||c.q>o.stock)issues.push((p?.name||c.pid)+": offer unavailable or quantity exceeds stock");else if(v&&fitsPart(p,v)===false)issues.push(p.name+": not matched to active vehicle");}return issues;}
+function cartIssues(){const v=activeVeh(),issues=[];for(const c of S.cart){const p=partById(c.pid),o=p?.offers[c.oi];if(!o||!Number.isInteger(c.q)||c.q<1||c.q>o.stock)issues.push((p?.name||c.pid)+": offer unavailable or quantity exceeds stock");else if(v&&fitsPart(p,v)===false)issues.push(p.name+": not matched to active vehicle");else if(FDCommerce.priceChanged(c,o))issues.push(p.name+": review current offer price");}return issues;}
 function placeOrder(payment) {
+  if(!S.cart.length||cartIssues().length||!S.co.otpOk||S.co.step!==3||!S.co.addr||!S.co.addr.name||!S.co.addr.addr||!S.co.addr.city||!S.co.addr.state||! /^[1-9]\d{5}$/.test(S.co.addr.pin)||!['upi','card','nb'].includes(payment||S.co.pay))return null;
   const totals = cartTotals();
   const groups = cartGroups();
   const items = [];
@@ -216,11 +217,11 @@ function placeOrder(payment) {
   const o = {
     id: newOrderId(), date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
     items, status: 1, total: totals.total, wa: S.co.wa, pay: payment || S.co.pay,
-    addr: S.co.addr, veh: activeVeh() ? vehLabel(activeVeh()) : null,
+    localOnly:true, subtotal:totals.sub, discount:totals.disc, deliveryFee:totals.fee, remoteFee:totals.remoteFee, addr: {...S.co.addr}, veh: activeVeh() ? vehLabel(activeVeh()) : null,
     otp: String(1000 + hashInt(String(Date.now())) % 8999),
   };
   S.orders.unshift(o);
-  S.cart = []; S.coupon = null; S.co.step = 1; S.co.otpOk = false;
+  S.cart = []; S.coupon = null; S.couponInfo=null; S.co.step = 1; S.co.otpOk = false; S.co.otpSent=false;
   save(); return o;
 }
 
