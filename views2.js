@@ -5,10 +5,11 @@
 VIEWS.cart = function () {
   const groups = cartGroups();
   const totals = cartTotals();
-  if (!S.cart.length) return `<div class="wrap empty-state rv">
+  if (!S.cart.length) return `<div class="wrap empty-state rv">${fdCartTools()}
     <div class="es-ic">🛒</div><h2>${t("cart_empty")}</h2><p>${t("cart_empty_d")}</p>
     <a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>`;
   return `<div class="wrap cart-page">
+    ${fdCartTools()}
     <h1 class="pg-title rv">${t("my_cart")} <span class="pg-note">${t("multi_seller_note")} · ${t("price_note")}</span></h1>
     <div class="cart-grid">
       <div class="cart-l">
@@ -29,7 +30,7 @@ VIEWS.cart = function () {
             <div class="ci-right">
               <div class="pb-qty"><button data-action="qty" data-pid="${p.id}" data-oi="${c.oi}" data-d="-1">−</button><b>${c.q}</b><button data-action="qty" data-pid="${p.id}" data-oi="${c.oi}" data-d="1">+</button></div>
               <b class="ci-price">${fmt(of.price * c.q)}</b>
-              <button class="ci-rm" data-action="rm" data-pid="${p.id}" data-oi="${c.oi}">${t("remove")}</button>
+              <button class="ci-rm" data-action="fd-save-for-later" data-pid="${p.id}" data-oi="${c.oi}">Save for later</button><button class="ci-rm" data-action="rm" data-pid="${p.id}" data-oi="${c.oi}">${t("remove")}</button>
             </div>
           </div>`).join("")}
         </div>`).join("")}
@@ -49,7 +50,7 @@ VIEWS.cart = function () {
           ${totals.remoteFee ? `<div class="sum-row"><span>${t("remote_fee")}</span><b>${fmt(totals.remoteFee)}</b></div>` : ""}
           <div class="sum-row total"><span>${t("total")}</span><b>${fmt(totals.total)}</b></div>
           <em class="sum-gst">${t("gst_inc")}</em>
-          <button class="btn btn-acc btn-block btn-lg" data-action="go-checkout">${t("proceed")} →</button>
+          <button class="btn btn-acc btn-block btn-lg" data-action="go-checkout" ${cartIssues().length?"disabled":""}>${t("proceed")} →</button>
           <span class="sum-note">${t("guest_note")} · ${t("secure_note")}</span>
         </div>
       </aside>
@@ -266,6 +267,7 @@ VIEWS.garage = function () {
       </div>`).join("")}
     </div>
     ${fdWatchPanel()}
+    ${fdSavedSearchPanel()}
     <div class="gg-add rv">
       <h3>＋ ${t("add_vehicle")}</h3>
       ${vehSelector("ggSel")}
@@ -307,7 +309,7 @@ VIEWS.compare = function () {
   return `<div class="wrap cmp-page">
     <h1 class="pg-title rv">${t("cmp_title")}</h1><p class="fd-offer-note">Compare catalogue specifications, vehicle model match and estimated single-unit delivery totals. Verify exact fit and dealer terms before purchase.</p>
     ${list.length === 0 ? `<div class="empty-state rv"><div class="es-ic">⇄</div><h2>${t("nav_compare")}</h2><p>${t("cmp_empty")}</p><a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>` : `
-    <div class="cmp-tbl-wrap rv"><table class="cmp-tbl">
+    <div class="fd-compare-toolbar"><button class="btn btn-ghost btn-sm" data-action="fd-compare-differences" aria-pressed="false">Show differences only</button><button class="btn btn-ghost btn-sm" data-action="fd-print">Print comparison</button></div><div class="cmp-tbl-wrap rv"><table class="cmp-tbl">
       ${rows.map(([lbl, fn]) => `<tr><th>${lbl}</th>${list.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}
       <tr><th></th>${list.map(p => `<td><button class="btn btn-ghost btn-xs" data-action="cmp" data-id="${p.id}">✕ ${t("remove")}</button></td>`).join("")}</tr>
     </table></div>`}

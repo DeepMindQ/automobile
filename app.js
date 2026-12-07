@@ -66,6 +66,17 @@ const ACT = {
   "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){S.veh=v;save();render();}},
   "fd-car-system": el=>{const key=el.dataset.cat;go("#/search?cat="+encodeURIComponent(key)+(activeVeh()?"&fit=1":"&fit=0"));},
   "fd-clear-recent": ()=>{S.recentParts=[];save();render();},
+  "fd-save-search":()=>fdSaveSearch(),
+  "fd-remove-search":el=>{S.savedSearches=(S.savedSearches||[]).filter(x=>x.hash!==el.dataset.hash);save();render();},
+  "fd-filter-panel":el=>{const panel=$("#fd-search-filters");if(panel){panel.classList.toggle("fd-filter-open");el.setAttribute("aria-expanded",String(panel.classList.contains("fd-filter-open")));}},
+  "fd-result-layout":el=>window.__setParam?.("layout",el.dataset.layout==="list"?"list":""),
+  "fd-stock-filter":()=>window.__setParam?.("stock",route().params.stock==="1"?"":"1"),
+  "fd-print":()=>window.print(),
+  "fd-copy-link":()=>fdCopyLink(),
+  "fd-compare-differences":el=>fdCompareDifferences(el),
+  "fd-save-for-later":el=>fdSaveCart(el.dataset.pid,+el.dataset.oi),
+  "fd-restore-cart":el=>fdRestoreCart(+el.dataset.i),
+  "fd-remove-saved-cart":el=>{S.savedCart.splice(+el.dataset.i,1);save();render();},
   /* chrome */
   "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
@@ -191,7 +202,7 @@ const ACT = {
   "filter-clear": () => { const p = route().params; const keep = p.q ? "?q=" + encodeURIComponent(p.q) : ""; go("#/search" + keep); },
   "fit-toggle": () => { const p = route().params; window.__setParam && window.__setParam("fit", p.fit === "0" ? "1" : "0"); },
   "load-more": () => { const p = route().params; window.__setParam && window.__setParam("pg", String((+p.pg || 1) + 1)); },
-  "price-go": () => { const mn = $('[data-action="price-min"]').value, mx = $('[data-action="price-max"]').value; if (mn) window.__setParam("min", mn); if (mx) window.__setParam("max", mx); if (!mn) window.__setParam("min", ""); if (!mx) window.__setParam("max", ""); },
+  "price-go":()=>{const mn=$('[data-action="price-min"]').value,mx=$('[data-action="price-max"]').value;if((mn&&+mn<0)||(mx&&+mx<0)||(mn&&mx&&+mn>+mx)){toast("Enter a valid price range","bad");return;}const p=new URLSearchParams(location.hash.split("?")[1]||"");p.delete("pg");for(const [k,v] of [["min",mn],["max",mx]]){if(v)p.set(k,v);else p.delete(k);}go("#/search?"+p);},
   "rfq-quick": el => { S.rfqPre = { q: el.dataset.q || "" }; save(); go("#/rfq"); },
 
   /* product */
@@ -222,9 +233,7 @@ const ACT = {
     main.style.objectPosition = ["50% 50%", "20% 40%", "80% 60%"][Math.min(i, 2)] || "50% 50%";
   },
   "fbt-add": el => {
-    cartAdd(el.dataset.id, 0, 1);
-    (el.dataset.others || "").split(",").filter(Boolean).forEach(id => cartAdd(id, 0, 1));
-    flyToCart(el); toast("🛒 " + t("add_all"));
+    const selection=[{id:el.dataset.id,oi:+el.dataset.oi},...(el.dataset.others||"").split(",").filter(Boolean).map(id=>({id,oi:FDCommerce.offer(partById(id),"")?.i}))];if(selection.some(({id,oi})=>{const p=partById(id),o=p?.offers[oi];return !o||o.stock<(cartItem(id,oi)?.q||0)+1||(activeVeh()&&fitsPart(p,activeVeh())===false)})){toast("One or more offers are unavailable or unmatched.","bad");return;}selection.forEach(({id,oi})=>cartAdd(id,oi,1));flyToCart(el);toast("Selected parts added to cart");
   },
   "rf-star": el => {
     S.rfRating = +el.dataset.v;
@@ -254,7 +263,7 @@ const ACT = {
   /* cart */
   "qty": el => {
     const it = cartItem(el.dataset.pid, +el.dataset.oi); if (!it) return;
-    it.q = Math.max(1, Math.min(9, it.q + +el.dataset.d));
+    const stock=partById(it.pid)?.offers[it.oi]?.stock||0;const q=it.q+Number(el.dataset.d);if(q>stock){toast("Available stock: "+stock,"bad");return;}it.q=Math.max(1,Math.min(99,q));
     save(); updateChrome(); render();
   },
   "rm": el => {
@@ -288,7 +297,7 @@ const ACT = {
   },
   "coupon-hint": el => { $("#couponIn").value = el.dataset.code; },
   "coupon-rm": () => { S.coupon = null; S.couponInfo = null; save(); render(); },
-  "go-checkout": () => { if (S.cart.length) go("#/checkout"); },
+  "go-checkout":()=>{if(cartIssues().length){toast("Resolve unavailable or unmatched cart items first.","bad");return;}if(S.cart.length)go("#/checkout");},
 
   /* checkout */
   "otp-send": () => {
@@ -310,11 +319,12 @@ const ACT = {
       city: $("#adCity").value.trim(), state: $("#adState").value.trim(), landmark: $("#adLandmark").value.trim(),
     };
     if (!addr.name || !/^\d{6}$/.test(addr.pin) || !addr.addr || !addr.city) { toast("📍 " + t("required") + ": " + t("step2"), "bad"); return; }
-    S.co.addr = addr; S.co.wa = $("#coWa").checked; S.co.step = 3; save(); render(); window.scrollTo({ top: 0 });
+    S.co.addr = addr; S.pin=addr.pin; S.co.wa = $("#coWa").checked; S.co.step = 3; save(); render(); window.scrollTo({ top: 0 });
     toast("📍 " + addr.city + " " + addr.pin);
   },
   "pay-sel": el => { S.co.pay = el.dataset.v; save(); render(); },
   "place-order": () => {
+    if(!S.cart.length||cartIssues().length||!S.co.otpOk||!S.co.addr||S.co.step!==3){toast("Complete checkout and resolve cart issues first.","bad");return;}
     const o = placeOrder(S.co.pay);
     go("#/order/" + o.id + "?new=1");
     toast("🎉 " + t("order_ok_t") + " — " + o.id);
@@ -333,8 +343,7 @@ const ACT = {
   },
   "reorder": el => {
     const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
-    o.items.forEach(it => { const p = partById(it.p); const oi = Math.max(0, p.offers.findIndex(x => x.cond === it.cond)); cartAdd(it.p, oi, it.q); });
-    toast("↺ " + t("reorder") + " — " + o.items.length + " × " + t("view_details")); go("#/cart");
+    let added=0;for(const it of o.items){const p=partById(it.p);const picked=p&&FDCommerce.offer(p,it.cond,it.seller);if(picked&&cartAdd(it.p,picked.i,it.q))added++;}toast(added+" of "+o.items.length+" original offers added. Current prices apply.");go("#/cart");
   },
   "cancel-item": el => { toast("✓ " + t("cancel_ord") + " — " + t("addr_change_note")); },
   "return-req": el => {

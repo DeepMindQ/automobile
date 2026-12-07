@@ -8,7 +8,7 @@ const DEFAULT_STATE = {
   veh: null, vehicles: [],
   cart: [], wish: [], cmp: [],
   orders: [], rfqs: [], tickets: [], reviews: {},
-  fitFails: [], pin: "411001", recentParts: [], priceWatch: {},
+  fitFails: [], pin: "411001", recentParts: [], priceWatch: {}, savedSearches: [], savedCart: [],
   co: { step: 1, phone: "", otpOk: false, addr: null, pay: "upi", wa: true, notif: true },
   coupon: null, chat: [], ribbon: true,
   sellerPlan: "pro", ads: { budget: 500, cpc: 12 }, wsExGst: true,
@@ -117,6 +117,7 @@ function searchParts(q, o) {
   }
   // condition filter
   if (o.cond) list = list.filter(p => p.offers.some(x=>x.cond===o.cond));
+  if(o.stock==="1")list=list.filter(p=>p.offers.some(x=>x.stock>0&&(!o.cond||x.cond===o.cond)));
   // category
   if (o.cat) list = list.filter(p => p.cat === o.cat);
   // part brand
@@ -131,7 +132,7 @@ function searchParts(q, o) {
   if (o.wty === "1") list = list.filter(p => p.conds.some(c => c === "OEM" || c === "OES"));
   if (o.wty === "0") list = list.filter(p => p.conds.some(c => c !== "OEM" && c !== "OES"));
   // delivery (Q183): min eta ≤ N
-  if (o.eta) list = list.filter(p => Math.min(...p.offers.map(x => x.eta)) <= +o.eta);
+  if (o.eta) list = list.filter(p => p.offers.some(x=>x.eta<=+o.eta&&(!o.cond||x.cond===o.cond)&&x.stock>0));
   // discount
   if (o.deal) list = list.filter(p => p.opts.deal);
   // fitment: hide incompatible when vehicle selected (Q028)
@@ -144,7 +145,8 @@ function searchParts(q, o) {
     case "price_h": list.sort((a, b) => comparePrice(b) - comparePrice(a)); break;
     case "rating": list.sort((a, b) => b.rating - a.rating || b.rc - a.rc); break;
     case "new": list.sort((a, b) => (b.id > a.id ? 1 : -1)); break;
-    case "fast": list.sort((a, b) => Math.min(...a.offers.map(x => x.eta)) - Math.min(...b.offers.map(x => x.eta))); break;
+    case "fast": {const eta=p=>Math.min(...p.offers.filter(x=>x.stock>0&&(!o.cond||x.cond===o.cond)).map(x=>x.eta));list.sort((a,b)=>eta(a)-eta(b));break;}
+    case "delivered": list.sort((a,b)=>FDCommerce.delivered(a,FDCommerce.offer(a,o.cond).o,!!pinZone(S.pin)?.remote)-FDCommerce.delivered(b,FDCommerce.offer(b,o.cond).o,!!pinZone(S.pin)?.remote));break;
     case "deal": list.sort((a, b) => (b.opts.deal || 0) - (a.opts.deal || 0)); break;
     default: // featured: sponsored first, then rating
       list.sort((a, b) => (b.opts.sponsored ? 1 : 0) - (a.opts.sponsored ? 1 : 0) || b.rating - a.rating);
@@ -211,6 +213,7 @@ function cartTotals() {
       }
     }
   }
+  disc=Math.max(0,Math.min(sub,disc));if(!sub){fee=0;remoteFee=0;}
   const total = Math.max(0, sub - disc + fee + remoteFee);
   return { sub, mrp, fee, remoteFee, disc, total, bulky, hazmat, save: mrp - sub };
 }
@@ -218,6 +221,7 @@ function cartTotals() {
 /* ---------------- orders ---------------- */
 function newOrderId() { return "FDX-" + (20900 + S.orders.length + hashInt(String(Date.now())) % 900); }
 function orderStage(o) { return o.status || 1; }
+function cartIssues(){const v=activeVeh(),issues=[];for(const c of S.cart){const p=partById(c.pid),o=p?.offers[c.oi];if(!o||!Number.isInteger(c.q)||c.q<1||c.q>o.stock)issues.push((p?.name||c.pid)+": offer unavailable or quantity exceeds stock");else if(v&&fitsPart(p,v)===false)issues.push(p.name+": not matched to active vehicle");}return issues;}
 function placeOrder(payment) {
   const totals = cartTotals();
   const groups = cartGroups();
@@ -239,8 +243,7 @@ function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [path, qs] = h.split("?");
   const seg = path.split("/").filter(Boolean);
-  const params = {};
-  if (qs) qs.split("&").forEach(kv => { const [k, v] = kv.split("="); params[decodeURIComponent(k)] = decodeURIComponent(v || ""); });
+  const params = Object.fromEntries(new URLSearchParams(qs||""));
   return { name: seg[0] || "home", id: seg[1] || null, params };
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }

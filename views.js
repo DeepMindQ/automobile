@@ -285,7 +285,7 @@ VIEWS.search = function (r) {
   const o = {
     q: p.q || "", cat: p.cat || "", cond: p.cond || "", brand: p.brand || "",
     min: p.min || "", max: p.max || "", rating: p.rating || "", wty: p.wty || "",
-    eta: p.eta || "", deal: p.deal || "", sort: p.sort || "feat", fitOnly: p.fit !== "0",
+    eta: p.eta || "", deal: p.deal || "", stock:p.stock||"", sort: p.sort || "feat", fitOnly: p.fit !== "0",
   };
   const res = searchParts(o.q, Object.assign({ veh: veh || undefined }, o));
   /* smart fitment fallback (Q-fix): if fitment filter silently removes everything,
@@ -297,10 +297,10 @@ VIEWS.search = function (r) {
   }
   const resEff = relaxed ? resAll : res;
   const perPage = 24;
-  const shown = (+(p.pg || 1)) * perPage;
+  const shown = Math.max(1,Math.min(100,Number.parseInt(p.pg||"1",10)||1))*perPage;
   const list = resEff.list.slice(0, shown);
   const partBrands = Array.from(new Set(DB.parts.map(x => x.brand))).sort();
-  const anyFilter = o.cat || o.cond || o.brand || o.min || o.max || o.rating || o.wty || o.eta || o.deal;
+  const anyFilter = o.cat || o.cond || o.brand || o.min || o.max || o.rating || o.wty || o.eta || o.deal || o.stock;
   function setParam(k, v) {
     const np = Object.assign({}, p); delete np.pg;
     if (v === "" || v == null) delete np[k]; else np[k] = v;
@@ -317,7 +317,7 @@ VIEWS.search = function (r) {
         <span class="sh-count">${resEff.list.length.toLocaleString("en-IN")} ${t("results_found")}</span></h1>
       <div class="sh-tools">
         <label class="sh-sort"><span>${t("sort_by")}:</span>
-          <select data-action="sort">${[["feat", t("sort_feat")], ["price_l", t("sort_price_l")], ["price_h", t("sort_price_h")], ["rating", t("sort_rating")], ["new", t("sort_new")], ["fast", t("sort_fast")], ["deal", t("h_deals")]].map(([v, l]) => `<option value="${v}" ${o.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+          <select data-action="sort">${[["feat", t("sort_feat")], ["price_l", t("sort_price_l")], ["price_h", t("sort_price_h")], ["rating", t("sort_rating")], ["new", t("sort_new")], ["fast", t("sort_fast")], ["delivered","Estimated delivered price"], ["deal", t("h_deals")]].map(([v, l]) => `<option value="${v}" ${o.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
         </label>
       </div>
     </div>
@@ -331,9 +331,9 @@ VIEWS.search = function (r) {
       <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}`}
 
     <p class="fd-offer-note">Sample catalogue · model matches are not engine-level or dealer-confirmed fitment.</p>
-    <div class="fd-results-tools"><span>${veh ? esc(vehLabel(veh)) : "All vehicles"}</span><a href="#/garage">Manage vehicle →</a></div>
+    <div class="fd-results-tools fd-results-advanced"><span>${veh ? esc(vehLabel(veh)) : "All vehicles"}</span><div><button class="btn btn-ghost btn-sm" data-action="fd-save-search">Save search</button><button class="btn btn-ghost btn-sm" data-action="fd-filter-panel" aria-expanded="false" aria-controls="fd-search-filters">Filters</button><button class="btn btn-ghost btn-sm" data-action="fd-result-layout" data-layout="${p.layout==="list"?"grid":"list"}">${p.layout==="list"?"Grid view":"List view"}</button><a href="#/garage">Manage vehicle →</a></div></div>
     <div class="search-body">
-      <aside class="sfil">
+      <aside class="sfil" id="fd-search-filters">
         <div class="sfil-head"><b>${t("filters")}</b>${anyFilter ? `<button data-action="filter-clear">${t("clear_all")}</button>` : ""}</div>
         ${anyFilter ? `<div class="sfil-chips">${o.cat ? chip("cat", o.cat, catName(o.cat)) : ""}${o.cond ? chip("cond", o.cond, condLabel(o.cond)) : ""}${o.brand ? chip("brand", o.brand, o.brand) : ""}${o.rating ? chip("rating", o.rating, o.rating + "★+") : ""}${o.eta ? chip("eta", o.eta, "≤ " + o.eta + " " + t("days")) : ""}${o.wty ? chip("wty", o.wty, t("f_warranty")) : ""}${o.deal ? chip("deal", o.deal, t("h_deals")) : ""}</div>` : ""}
         <div class="sf-group"><h4>${t("f_cat")}</h4>
@@ -342,6 +342,7 @@ VIEWS.search = function (r) {
         <div class="sf-group"><h4>${t("f_cond")}</h4>
           ${[["OEM", t("cond_oem")], ["OES", t("cond_oes")], ["REFA", t("cond_refa")], ["REFB", t("cond_refb")], ["SAL", t("cond_sal")], ["RPR", t("cond_rpr")]].map(([v, l]) => `<label class="sf-row"><input type="radio" name="f-cond" data-action="filter" data-k="cond" data-v="${v}" ${o.cond === v ? "checked" : ""}> <span>${esc(l)}</span> <em>${DB.parts.filter(x => x.conds.includes(v)).length}</em></label>`).join("")}
         </div>
+        <div class="sf-group"><h4>Availability</h4><button class="btn btn-ghost btn-xs" data-action="fd-stock-filter" aria-pressed="${o.stock==="1"}">${o.stock==="1"?"✓ In-stock only":"Show in-stock only"}</button></div>
         <div class="sf-group"><h4>${t("f_price")}</h4>
           <div class="sf-price">
             <input type="number" placeholder="0" value="${esc(o.min)}" data-action="price-min" min="0">
@@ -372,7 +373,7 @@ VIEWS.search = function (r) {
               ${veh && o.fitOnly ? `<button class="btn btn-ghost" data-action="fit-toggle">${t("only_fit_off")}</button>` : `<button class="btn btn-ghost" data-action="filter-clear">${t("clear_all")}</button>`}
             </div>
           </div>` : `
-          <div class="pgrid pg-list">
+          <div class="fd-result-count">Showing ${list.length.toLocaleString("en-IN")} of ${resEff.list.length.toLocaleString("en-IN")} matches</div><div class="pgrid pg-list ${p.layout==="list"?"fd-list-view":""}">
             ${list.map((x, i) => card(x, { i, condition:o.cond })).join("")}
           </div>
           ${resEff.list.length > shown ? `<div class="load-more"><button class="btn btn-ghost" data-action="load-more">${t("load_more")} (${resEff.list.length - shown})</button></div>` : ""}`}
@@ -405,13 +406,13 @@ VIEWS.product = function (r) {
   }
   myRevs.forEach(x => revs.unshift(x));
   const bars = [72, 20, 5, 2, 1];
-  const related = DB.parts.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  const related = DB.parts.filter(x => x.cat === p.cat && x.id !== p.id && (!veh||fitsPart(x,veh))&&x.offers.some(o=>o.stock>0)).slice(0, 4);
   const fbt = related.slice(0, 2);
-  const fbtTotal = p.from + fbt.reduce((a, x) => a + x.from, 0);
+  const fbtTotal = of.price + fbt.reduce((a, x) => a + FDCommerce.offer(x,"").o.price, 0);
   const descLoc = DB.descLoc[p.id] && DB.descLoc[p.id][S.lang];
   const gallery = [p.img]; // one representative catalogue image, not three separate photos
   const delivered = x => x.price + (p.opts.bulky ? 499 : x.price < 499 ? 79 : 0) + (pinZone(S.pin)?.remote ? 150 : 0);
-  const ranked = p.offers.map((x,i) => ({x,i})).sort((a,b) => delivered(a.x)-delivered(b.x));
+  const ranked = p.offers.map((x,i) => ({x,i})).sort((a,b) => Number(b.x.stock>0)-Number(a.x.stock>0)||delivered(a.x)-delivered(b.x));
   return `
   <div class="wrap pd-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search?cat=${p.cat}">${esc(catName(p.cat))}</a> / <b>${esc(p.name)}</b></nav>
@@ -441,7 +442,7 @@ VIEWS.product = function (r) {
         <div class="pd-head rv">
           <div class="pc-cats">${condChips(p, 6)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}${p.opts.verifiedOnly ? `<span class="chip c-oem">${t("verified_only_note")}</span>` : ""}</div>
           <h1>${esc(p.name)}</h1>
-          <div class="fd-product-utility"><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
+          <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
           <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
             <span class="pd-brand">${esc(p.brand)}</span> ${stars(p.rating)}<b>${p.rating}</b><a href="#/product/${p.id}" onclick="return false" class="pd-revlink">${p.rc} ${t("reviews_t").toLowerCase()}</a>
@@ -496,18 +497,18 @@ VIEWS.product = function (r) {
 
     <div class="pd-offers rv" style="--d:140ms">
       <h3>Compare dealer offers <span>(${p.offers.length})</span></h3>
-      <p class="fd-offer-note">Sorted by estimated total delivered price for one unit. Sample prices and delivery estimates; not dealer-confirmed.</p>
+      <p class="fd-offer-note">Available offers first, sorted by estimated delivered price. Catalogue estimates require dealer confirmation.</p><div class="fd-offer-filters"><label>Condition <select id="fd-offer-filter"><option value="">All conditions</option>${p.conds.map(c=>`<option value="${esc(c)}">${esc(condLabel(c))}</option>`).join("")}</select></label><label><input id="fd-offer-stock" type="checkbox"> In stock only</label><span id="fd-offer-count" role="status">${ranked.length} offers</span></div>
       <div class="po-scroll">
       <table class="po-tbl">
         <thead><tr><th></th><th>${t("cond")}</th><th>Part price</th><th>Est. delivered</th><th>${t("in_stock")}</th><th>${t("f_delivery")}</th><th>${t("f_warranty")}</th><th>${t("sold_by")}</th></tr></thead>
         <tbody>
         ${ranked.map(({x,i}, rank) => {
           const s2 = sellerById(x.seller);
-          return `<tr class="${i === Math.min(sel, p.offers.length - 1) ? "on" : ""}" data-action="offer-sel" data-i="${i}">
-            <td>${rank === 0 ? `<span class="po-best">Lowest estimated total</span>` : x.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}</td>
+          return `<tr class="${i === Math.min(sel, p.offers.length - 1) ? "on" : ""}" data-offer-cond="${esc(x.cond)}" data-offer-stock="${x.stock}" data-action="offer-sel" data-i="${i}">
+            <td>${rank === 0 && x.stock>0 ? `<span class="po-best">Lowest available estimate</span>` : x.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}</td>
             <td><span class="chip ${condCls(x.cond)}">${esc(condLabel(x.cond))}</span></td>
             <td>${fmt(x.price)}</td><td><b>${fmt(delivered(x))}</b></td>
-            <td>${x.stock <= 5 ? `<span class="txt-warn">${t("low_stock")}</span>` : t("in_stock")}</td>
+            <td>${x.stock<=0?"Out of stock":x.stock <= 5 ? `<span class="txt-warn">${t("low_stock")}</span>` : t("in_stock")}</td>
             <td>${etaLabel(x.eta)}</td>
             <td><small>${esc(x.wty)}</small></td>
             <td class="po-seller"><small><b class="po-sn"><a href="#/shop/${esc(x.seller)}">${esc(s2.name)}</a></b> ${stars(s2.rating, 1)} <span class="po-src">${s2.rating} · ${esc(s2.city)}${x.insp ? ` · <span class="po-insp">✓ ${t("trust_chip_insp")}</span>` : ""}</span></small></td>
@@ -519,17 +520,18 @@ VIEWS.product = function (r) {
     </div>
 
     ${pdEvidence(p, of)}
+    <section class="fd-pdp-assurance"><div><b>Confirm the reference</b><p>Compare manufacturer number and cross references before ordering.</p></div><div><b>Review the condition</b><p>Check the selected dealer’s warranty, evidence and return terms.</p></div><div><b>Need help with fitment?</b><p><a href="#/part-assistant">Prepare a part identification request →</a></p></div></section>
 
     ${fbt.length ? `<div class="pd-fbt rv">
-      <h3>${t("fbt")}</h3>
+      <h3>Related component selection</h3><p class="fd-offer-note">Individually priced catalogue suggestions, not a verified installation kit.</p>
       <div class="fbt-row">
         <div class="fbt-items">
-          <div class="fbt-it"><img src="img/${p.img}.jpg" alt=""><b>${esc(p.name)}</b><span>${fmt(p.from)}</span></div>
+          <div class="fbt-it"><img src="img/${p.img}.jpg" alt=""><b>${esc(p.name)}</b><span>${fmt(of.price)}</span></div>
           <span class="fbt-plus">+</span>
-          ${fbt.map(x => `<div class="fbt-it"><img src="img/${x.img}.jpg" alt="" loading="lazy"><b>${esc(x.name)}</b><span>${fmt(x.from)}</span></div>`).join("")}
+          ${fbt.map(x => `<div class="fbt-it"><img src="img/${x.img}.jpg" alt="" loading="lazy"><b>${esc(x.name)}</b><span>${fmt(FDCommerce.offer(x,"").o.price)}</span></div>`).join("")}
         </div>
         <div class="fbt-cta"><b>${fmt(fbtTotal)}</b>
-          <button class="btn btn-cart" data-action="fbt-add" data-id="${p.id}" data-others="${fbt.map(x => x.id).join(",")}">${t("add_all")}</button>
+          <button class="btn btn-cart" data-action="fbt-add" data-id="${p.id}" data-oi="${sel}" data-others="${fbt.map(x => x.id).join(",")}" ${fit===false||of.stock<=0?"disabled":""}>${t("add_all")}</button>
         </div>
       </div>
     </div>` : ""}

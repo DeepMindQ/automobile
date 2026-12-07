@@ -70,3 +70,7 @@ Ten distinct in-stock Grade A products are selected (five columns on wide screen
 ### Additional buying and reporting tools
 
 Added local photo request preparation (no recognition or network transmission), a service-kit selector with stock and model-match checks, one-column reference CSV lookup, dealer-scoped product cards, filtered numeric reporting, report focus mode and local saved report views. The sample order/price information is not live. Server-side messaging, authenticated data and dealer workflows still need the production backend.
+
+### Expanded storefront assurance
+
+Added stock-aware and condition-aware search, delivered-price sorting, list/grid layout, responsive filters, saved search, offer filters, technical comparison differences, product sharing and printing, saved-for-later cart, checkout validation and stock-aware bundle/reorder operations. These are local catalogue features; payment, availability and fitment require server verification.
