@@ -119,9 +119,7 @@ const trackUrl = (courier, awb) => {
    ACCOUNT VIEW
    ================================================================ */
 VIEWS.account = function () {
-  if (!ALIVE()) return `<div class="wrap empty-state rv"><div class="es-ic">👤</div>
-    <h2>${at("acc_title")}</h2><p>${at("acc_demo")}</p>
-    <a class="btn btn-acc" href="#/home">Fixit Drive</a></div>`;
+  if (!ALIVE()) return fdLocalAccount();
   if (!ASIGNED()) return accountSignin();
   const me = S.accMe || {};
   return `<div class="wrap acc-page">

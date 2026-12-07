@@ -98,7 +98,7 @@ VIEWS.checkout = function () {
       ${step === 2 ? `
         <div class="co-card rv">
           <h3>${t("step2")}</h3>
-          <div class="co-addr">
+          ${fdLocalAddressPicker()}<div class="co-addr">
             <label><span>${t("name_lbl")}</span><input id="adName" value="${esc(co.addr ? co.addr.name : "")}" placeholder="Test customer"></label>
             <label><span>${t("pin_lbl")}</span><input id="adPin" value="${esc(co.addr ? co.addr.pin : S.pin)}" maxlength="6" inputmode="numeric"></label>
             <label class="w2"><span>${t("addr_lbl")}</span><input id="adAddr" value="${esc(co.addr ? co.addr.addr : "")}" placeholder="Shop 4, Baner Road"></label>
@@ -214,14 +214,15 @@ VIEWS.order = function (r) {
 };
 
 /* ---------------- ORDERS ---------------- */
-VIEWS.orders = function () {
+VIEWS.orders = function (r={params:{}}) {
   if (!S.orders.length) return `<div class="wrap empty-state rv"><div class="es-ic">📦</div><h2>${t("no_orders")}</h2><p>${t("cart_empty_d")}</p><a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>`;
+  const q=r.params.q||"",scope=r.params.scope||"",rows=FDBuyer.filter(S.orders,q,scope,partById),page=FDCommerce.pageInfo(rows.length,r.params.pg,10);
   return `<div class="wrap orders-page">
-    <h1 class="pg-title rv">${t("my_orders")}</h1>
+    <h1 class="pg-title rv">${t("my_orders")}</h1><form id="fd-order-search" class="fd-order-filter"><label>Search order or part<input name="q" value="${esc(q)}" placeholder="Order number or part"></label><label>Record type<select name="scope">${[["","All records"],["local","Local orders"],["cancelled","Cancelled local orders"],["sample","Sample / external records"]].map(([v,l])=>`<option value="${v}" ${scope===v?"selected":""}>${l}</option>`).join("")}</select></label><button class="btn btn-acc" type="submit">Search</button></form><p class="fd-offer-note">${rows.length} matching records · local orders are not paid or dispatched.</p>
     <div class="ord-list">
-    ${S.orders.map((o, i) => {
+    ${rows.slice(page.start,page.end).map((o, i) => {
       const stage = orderStage(o);
-      const stageLbl = o.localOnly?"Local order":t(["st1", "st2", "st3", "st4", "st5"][stage - 1]);
+      const stageLbl = o.localOnly?FDBuyer.status(o):t(["st1", "st2", "st3", "st4", "st5"][stage - 1]);
       return `<a class="ord-row rv" href="#/order/${o.id}" style="--d:${i * 60}ms">
         <div class="or-l">
           <span class="or-id">${o.id}</span><em>${o.date}</em>
@@ -231,8 +232,8 @@ VIEWS.orders = function () {
           <div class="or-prog"><i style="width:${stage / 5 * 100}%"></i></div><small>${stageLbl}</small></div>
         <div class="or-r"><b>${fmt(o.total)}</b><span class="chip ${stage === 5 ? "c-oem" : "c-oes"}">${stageLbl}</span></div>
       </a>`;
-    }).join("")}
-    </div>
+    }).join("")||"<p>No matching orders.</p>"}
+    </div><nav class="fd-order-pages" aria-label="Order pagination">${page.current>1?`<a href="#/orders?q=${encodeURIComponent(q)}&amp;scope=${encodeURIComponent(scope)}&amp;pg=${page.current-1}">Previous</a>`:""}<span>Page ${page.current} of ${page.pages}</span>${page.current<page.pages?`<a href="#/orders?q=${encodeURIComponent(q)}&amp;scope=${encodeURIComponent(scope)}&amp;pg=${page.current+1}">Next</a>`:""}</nav>
   </div>`;
 };
 
