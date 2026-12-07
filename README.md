@@ -58,3 +58,7 @@ Homepage now centres on vehicle and OEM search. The former top ribbon has been r
 `tour/operations.html` adds a shared sample order across buyer, Dealer A, Dealer B, finance, and admin. Order events, independent tracking, mirror return, partial refund, payout reconciliation and operational queues persist locally. It is separate from the real storefront cart and original captured portal pages, and cannot process actual money or shipments. Role selection is a demo switch, not authentication. Do not put real customer information in this workspace. Model test: `node tour/operations-test.cjs`.
 
 PHP/MySQL integration remains a separate acceptance gate: connect the actual developer backend and staging database, enforce server-side role permissions, transactions and idempotency, verify courier/payment sandbox, link the real cart and audit trail, and run end-to-end tests. No credentials or private dealer data belong in this public repository.
+
+### Business workspace and storefront visual upgrade
+
+The storefront includes automotive system navigation, category/editorial collections, brand-to-vehicle selection and refined catalogue/product layouts. The admin and dealer workspaces expose all 15 and 9 existing captured screens through grouped sidebar navigation. Table filters, numeric/text sort, status distribution, CSV export (formula escaped) and print work on captured records; original mutation controls remain disabled because the PHP/MySQL backend is not in this repository. No production credentials or actual BI vendor integration is included.

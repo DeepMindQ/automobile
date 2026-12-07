@@ -33,7 +33,7 @@ function card(p, o) {
       <div class="pc-cats">${condChips(p)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
       <a class="pc-name" href="#/product/${p.id}">${esc(p.name)}</a>
       <div class="pc-brand">${esc(p.brand)} · <span class="pc-oem">${esc(p.oem)}</span></div>
-      <div class="pc-rate">${stars(p.rating, 1)}<b>${p.rating}</b><span>(${p.rc})</span></div>
+      <div class="pc-rate"><span class="fd-part-ref">Compare ${p.offers.length} ${p.offers.length===1?"offer":"offers"}</span></div>
       <div class="pc-price">
         <b>${fmt(p.from)}</b>${p.mrp > p.from ? `<s>${fmt(p.mrp)}</s><em>${t("you_save")} ${fmt(p.mrp - p.from)}</em>` : ""}
       </div>
@@ -151,10 +151,10 @@ VIEWS.home = function () {
   const brands = Object.keys(DB.carDB);
   return `
   <section class="hero fd-hero">
-    <div class="hero-bg" style="background-image:url('img/W1.jpg')"></div>
+    <div class="hero-bg" style="background-image:url('img/W1.jpg')"></div><div class="fd-road-grid" aria-hidden="true"></div>
     <div class="hero-in">
       <div class="hero-l">
-        <span class="fd-kicker">FIXIT DRIVE / PARTS MARKETPLACE</span>
+        <span class="fd-kicker"><i></i> AUTOMOTIVE PARTS MARKETPLACE</span>
         <h1>${S.lang === "hi" ? "अपनी कार के लिए सही पार्ट खोजें।" : S.lang === "mr" ? "आपल्या कारसाठी योग्य भाग शोधा." : "Find the right part for your car."}</h1>
         <p class="hero-sub">${S.lang === "hi" ? "वाहन चुनें, पार्ट नंबर खोजें और डीलर के ऑफर की तुलना करें।" : S.lang === "mr" ? "वाहन निवडा, भाग क्रमांक शोधा आणि विक्रेत्यांच्या ऑफरची तुलना करा." : "Choose your vehicle, search by part number and compare dealer offers in one place."}</p>
         <div class="fd-finder">
@@ -166,18 +166,38 @@ VIEWS.home = function () {
           </form>
           <small class="fd-finder-note">Select your car to filter catalogue matches, or search by reference number.</small>
         </div>
-        <div class="hero-chips"><span>✓ Compare dealer offers</span><span>✓ Condition &amp; warranty</span><span>✓ Model-level fitment</span></div>
+        <div class="hero-chips"><span>Compare dealer offers</span><span>Condition &amp; warranty</span><span>Model-level fitment</span></div>
       </div>
+      <aside class="fd-hero-side" aria-label="Popular part searches">
+        <div class="fd-gauge" aria-hidden="true"><svg viewBox="0 0 220 128" fill="none"><path d="M20 108a90 90 0 0 1 180 0" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M20 108a90 90 0 0 1 180 0" stroke="#ff6b1a" stroke-width="4" stroke-dasharray="3 12"/><path d="M110 108 168 44" stroke="#ff6b1a" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="108" r="7" fill="#ff6b1a"/></svg></div>
+        <small>SHOP BY SYSTEM</small><h2>Built around<br>your vehicle.</h2>
+        <div class="fd-hero-links">${DB.cats.slice(0,4).map(c=>`<a href="#/search?cat=${esc(c.id)}"><span>${esc(catName(c.id))}</span><span aria-hidden="true">↗</span></a>`).join("")}</div>
+      </aside>
     </div>
   </section>
 
-  <section class="wrap">
+  <section class="fd-service-strip wrap" aria-label="Shopping tools">
+    <a href="#/garage"><span class="fd-service-icon">01</span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
+    <a href="#/compare"><span class="fd-service-icon">02</span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>
+    <a href="#/orders"><span class="fd-service-icon">03</span><div><b>Order tracking</b><small>View orders and shipment updates</small></div><span>↗</span></a>
+    <a href="#/rfq"><span class="fd-service-icon">04</span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
+  </section>
+
+  <section class="wrap fd-category-section">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
-    <div class="cat-grid">
+    <div class="cat-grid fd-system-grid">
       ${DB.cats.map((c, i) => `<a class="cat-tile rv" href="#/search?cat=${c.id}" style="--d:${i * 40}ms">
         <img src="img/${c.img}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='img/P03.jpg'">
-        <b>${esc(catName(c.id))}</b><span>${c.note}</span><i class="ct-go"></i>
+        <b>${esc(catName(c.id))}</b><span>${esc(c.note)}</span><i class="ct-go"></i>
       </a>`).join("")}
+    </div>
+  </section>
+
+  <section class="wrap fd-feature-band">
+    <div class="fd-editorial-grid">
+      <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
+      <a class="fd-editorial" href="#/search?cond=OES" style="--fd-photo:url('img/W4.jpg')"><div><small>ALTERNATIVE OPTIONS</small><h2>Explore OES parts</h2><span>Browse parts →</span></div></a>
+      <a class="fd-editorial" href="#/search?cond=REFA" style="--fd-photo:url('img/W5.jpg')"><div><small>CONDITION &amp; VALUE</small><h2>Refurbished parts</h2><span>Browse parts →</span></div></a>
     </div>
   </section>
 
@@ -213,9 +233,7 @@ VIEWS.home = function () {
 
   <section class="wrap">
     ${sectionHead(t("footer_shop"), t("h_shopbrand"))}
-    <div class="brand-marquee"><div class="bm-in">
-      ${brands.concat(brands).map(b => `<a href="#/search?q=${encodeURIComponent(b)}">${esc(b)}</a>`).join("")}
-    </div></div>
+    <div class="fd-brand-grid">${brands.map(b => `<button type="button" data-action="home-make" data-make="${esc(b)}">${esc(b)}<span aria-hidden="true">↗</span></button>`).join("")}</div>
   </section>
 
   <section class="how-band">
@@ -304,6 +322,7 @@ VIEWS.search = function (r) {
       <div class="fb-acts"><a href="#/garage" class="btn btn-ghost btn-xs">${t("change")}</a><button class="btn btn-ghost btn-xs" data-action="fit-toggle">${o.fitOnly ? t("h_cat") : t("only_fit")}</button></div></div>` : ""}`}
 
     <p class="fd-offer-note">Sample catalogue · model matches are not engine-level or dealer-confirmed fitment.</p>
+    <div class="fd-results-tools"><span>${veh ? esc(vehLabel(veh)) : "All vehicles"}</span><a href="#/garage">Manage vehicle →</a></div>
     <div class="search-body">
       <aside class="sfil">
         <div class="sfil-head"><b>${t("filters")}</b>${anyFilter ? `<button data-action="filter-clear">${t("clear_all")}</button>` : ""}</div>

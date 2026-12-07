@@ -86,6 +86,7 @@ const ACT = {
   },
   "search": () => { const q = $("#q").value.trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
 
+  "home-make": el => { S.fitDraft = {brand:el.dataset.make,model:"",year:"",fuel:""}; save(); const panel=document.getElementById("heroSel"); if(panel){panel.outerHTML=vehSelector("heroSel"); const target=document.getElementById("heroSel"); target.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); target.querySelector('[data-action="cbx-open"][data-k="model"]')?.focus({preventScroll:true});} },
   /* fitment */
   "fit-brand": el => { S.fitDraft = { brand: el.value, model: "", year: "", fuel: "" }; save(); render(); },
   "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
