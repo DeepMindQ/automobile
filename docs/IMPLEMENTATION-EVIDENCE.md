@@ -28,3 +28,7 @@ Automotive identity is extended to catalogue and product pages through a shared 
 ## Vehicle anatomy and component showroom
 
 Previous inner-page release ea274a6 passed regression and browser acceptance. This batch adds four selectable vehicle perspectives (side/front/rear/system layout), three original illustrative SVG assets, active-vehicle in-stock catalogue counts by system, component navigation, and a technical product showroom with six specification fields and explicit missing-data states. U021–U035, U038–U040 and U108/U118 have additional source coverage; actual model diagrams, genuine photographs and part-specific engineering data remain external dependencies. Browser acceptance extended to perspective switching, image load, actual category navigation and showroom capture; review workflow result before closing.
+
+## Analytical calculation follow-up
+
+Dealer pricing and inventory workspaces now derive listing price gaps, recorded price position, stock threshold status and retail listing value from captured tables; dealer and admin settlement workspaces calculate arithmetic reconciliation differences. Eleven new pure-model checks cover price gaps, thresholds, signed deductions and missing values. U345, U392, U403, U406, U409 have further source coverage, not financial acceptance. Source comparison fields do not prove same-condition market prices; captured retail listing value is not accounting inventory cost. Live settlement and financial integrity remain blocked.
