@@ -15,6 +15,9 @@ const DEFAULT_STATE = {
   adminTab: "daily", sellerTab: "dash",
 };
 let S = loadState();
+let pendingCatalogue=null;
+function reconcileCartOffers(){for(const c of S.cart){const p=partById(c.pid),o=p?.offers[c.oi];if(!c.seller||!c.cond){if(o){c.seller=o.seller;c.cond=o.cond;}continue;}if(o?.seller===c.seller&&o?.cond===c.cond)continue;const i=p?.offers.findIndex(x=>x.seller===c.seller&&x.cond===c.cond);c.oi=Number.isInteger(i)?i:-1;}}
+function applyPendingCatalogue(){if(!pendingCatalogue)return;reconcileCartOffers();Object.assign(DB,pendingCatalogue);pendingCatalogue=null;reconcileCartOffers();save();}
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(LS_KEY) || "null");
@@ -170,7 +173,7 @@ function cartAdd(pid, oi, q) {
   const p = partById(pid),of=p?.offers[oi],qty=Number(q??1),v=activeVeh();
   if(!of||!Number.isInteger(qty)||qty<1||(v&&fitsPart(p,v)===false))return false;
   const it=cartItem(pid,oi);if((it?.q||0)+qty>of.stock)return false;
-  if(it)it.q+=qty;else S.cart.push({pid,oi,q:qty});
+  if(it){it.q+=qty;it.seller=of.seller;it.cond=of.cond;}else S.cart.push({pid,oi,q:qty,seller:of.seller,cond:of.cond});
   save(); updateChrome(); return true;
 }
 function cartGroups() {
@@ -248,10 +251,12 @@ function route() {
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 function render() {
+  applyPendingCatalogue();reconcileCartOffers();
   const r = route();
   const view = $("#view");
   const fn = VIEWS[r.name] || VIEWS.home;
   view.innerHTML = fn(r);
+  const pageTitle=r.name==="product"?partById(r.id)?.name:r.name==="home"?"Automotive Parts Marketplace":r.name==="search"?(r.params.q||catName(r.params.cat||"")||"Catalogue"):r.name.replace(/-/g," ");document.title="Fixit Drive | "+(pageTitle||"Automotive Parts Marketplace");
   view.classList.remove("page-in"); void view.offsetWidth; view.classList.add("page-in");
   updateChrome(); applyI18n();
   revealInit(); countUpInit(); startTickers();
@@ -291,14 +296,18 @@ function toast(msg, type) {
   wrap.appendChild(el);
   setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 2600);
 }
+let modalReturnFocus=null;
 function modal(html, cls) {
   const root = $("#modalRoot");
+  if(!root.querySelector(".modal"))modalReturnFocus=document.activeElement;
   root.innerHTML = `<div class="modal-bk" data-action="modal-close"></div><div class="modal ${cls || ""}" role="dialog" aria-modal="true">${html}</div>`;
   document.body.style.overflow = "hidden";
   const m = root.querySelector(".modal");
-  requestAnimationFrame(() => m.classList.add("in"));
+  m.tabIndex=-1;if(!m.hasAttribute("aria-label"))m.setAttribute("aria-label",m.querySelector("h2,h3")?.textContent||"Fixit Drive dialog");
+  requestAnimationFrame(() => {m.classList.add("in");(m.querySelector("input:not([disabled]),select:not([disabled]),button:not([disabled]),a[href]")||m).focus({preventScroll:true});});
 }
-function closeModal() { $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; }
+function closeModal(){const root=$("#modalRoot");if(!root||!root.innerHTML)return;root.innerHTML="";document.body.style.overflow="";if(modalReturnFocus?.isConnected)modalReturnFocus.focus({preventScroll:true});modalReturnFocus=null;}
+document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const m=$("#modalRoot .modal");if(!m)return;const focusable=[...m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(x=>!x.hidden&&x.getClientRects().length);if(!focusable.length){e.preventDefault();m.focus();return;}const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&(document.activeElement===first||!m.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!m.contains(document.activeElement))){e.preventDefault();first.focus();}});
 
 /* ---------------- animations ---------------- */
 let _obs = null;

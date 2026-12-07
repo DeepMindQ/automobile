@@ -77,6 +77,7 @@ const ACT = {
   "fd-save-for-later":el=>fdSaveCart(el.dataset.pid,+el.dataset.oi),
   "fd-restore-cart":el=>fdRestoreCart(+el.dataset.i),
   "fd-remove-saved-cart":el=>{S.savedCart.splice(+el.dataset.i,1);save();render();},
+  "fd-drop-unavailable":el=>{const i=+el.dataset.i,c=S.cart[i];if(c&&!partById(c.pid)?.offers[c.oi]){S.cart.splice(i,1);save();render();}},
   /* chrome */
   "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
@@ -679,7 +680,7 @@ function renderCmpTray() {
   </div>`;
 }
 const _updateChrome = updateChrome;
-updateChrome = function () { _updateChrome(); renderCmpTray(); };
+updateChrome = function () { _updateChrome(); renderCmpTray();const r=route().name;for(const a of document.querySelectorAll("[data-mobile-route]")){if(a.dataset.mobileRoute===r||(a.dataset.mobileRoute==="search"&&r==="product")||(a.dataset.mobileRoute==="account"&&["orders","order"].includes(r)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}const count=$("#fd-mobile-count");if(count)count.textContent=cartCount()?String(cartCount()):""; };
 
 /* ---------------- boot ---------------- */
 window.addEventListener("hashchange", render);

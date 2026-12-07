@@ -42,8 +42,8 @@ function card(p, o) {
       </div>
       <div class="pc-meta">
         <span class="pc-eta"><svg viewBox="0 0 24 24" class="ic ic-12"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>${etaLabel(best.eta)}</span>
-        <span class="pc-stock ${best.stock <= 5 ? "low" : ""}">${best.stock <= 5 ? t("low_stock") : t("in_stock")}</span>
-        ${fit === true ? `<span class="pc-fit ok">✓ ${t("fits_your")} ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : ""}
+        <span class="pc-stock ${best.stock <= 5 ? "low" : ""}">${best.stock<=0?"Out of stock":best.stock <= 5 ? t("low_stock") : t("in_stock")}</span>
+        ${fit === true ? `<span class="pc-fit ok">Model match · ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : ""}
       </div>
       <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
       <div class="pc-row">

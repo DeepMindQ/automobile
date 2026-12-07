@@ -12,8 +12,9 @@
     const compressed = new Uint8Array(bytes)[0] === 31;
     const body = compressed ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes;
     const catalogue = await new Response(body).json();
-    Object.assign(DB, catalogue);
-    // Avoid replacing a focused select, open combobox, cart or typed search mid-interaction.
+    if(!catalogue||!Array.isArray(catalogue.parts)||!catalogue.carDB)throw Error("Invalid catalogue response");
+    // Switch catalogue only at the next render boundary so visible offer indices remain stable.
+    pendingCatalogue=catalogue;
     if (!interacted) render();
   } catch (error) {
     console.warn("Extended catalogue unavailable; using starter catalogue.", error);

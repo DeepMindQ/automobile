@@ -78,3 +78,7 @@ Added stock-aware and condition-aware search, delivered-price sorting, list/grid
 ### Intelligence studio
 
 Six dedicated admin and five dealer analytical workspaces are generated from the captured tables, with source-module navigation, grouped charts, data tables, and read-only status-based order boards. Native XLSX export creates a ZIP/Open XML workbook with formatted headers, frozen first rows, filters, numeric cells and a report-context sheet. No external BI library or licence required. Captured row totals are not treated as complete period totals. Operational mutations still require authenticated backend.
+
+### Mobile and catalogue transition hardening
+
+Added persistent mobile shopping navigation, modal focus management, reduced-motion handling, page titles, stock label correction and stable cart seller/condition identity at catalogue refresh boundaries. Unavailable stored offers can be explicitly removed; checkout does not silently substitute a different dealer. Existing captured catalogue is not authenticated inventory.
