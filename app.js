@@ -64,6 +64,7 @@ const ACT = {
   "fd-zoom": el=>fdZoom(el.dataset.id),
   "fd-spec-download": el=>fdSpecsDownload(el.dataset.id),
   "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){S.veh=v;save();render();}},
+  "fd-anatomy-view":el=>fdChangeAnatomy(el),
   "fd-car-system": el=>{const key=el.dataset.cat;go("#/search?cat="+encodeURIComponent(key)+(activeVeh()?"&fit=1":"&fit=0"));},
   "fd-clear-recent": ()=>{S.recentParts=[];save();render();},
   "fd-save-search":()=>fdSaveSearch(),

@@ -422,11 +422,10 @@ VIEWS.product = function (r) {
     ${fdVehicleContext(veh,p.cat,"product",fit)}
     <div class="pd-grid">
       <div class="pd-l">
-        <div class="pd-gal rv">
+        <div class="pd-gal rv fd-technical-showroom"><header><span>COMPONENT SHOWROOM</span><small>Reference ${esc(p.oem)}</small></header>
           <div class="pd-main"><img id="pdMain" src="img/${gallery[0]}.jpg" alt="Representative catalogue image: ${esc(p.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="fd-no-photo" hidden>Representative photo unavailable</span>
             ${p.opts.deal ? `<span class="pc-deal big">-${p.opts.deal}%</span>` : ""}</div>
-          <div class="pd-thumbs">${gallery.map((g, i) => `<button class="pd-th ${i === 0 ? "on" : ""}" data-action="gal" data-i="${i}"><img src="img/${g}.jpg" alt="" loading="lazy"></button>`).join("")}
-            </div>
+          <div class="fd-showroom-tools"><small>Representative catalogue image · actual dealer photos not supplied</small><button type="button" class="btn btn-ghost btn-sm" data-action="fd-zoom" data-id="${esc(p.id)}">Enlarge image</button></div>${fdSpecificationTiles(p,of)}
         </div>
         <div class="pd-tabs rv">
           <div class="pdt-nav">
@@ -555,12 +554,13 @@ function pdSpecs(p) {
     ${row(t("f_brand"), p.brand)}
     ${row(t("f_cat"), catName(p.cat))}
     ${row(t("origin"), p.origin)}
-    ${row(t("weight"), p.weight)}
-    ${p.opts.bulky ? row(t("dims"), "Oversize — freight quoted at checkout (LOG-104)") : ""}
+    ${row(t("weight"), p.weight||"Not supplied")}
+    ${row("Material",p.material||"Not supplied")}
+    ${row(t("dims"),p.dimensions||"Not supplied")}
     ${p.colour ? row(t("colour_lbl"), p.colour) : ""}
     ${p.side ? row(t("side_lbl"), p.side) : ""}
-    ${row(t("f_warranty"), p.warranty)}
-    ${row("HSN", "—" )}
+    ${row(t("f_warranty"), p.warranty||"Check selected offer")}
+    ${row("HSN",p.hsn||"Not supplied")}
     <div class="spec-desc"><h4>Description</h4><p>${esc(DB.descLoc[p.id] && DB.descLoc[p.id][S.lang] ? DB.descLoc[p.id][S.lang] : p.desc)}</p></div>
   </div>`;
 }
@@ -598,7 +598,7 @@ function pdEvidence(p, of) {
   const items = [
     ["evid_360", "360° photos + seal number"],
     ["evid_bench", p.opts.evidence === "A" ? "Bench-test video" : "Function test report"],
-    ["evid_serial", "Serial number photograph + registry check (PRV-102)"],
+    ["evid_serial", "Serial number photograph and provenance check"],
     ["evid_replaced", "Replaced component list / repair disclosure"],
     ["evid_invoice", "Source / scrap invoice — provenance"],
   ];
