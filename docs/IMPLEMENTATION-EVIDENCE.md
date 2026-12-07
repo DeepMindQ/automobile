@@ -84,3 +84,7 @@ Added explicit full-date field selection, inclusive date range, day/month/year g
 ## Homepage commerce architecture
 
 Merged repeated category and directory sections into one 18-system expandable component grid with available-part counts and active-vehicle/stock-aware routes. Added four goal-based shopping journeys, section jump controls, scoped local recent searches, loaded catalogue KPIs, five condition education/availability cards, and a compact buying-assurance panel. Removed repeated generic how-to image tiles and unsupported contact details from homepage; support route remains. Recent products exclude main collection duplicates. New source and browser checks cover counts, navigation, directory uniqueness and filter links. U006/U009/U010/U013/U016/U017/U018 receive additional source coverage, not blanket completion. New localized headings are partial, not complete multilingual translation.
+
+### Date slicer browser defect correction
+
+Run 47776201073 failed two browser date-slicer checks. Order IDs and dates in adjacent nested nodes were concatenated by textContent, causing full-date detection to fail. Date-specific cell extraction now inserts node boundaries consistently for options, range filtering, period grouping and completeness counts. Browser test explicitly requires the Order date option before selection. Acceptance pending rerun.
