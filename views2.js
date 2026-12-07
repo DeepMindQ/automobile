@@ -245,6 +245,7 @@ VIEWS.orders = function () {
 /* ---------------- GARAGE ---------------- */
 VIEWS.garage = function () {
   return `<div class="wrap garage-page">
+    <div class="fd-garage-showroom"><div><span class="sec-kick">YOUR VEHICLES / YOUR PARTS</span><h2>Your personal garage.</h2><p>Manage the vehicles you shop for. Confirm exact part compatibility before purchasing.</p><a href="#/search?fit=1" class="btn btn-acc">Explore matching parts</a></div><img src="img/fixit-car-profile.svg" alt="Illustrative vehicle silhouette" width="1000" height="440"></div>
     <div class="gg-head rv">
       <div><h1>${t("my_vehicles")}</h1><p>${t("vehicles_note")}</p><p class="gg-rc">🔒 ${t("no_rc")}</p></div>
       <div class="gg-acts">
@@ -255,7 +256,7 @@ VIEWS.garage = function () {
       ${S.vehicles.length === 0 ? `<div class="empty-mini rv"><p>${t("cart_empty_d")}</p></div>` : ""}
       ${S.vehicles.map((v, i) => `
       <div class="veh-card rv ${fdSameVehicle(S.veh,v) ? "active" : ""}" style="--d:${i * 70}ms">
-        <div class="vc-top"><span class="vc-ava">${esc(v.make[0])}</span>
+        <div class="vc-top"><span class="vc-ava fd-vc-symbol" aria-hidden="true"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 15 7 7h18l3 8v6h-4v-3H8v3H4z M4 15h24 M8 15v1 M24 15v1"/></svg></span>
           <div><b>${esc(v.nickname||v.make+" "+v.model)}</b><span>${esc(v.make+" "+v.model)} · ${esc(v.year)} · ${esc(v.fuel)}${v.variant ? " · " + esc(v.variant) : ""}</span></div>
           ${fdSameVehicle(S.veh,v) ? `<span class="chip c-oem">${t("active_v")}</span>` : `<button class="btn btn-ghost btn-xs" data-action="veh-active" data-i="${i}">${t("set_active")}</button>`}
         </div>

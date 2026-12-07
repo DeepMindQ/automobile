@@ -22,3 +22,5 @@ Source coverage is not final acceptance. The register separates partial and exte
 ## Automotive identity follow-up
 
 Prior browser workflow 47764839901 completed successfully and produced artifact 16035293391. The follow-up replaces the generic photographic feature panel with an original editable SVG vehicle illustration and six direct component navigation links, moves the car explorer directly after shopping shortcuts, and retains the Grade A grid. Browser tests now include the hero image load and six navigation anchors. This is a generic vehicle illustration, not a model-specific engineering drawing or a photograph.
+
+Automotive identity is extended to catalogue and product pages through a shared vehicle-context panel, and My Garage gains a vehicle-led showroom header. The illustration is generic and clearly distinguished from actual part fitment. Visual tests also capture My Garage and check the context panels on inner pages. Formal acceptance depends on the resulting browser run and review.

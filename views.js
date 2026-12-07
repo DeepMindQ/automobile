@@ -312,6 +312,7 @@ VIEWS.search = function (r) {
   return `
   <div class="wrap search-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
+    ${fdVehicleContext(veh,o.cat,"catalogue")}
     ${fdCategoryIntro(o.cat,veh)}
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}
@@ -418,6 +419,7 @@ VIEWS.product = function (r) {
   return `
   <div class="wrap pd-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search?cat=${p.cat}">${esc(catName(p.cat))}</a> / <b>${esc(p.name)}</b></nav>
+    ${fdVehicleContext(veh,p.cat,"product",fit)}
     <div class="pd-grid">
       <div class="pd-l">
         <div class="pd-gal rv">
