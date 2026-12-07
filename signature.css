@@ -143,3 +143,12 @@ html{scroll-padding-top:calc(var(--fd-header-height,160px) + 12px)}
  html{scroll-padding-top:8px}
  #topbar.ar-categories-open .fd-catnav-shell{max-height:65dvh}
 }
+
+/* Persistent garage entry beside brand, with a dedicated mobile row. */
+#topbar .ar-vehicle-picker{display:flex;align-items:center;gap:9px;flex:1 1 180px;min-width:0;max-width:310px;min-height:48px;padding:8px 12px;border:1px solid #e4c4ad;border-radius:7px;background:#fff8f2;color:#26303a;text-decoration:none}
+.ar-vehicle-picker svg{width:24px;height:24px;flex:none;stroke:#c74d0b;fill:none;stroke-width:1.7}
+.ar-vehicle-picker .ar-vehicle-copy{display:grid;gap:3px;min-width:0;flex:1}
+.ar-vehicle-picker b{font-size:13px;overflow-wrap:anywhere}.ar-vehicle-picker small{font-size:11px;color:#62666b;overflow-wrap:anywhere}
+.ar-vehicle-picker:focus-visible{outline:2px solid #c74d0b;outline-offset:2px}
+@media(max-width:1200px){#topbar .ar-vehicle-picker{flex-basis:150px;padding:6px 8px}}
+@media(max-width:760px){#topbar .topbar-in{flex-wrap:wrap}#topbar .ar-vehicle-picker{order:3;flex:1 0 100%;max-width:none;min-height:44px}#topbar .ar-vehicle-picker b{font-size:12px}}
