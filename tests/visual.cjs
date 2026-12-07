@@ -78,5 +78,19 @@ const base="http://127.0.0.1:8080",before="http://127.0.0.1:8081";
   }
   await ctx.close();
  }
+ for(const [width,height] of [[360,800],[820,1180]]){
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:"reduce"});const page=await ctx.newPage();
+  await run("responsive "+width+" multilingual navigation",async()=>{
+   await open(page,base+"/","#heroQuery");
+   for(const lang of ["hi","mr","en"]){
+    const toggle=page.locator('#langSwitch [data-lang="'+lang+'"]');
+    await toggle.click();
+    assert.ok(await toggle.evaluate(e=>e.classList.contains("on")),"Language selection not active");
+    assert.ok(await page.locator("#topbar .topbar-in").evaluate(e=>e.scrollWidth<=e.clientWidth+2),"Translated header overflow");
+    await capture(page,"responsive-"+width+"-"+lang);
+   }
+  });
+  await ctx.close();
+ }
  await browser.close();fs.writeFileSync("visual-evidence/results.json",JSON.stringify(results,null,2));for(const r of results)console.log((r.pass?"PASS ":"FAIL ")+r.name+(r.error?" "+r.error:""));if(results.some(r=>!r.pass))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
