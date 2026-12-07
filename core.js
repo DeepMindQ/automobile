@@ -8,7 +8,7 @@ const DEFAULT_STATE = {
   veh: null, vehicles: [],
   cart: [], wish: [], cmp: [],
   orders: [], rfqs: [], tickets: [], reviews: {},
-  fitFails: [], pin: "411001", recentParts: [], priceWatch: {}, savedSearches: [], savedCart: [],
+  fitFails: [], pin: "411001", recentParts: [], priceWatch: {}, savedSearches: [], savedCart: [], recentSearches: [], rememberSearches: true,
   co: { step: 1, phone: "", otpOk: false, addr: null, pay: "upi", wa: true, notif: true },
   coupon: null, chat: [], ribbon: true,
   sellerPlan: "pro", ads: { budget: 500, cpc: 12 }, wsExGst: true,
@@ -132,8 +132,7 @@ function searchParts(q, o) {
   // rating
   if (o.rating) list = list.filter(p => p.rating >= +o.rating);
   // warranty filter (Q383): has any offer with warranty ≥ 12 months wording
-  if (o.wty === "1") list = list.filter(p => p.conds.some(c => c === "OEM" || c === "OES"));
-  if (o.wty === "0") list = list.filter(p => p.conds.some(c => c !== "OEM" && c !== "OES"));
+  if(o.wty==="1"||o.wty==="0"){const duration=w=>{const m=String(w||"").match(/(\d+)\s*(year|month|day)/i);return m?Number(m[1])*(/year/i.test(m[2])?12:/day/i.test(m[2])?1/30:1):null;};list=list.filter(p=>p.offers.some(x=>{const d=duration(x.wty);return (!o.cond||x.cond===o.cond)&&d!==null&&(o.wty==="1"?d>=12:d<12);}));}
   // delivery (Q183): min eta ≤ N
   if (o.eta) list = list.filter(p => p.offers.some(x=>x.eta<=+o.eta&&(!o.cond||x.cond===o.cond)&&x.stock>0));
   // discount
@@ -152,16 +151,13 @@ function searchParts(q, o) {
     case "delivered": list.sort((a,b)=>FDCommerce.delivered(a,FDCommerce.offer(a,o.cond).o,!!pinZone(S.pin)?.remote)-FDCommerce.delivered(b,FDCommerce.offer(b,o.cond).o,!!pinZone(S.pin)?.remote));break;
     case "deal": list.sort((a, b) => (b.opts.deal || 0) - (a.opts.deal || 0)); break;
     default: // featured: sponsored first, then rating
-      list.sort((a, b) => (b.opts.sponsored ? 1 : 0) - (a.opts.sponsored ? 1 : 0) || b.rating - a.rating);
+      list.sort((a,b)=>FDCommerce.score(b,q,catName(b.cat))-FDCommerce.score(a,q,catName(a.cat))||Number(!!b.opts.sponsored)-Number(!!a.opts.sponsored)||b.rating-a.rating||a.id.localeCompare(b.id));
   }
   // did-you-mean (Q176)
   let corrected = null;
   if (nq && list.length === 0) {
-    const words = new Set();
-    DB.parts.forEach(p => { norm(p.name).split(/(?<=filter|brake|clutch|belt|sensor|battery|tyre|lamp|shock|pad|disc|coil|pump|radiator|alternator|starter|engine|oil|cover|mat|horn|plug|motor|mirror|glass|arm|bearing|kit|set|pair)/).forEach(() => {}); p.name.toLowerCase().split(/[\s—,\/]+/).forEach(w => { if (w.length > 3) words.add(w); }); });
-    for (const w of words) {
-      if (lev(nq, norm(w)) <= (nq.length > 5 ? 2 : 1)) { corrected = w; break; }
-    }
+    const words=new Set();for(const p of DB.parts)for(const w of p.name.toLowerCase().split(/[\s—,\/]+/))if(w.length>3)words.add(w);
+    if(nq.length<=40){const limit=nq.length>5?2:1;let best=limit+1;for(const w of [...words].sort()){const n=norm(w);if(Math.abs(n.length-nq.length)>limit)continue;const d=lev(nq,n);if(d<best){best=d;corrected=w;}}}
   }
   return { list, corrected };
 }
@@ -253,6 +249,7 @@ function go(hash) { if (location.hash === hash) render(); else location.hash = h
 function render() {
   applyPendingCatalogue();reconcileCartOffers();
   const r = route();
+  fdReconcileGarage();
   const view = $("#view");
   const fn = VIEWS[r.name] || VIEWS.home;
   view.innerHTML = fn(r);

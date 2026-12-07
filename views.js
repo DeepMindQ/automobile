@@ -162,7 +162,7 @@ VIEWS.home = function () {
         <h1>${S.lang === "hi" ? "अपनी कार के लिए सही पार्ट खोजें।" : S.lang === "mr" ? "आपल्या कारसाठी योग्य भाग शोधा." : "Find the right part for your car."}</h1>
         <p class="hero-sub">${S.lang === "hi" ? "वाहन चुनें, पार्ट नंबर खोजें और डीलर के ऑफर की तुलना करें।" : S.lang === "mr" ? "वाहन निवडा, भाग क्रमांक शोधा आणि विक्रेत्यांच्या ऑफरची तुलना करा." : "Choose your vehicle, search by part number and compare dealer offers in one place."}</p>
         <div class="fd-finder">
-          <div class="fd-finder-label">Select your vehicle</div>
+          <div class="fd-finder-label">Select your vehicle</div>${activeVeh()?`<a class="fd-hero-active" href="#/search?fit=1">Shop ${esc(vehLabel(activeVeh()))} →</a>`:""}
           <div class="hero-sel">${vehSelector("heroSel")}</div>
           <form id="heroSearch" class="fd-search" role="search">
             <label for="heroQuery">Part name or OEM number</label>
@@ -189,6 +189,7 @@ VIEWS.home = function () {
 
   ${fdGarageHome()}
   ${fdCarExplorer()}
+  ${fdSystemDirectory()}
   <section class="wrap fd-category-section">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
     <div class="cat-grid fd-system-grid">
@@ -299,7 +300,7 @@ VIEWS.search = function (r) {
   const perPage = 24;
   const shown = Math.max(1,Math.min(100,Number.parseInt(p.pg||"1",10)||1))*perPage;
   const list = resEff.list.slice(0, shown);
-  const partBrands = Array.from(new Set(DB.parts.map(x => x.brand))).sort();
+  const facetBase=searchParts(o.q,{...o,cat:"",cond:"",brand:"",stock:"",min:"",max:"",veh,fitOnly:o.fitOnly}).list;const partBrands=Array.from(new Set(facetBase.map(x=>x.brand))).sort();const catCounts=new Map(),condCounts=new Map();for(const x of facetBase){catCounts.set(x.cat,(catCounts.get(x.cat)||0)+1);for(const c of new Set(x.offers.filter(o=>o.stock>0).map(o=>o.cond)))condCounts.set(c,(condCounts.get(c)||0)+1);}
   const anyFilter = o.cat || o.cond || o.brand || o.min || o.max || o.rating || o.wty || o.eta || o.deal || o.stock;
   function setParam(k, v) {
     const np = Object.assign({}, p); delete np.pg;
@@ -312,6 +313,7 @@ VIEWS.search = function (r) {
   return `
   <div class="wrap search-page">
     <nav class="crumbs rv"><a href="#/home">Home</a> / <a href="#/search">${t("h_cat")}</a>${o.cat ? ` / <b>${esc(catName(o.cat))}</b>` : ""}${o.q ? ` / <b>${esc(o.q)}</b>` : ""}</nav>
+    ${fdCategoryIntro(o.cat,veh)}
     <div class="search-head">
       <h1 class="sh-title">${o.cat ? esc(catName(o.cat)) : (o.q ? `“${esc(o.q)}”` : t("h_cat"))}
         <span class="sh-count">${resEff.list.length.toLocaleString("en-IN")} ${t("results_found")}</span></h1>
@@ -337,10 +339,10 @@ VIEWS.search = function (r) {
         <div class="sfil-head"><b>${t("filters")}</b>${anyFilter ? `<button data-action="filter-clear">${t("clear_all")}</button>` : ""}</div>
         ${anyFilter ? `<div class="sfil-chips">${o.cat ? chip("cat", o.cat, catName(o.cat)) : ""}${o.cond ? chip("cond", o.cond, condLabel(o.cond)) : ""}${o.brand ? chip("brand", o.brand, o.brand) : ""}${o.rating ? chip("rating", o.rating, o.rating + "★+") : ""}${o.eta ? chip("eta", o.eta, "≤ " + o.eta + " " + t("days")) : ""}${o.wty ? chip("wty", o.wty, t("f_warranty")) : ""}${o.deal ? chip("deal", o.deal, t("h_deals")) : ""}</div>` : ""}
         <div class="sf-group"><h4>${t("f_cat")}</h4>
-          ${DB.cats.map(c => `<label class="sf-row"><input type="radio" name="f-cat" data-action="filter" data-k="cat" data-v="${c.id}" ${o.cat === c.id ? "checked" : ""}> <span>${esc(catName(c.id))}</span> <em>${DB.parts.filter(x => x.cat === c.id).length}</em></label>`).join("")}
+          ${DB.cats.map(c => `<label class="sf-row"><input type="radio" name="f-cat" data-action="filter" data-k="cat" data-v="${c.id}" ${o.cat === c.id ? "checked" : ""}> <span>${esc(catName(c.id))}</span> <em>${catCounts.get(c.id)||0}</em></label>`).join("")}
         </div>
         <div class="sf-group"><h4>${t("f_cond")}</h4>
-          ${[["OEM", t("cond_oem")], ["OES", t("cond_oes")], ["REFA", t("cond_refa")], ["REFB", t("cond_refb")], ["SAL", t("cond_sal")], ["RPR", t("cond_rpr")]].map(([v, l]) => `<label class="sf-row"><input type="radio" name="f-cond" data-action="filter" data-k="cond" data-v="${v}" ${o.cond === v ? "checked" : ""}> <span>${esc(l)}</span> <em>${DB.parts.filter(x => x.conds.includes(v)).length}</em></label>`).join("")}
+          ${[["OEM", t("cond_oem")], ["OES", t("cond_oes")], ["REFA", t("cond_refa")], ["REFB", t("cond_refb")], ["SAL", t("cond_sal")], ["RPR", t("cond_rpr")]].map(([v, l]) => `<label class="sf-row"><input type="radio" name="f-cond" data-action="filter" data-k="cond" data-v="${v}" ${o.cond === v ? "checked" : ""}> <span>${esc(l)}</span> <em>${condCounts.get(v)||0}</em></label>`).join("")}
         </div>
         <div class="sf-group"><h4>Availability</h4><button class="btn btn-ghost btn-xs" data-action="fd-stock-filter" aria-pressed="${o.stock==="1"}">${o.stock==="1"?"✓ In-stock only":"Show in-stock only"}</button></div>
         <div class="sf-group"><h4>${t("f_price")}</h4>
@@ -357,7 +359,8 @@ VIEWS.search = function (r) {
         <div class="sf-group"><h4>${t("f_delivery")}</h4>
           ${[1, 2, 4].map(v => `<label class="sf-row"><input type="radio" name="f-eta" data-action="filter" data-k="eta" data-v="${v}" ${+o.eta === v ? "checked" : ""}> <span>≤ ${v} ${t("days")}</span></label>`).join("")}
         </div>
-        <div class="sf-group"><h4>${t("f_brand")}</h4>
+        <div class="sf-group"><h4>Warranty duration</h4><label class="sf-row"><input type="radio" name="f-wty" data-action="filter" data-k="wty" data-v="1" ${o.wty==="1"?"checked":""}>12 months or longer</label><label class="sf-row"><input type="radio" name="f-wty" data-action="filter" data-k="wty" data-v="0" ${o.wty==="0"?"checked":""}>Below 12 months</label></div>
+        <div class="sf-group"><h4>${t("f_brand")}</h4><input type="search" id="fd-brand-filter" placeholder="Find manufacturer" aria-label="Filter manufacturer list">
           <div class="sf-brands">${partBrands.map(b => `<button class="sf-brand ${o.brand === b ? "on" : ""}" data-action="filter" data-k="brand" data-v="${esc(b)}">${esc(b)}</button>`).join("")}</div>
         </div>
       </aside>
@@ -368,7 +371,7 @@ VIEWS.search = function (r) {
             <img src="img/W3.jpg" alt="">
             <h3>${t("no_results_t")}</h3>
             <p>${t("no_results_d")}${veh && o.fitOnly ? ` ${t("nores_veh_hint")}` : ""}</p>
-            <div class="nores-acts">
+            <div class="fd-nores-categories">${DB.cats.slice(0,6).map(c=>`<a href="#/search?cat=${esc(c.id)}">${esc(catName(c.id))}</a>`).join("")}</div><div class="nores-acts">
               <button class="btn btn-acc" data-action="rfq-quick" data-q="${esc(o.q)}">${t("request_part")}</button>
               ${veh && o.fitOnly ? `<button class="btn btn-ghost" data-action="fit-toggle">${t("only_fit_off")}</button>` : `<button class="btn btn-ghost" data-action="filter-clear">${t("clear_all")}</button>`}
             </div>
@@ -442,7 +445,7 @@ VIEWS.product = function (r) {
         <div class="pd-head rv">
           <div class="pc-cats">${condChips(p, 6)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}${p.opts.verifiedOnly ? `<span class="chip c-oem">${t("verified_only_note")}</span>` : ""}</div>
           <h1>${esc(p.name)}</h1>
-          <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
+          <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-copy-reference" data-id="${esc(p.id)}">Copy OEM reference</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
           <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
             <span class="pd-brand">${esc(p.brand)}</span> ${stars(p.rating)}<b>${p.rating}</b><a href="#/product/${p.id}" onclick="return false" class="pd-revlink">${p.rc} ${t("reviews_t").toLowerCase()}</a>
@@ -547,7 +550,7 @@ function pdSpecs(p) {
   const row = (k, v) => v ? `<div class="spec-row"><span>${k}</span><b>${esc(v)}</b></div>` : "";
   return `<div class="pdt-pane" data-pane="specs">
     ${row(t("oem_no"), p.oem)}
-    ${p.oes.length ? `<div class="spec-row"><span>${t("oes_equiv")}</span><b>${p.oes.join(" · ")}</b></div>` : ""}
+    ${p.oes.length ? `<div class="spec-row"><span>${t("oes_equiv")}</span><b>${esc(p.oes.join(" · "))}</b></div>` : ""}
     ${row(t("f_brand"), p.brand)}
     ${row(t("f_cat"), catName(p.cat))}
     ${row(t("origin"), p.origin)}

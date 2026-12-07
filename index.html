@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="styles.css?v=9">
 <link rel="stylesheet" href="styles-x.css?v=8">
 <link rel="stylesheet" href="experience.css?v=5">
-<link rel="stylesheet" href="commerce-plus.css?v=4">
+<link rel="stylesheet" href="commerce-plus.css?v=5">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -62,11 +62,11 @@
 
     <div class="searchbar" id="searchbar" role="search">
       <svg viewBox="0 0 24 24" class="ic ic-18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Search parts by name or OEM number" aria-label="Search parts">
+      <input id="q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSug" aria-expanded="false" data-i18n-ph="search_ph" placeholder="Search parts by name or OEM number" aria-label="Search parts">
       <button class="btn btn-acc btn-sm search-btn" data-action="search" aria-label="Search">
         <svg viewBox="0 0 24 24" class="ic ic-16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <div class="search-sug" id="searchSug" hidden></div>
+      <div class="search-sug" id="searchSug" role="listbox" aria-label="Part suggestions" hidden></div>
     </div>
 
     <nav class="topnav" aria-label="Primary">
@@ -171,16 +171,16 @@
 </button>
 
 <script src="data.js?v=10"></script>
-<script src="core.js?v=15"></script>
-<script src="commerce-model.js?v=2"></script>
-<script src="commerce-plus.js?v=4"></script>
-<script src="views.js?v=18"></script>
-<script src="views2.js?v=12"></script>
+<script src="core.js?v=16"></script>
+<script src="commerce-model.js?v=3"></script>
+<script src="commerce-plus.js?v=5"></script>
+<script src="views.js?v=19"></script>
+<script src="views2.js?v=13"></script>
 <script src="views3.js?v=9"></script>
     <script src="views4.js?v=3"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="guard.js?v=8"></script>
 <script src="account.js?v=4"></script>
-<script src="investor-v9.js?v=12"></script>
+<script src="investor-v9.js?v=13"></script>
 </body>
 </html>

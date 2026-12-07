@@ -78,6 +78,12 @@ const ACT = {
   "fd-restore-cart":el=>fdRestoreCart(+el.dataset.i),
   "fd-remove-saved-cart":el=>{S.savedCart.splice(+el.dataset.i,1);save();render();},
   "fd-drop-unavailable":el=>{const i=+el.dataset.i,c=S.cart[i];if(c&&!partById(c.pid)?.offers[c.oi]){S.cart.splice(i,1);save();render();}},
+  "fd-vehicle-remove":el=>{const id=el.dataset.vid;S.vehicles=S.vehicles.filter(v=>v.id!==id);if(S.veh?.id===id)S.veh=S.vehicles[0]||null;save();closeModal();render();},
+  "fd-vehicle-edit":el=>fdVehicleEdit(+el.dataset.i),
+  "fd-vehicle-save":el=>fdVehicleSave(el.dataset.vid),
+  "fd-clear-search-history":()=>{S.recentSearches=[];save();render();},
+  "fd-search-privacy":el=>{S.rememberSearches=el.checked;if(!el.checked)S.recentSearches=[];save();render();},
+  "fd-copy-reference":el=>{const p=partById(el.dataset.id);if(p)fdCopyText(p.oem,"Manufacturer reference");},
   /* chrome */
   "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
@@ -147,8 +153,8 @@ const ACT = {
     const d = S.fitDraft || {};
     if (!d.brand || !d.model || !d.year || !d.fuel) return;
     const veh = { make: d.brand, model: d.model, year: +d.year, fuel: d.fuel, variant: "", plate: "" };
-    if (!S.vehicles.some(v => v.make === veh.make && v.model === veh.model && +v.year === veh.year && v.fuel === veh.fuel)) S.vehicles.push(veh);
-    S.veh = veh; save();
+    if(!FDCommerce.validateVehicle(veh,DB.carDB)){toast("Choose a valid vehicle year and fuel.","bad");return;}
+    fdUpsertVehicle(veh);save();
     const query = route().name === "home" ? (document.getElementById("heroQuery")?.value || "").trim() : "";
     toast("🚗 " + vehLabel(veh)); go("#/search?fit=1" + (query ? "&q=" + encodeURIComponent(query) : ""));
   },
@@ -387,7 +393,7 @@ const ACT = {
   /* garage */
   "veh-active": el => { S.veh = S.vehicles[+el.dataset.i] || null; save(); render(); toast("🚗 " + t("active_v") + ": " + vehLabel(S.veh)); },
   "veh-shop": el => { S.veh = S.vehicles[+el.dataset.i] || S.veh; save(); },
-  "veh-rm": el => { const v = S.vehicles.splice(+el.dataset.i, 1)[0]; if (S.veh && v && S.veh.model === v.model) S.veh = S.vehicles[0] || null; save(); render(); },
+  "veh-rm":el=>{const v=S.vehicles[+el.dataset.i];if(!v)return;modal(`<h3>Remove vehicle?</h3><p>${esc(vehLabel(v))} will be removed from this device.</p><button class="btn btn-acc" data-action="fd-vehicle-remove" data-vid="${esc(v.id)}">Remove vehicle</button> <button class="btn btn-ghost" data-action="modal-close">Cancel</button>`,"modal-sm");},
 
   /* rfq */
   "rq-send": () => {
@@ -647,7 +653,7 @@ document.addEventListener("input", e => {
     const hits = searchParts(q,{veh:activeVeh(),fitOnly:!!activeVeh()}).list.slice(0,6);
     box.innerHTML = hits.length ? hits.map(p => `<a href="#/product/${p.id}"><img src="img/${p.img}.jpg" alt=""><span>${esc(p.name)}</span><em>${fmt(p.from)}</em></a>`).join("")
       : `<div class="sug-none">${t("no_results_t")} — <a href="#/rfq">${t("request_part")}</a></div>`;
-    box.hidden = false;
+    box.hidden = false;fdResetSuggestions();
   }, 160);
 });
 document.addEventListener("click", e => { if (!e.target.closest(".searchbar")) { const b = $("#searchSug"); if (b) b.hidden = true; } });
@@ -658,6 +664,7 @@ document.addEventListener("view:rendered", ev => {
   closeCbx();   /* drop any stray mobile sheet left over from the previous view */
   const r = ev.detail;
   if (r.name === "search" && r.params.q) {
+    fdRecordSearch(r.params.q);
     const res = searchParts(r.params.q, {});
     if (!res.list.length && !S.fitFails.some(f => f.q === r.params.q)) {
       const v = activeVeh();

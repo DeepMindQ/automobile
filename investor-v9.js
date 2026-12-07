@@ -48,8 +48,7 @@ ACT["vin-decode"] = async function lookupDemoVin() {
       const button = document.createElement("button");
       button.type = "button"; button.className = "btn btn-ghost btn-xs"; button.textContent = model.m;
       button.onclick = () => {
-        S.veh = {make: pattern.brand, model: model.m, year: year || "", fuel: "", variant: "", plate: ""};
-        save(); closeModal(); go("#/search?fit=1");
+        S.fitDraft={brand:pattern.brand,model:model.m,year:year||"",fuel:""};save();closeModal();go("#/garage");toast("Confirm the year and fuel in My Garage before saving.");
       };
       result.append(button);
     }

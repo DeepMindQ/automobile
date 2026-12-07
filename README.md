@@ -82,3 +82,7 @@ Six dedicated admin and five dealer analytical workspaces are generated from the
 ### Mobile and catalogue transition hardening
 
 Added persistent mobile shopping navigation, modal focus management, reduced-motion handling, page titles, stock label correction and stable cart seller/condition identity at catalogue refresh boundaries. Unavailable stored offers can be explicitly removed; checkout does not silently substitute a different dealer. Existing captured catalogue is not authenticated inventory.
+
+### Catalogue discovery and vehicle identity
+
+Added automotive component directory, category landing panels, contextual facet counts, manufacturer search, warranty duration filter, exact OEM relevance ranking, deterministic spelling suggestions, keyboard suggestions, owner-entered vehicle details, stable garage identity, confirmation before removal, local recent-search privacy and reference copying. No engine-level fitment or VIN resolution is inferred.

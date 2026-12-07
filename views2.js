@@ -254,20 +254,21 @@ VIEWS.garage = function () {
     <div class="veh-grid">
       ${S.vehicles.length === 0 ? `<div class="empty-mini rv"><p>${t("cart_empty_d")}</p></div>` : ""}
       ${S.vehicles.map((v, i) => `
-      <div class="veh-card rv ${S.veh && S.veh.model === v.model && S.veh.year === v.year ? "active" : ""}" style="--d:${i * 70}ms">
+      <div class="veh-card rv ${fdSameVehicle(S.veh,v) ? "active" : ""}" style="--d:${i * 70}ms">
         <div class="vc-top"><span class="vc-ava">${esc(v.make[0])}</span>
-          <div><b>${esc(v.make)} ${esc(v.model)}</b><span>${v.year} · ${esc(v.fuel)}${v.variant ? " · " + esc(v.variant) : ""}</span></div>
-          ${S.veh && S.veh.model === v.model && S.veh.year === v.year ? `<span class="chip c-oem">${t("active_v")}</span>` : `<button class="btn btn-ghost btn-xs" data-action="veh-active" data-i="${i}">${t("set_active")}</button>`}
+          <div><b>${esc(v.nickname||v.make+" "+v.model)}</b><span>${esc(v.make+" "+v.model)} · ${esc(v.year)} · ${esc(v.fuel)}${v.variant ? " · " + esc(v.variant) : ""}</span></div>
+          ${fdSameVehicle(S.veh,v) ? `<span class="chip c-oem">${t("active_v")}</span>` : `<button class="btn btn-ghost btn-xs" data-action="veh-active" data-i="${i}">${t("set_active")}</button>`}
         </div>
-        <div class="vc-plate">${esc(v.plate || "—")}</div>
+        <div class="vc-plate">${v.mileage!=null?esc(Number(v.mileage).toLocaleString("en-IN"))+" km":"Mileage not entered"}${v.engineCode?" · Engine "+esc(v.engineCode):""}${v.transmission?" · "+esc(v.transmission):""}</div>
         <div class="vc-acts">
           <a class="btn btn-cart btn-sm" href="#/search?fit=1" data-action="veh-shop" data-i="${i}">${t("shop_this")}</a>
-          <button class="btn btn-ghost btn-xs" data-action="veh-rm" data-i="${i}">${t("remove_v")}</button>
+          <button class="btn btn-ghost btn-xs" data-action="fd-vehicle-edit" data-i="${i}">Edit details</button><button class="btn btn-ghost btn-xs" data-action="veh-rm" data-i="${i}">${t("remove_v")}</button>
         </div>
       </div>`).join("")}
     </div>
     ${fdWatchPanel()}
     ${fdSavedSearchPanel()}
+    ${fdSearchHistory()}
     <div class="gg-add rv">
       <h3>＋ ${t("add_vehicle")}</h3>
       ${vehSelector("ggSel")}
