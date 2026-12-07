@@ -1,6 +1,5 @@
 /* Public, sample-only projection of the v9 catalogue. */
-(async function loadInvestorCatalogue() {
-  const status = document.getElementById("demo-count");
+(async function loadExtendedCatalogue() {
   let interacted = false;
   const mark = () => { interacted = true; };
   document.addEventListener("pointerdown", mark, true);
@@ -14,12 +13,10 @@
     const body = compressed ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes;
     const catalogue = await new Response(body).json();
     Object.assign(DB, catalogue);
-    if (status) status.textContent = DB.parts.length.toLocaleString("en-IN") + " sample parts · " +
-      Object.values(DB.carDB).flat().length + " vehicle models · simulated orders";
     // Avoid replacing a focused select, open combobox, cart or typed search mid-interaction.
     if (!interacted) render();
-  } catch {
-    if (status) status.textContent = "Starter sample catalogue · refresh to retry the full demo";
+  } catch (error) {
+    console.warn("Extended catalogue unavailable; using starter catalogue.", error);
   } finally {
     document.removeEventListener("pointerdown", mark, true);
     document.removeEventListener("keydown", mark, true);

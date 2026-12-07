@@ -482,7 +482,7 @@ VIEWS.trust = function () {
       <div class="grade-card gB rv" style="--d:80ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p></div>
       <div class="grade-card gC rv" style="--d:160ms"><span class="gbadge">C</span><b>${t("h_gradec")}</b><p>${t("h_gradec_d")}</p></div>
     </div>
-    <div class="pcard-note center rv">📊 ${t("changelog_t")} — ${t("changelog_d")}</div>
+
   </div>`;
 };
 

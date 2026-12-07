@@ -62,13 +62,12 @@ const ACT = {
   /* chrome */
   "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
-  "role-menu": () => { const rm = $("#roleMenu"); rm.hidden = !rm.hidden; $("#roleBtn").setAttribute("aria-expanded", String(!rm.hidden)); },
+  "role-menu": () => { const rm = $("#roleMenu"), btn = $("#roleBtn"); if (!rm || !btn) return; rm.hidden = !rm.hidden; btn.setAttribute("aria-expanded", String(!rm.hidden)); },
   "set-role": el => {
     const r = el.dataset.role; S.role = r; save();
     if (r === "seller" && window.SH_API && window.SH_API.on) { window.location.href = "dealer/"; return; }
     const target = r === "seller" ? "#/seller" : r === "admin" ? "#/admin" : r === "garage" ? "#/workspace" : "#/home";
     const rm = $("#roleMenu"); if (rm) rm.hidden = true;
-    $("#roleLbl").textContent = "Investor walkthrough";
     if (location.hash === target) render(); else location.hash = target;
   },
   "go-top": () => window.scrollTo({ top: 0, behavior: "smooth" }),

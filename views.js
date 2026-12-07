@@ -158,10 +158,10 @@ VIEWS.home = function () {
         <h1>${S.lang === "hi" ? "अपनी कार के लिए सही पार्ट खोजें।" : S.lang === "mr" ? "आपल्या कारसाठी योग्य भाग शोधा." : "Find the right part for your car."}</h1>
         <p class="hero-sub">${S.lang === "hi" ? "वाहन चुनें, पार्ट नंबर खोजें और डीलर के ऑफर की तुलना करें।" : S.lang === "mr" ? "वाहन निवडा, भाग क्रमांक शोधा आणि विक्रेत्यांच्या ऑफरची तुलना करा." : "Choose your vehicle, search by part number and compare dealer offers in one place."}</p>
         <div class="fd-finder">
-          <div class="fd-finder-label">01 / Select your vehicle</div>
+          <div class="fd-finder-label">Select your vehicle</div>
           <div class="hero-sel">${vehSelector("heroSel")}</div>
           <form id="heroSearch" class="fd-search" role="search">
-            <label for="heroQuery">02 / Part name or OEM number</label>
+            <label for="heroQuery">Part name or OEM number</label>
             <div><input type="search" id="heroQuery" placeholder="e.g. headlamp, brake pads or OEM number" autocomplete="off"><button type="submit" class="btn btn-acc">Search parts</button></div>
           </form>
           <small class="fd-finder-note">Select your car to filter catalogue matches, or search by reference number.</small>
@@ -182,7 +182,7 @@ VIEWS.home = function () {
   </section>
 
   <section class="wrap">
-    ${sectionHead(`<span data-deadline class="deal-clock">00:00:00</span> · ${t("gst_inc")}`, t("h_deals"), "#/search?sort=deal")}
+    ${sectionHead(t("gst_inc"), t("h_deals"), "#/search?sort=deal")}
     <div class="rail" id="dealsRail">
       ${deals.map((p, i) => card(p, { i })).join("")}
     </div>
@@ -201,9 +201,9 @@ VIEWS.home = function () {
         <a class="sec-link" href="#/search?cond=REFA">${t("view_all")}</a></div>
       <p class="refurb-sub rv">${t("h_refurb_sub")}</p>
       <div class="grade-grid">
-        <div class="grade-card gA rv" style="--d:0ms"><span class="gbadge">A</span><b>${t("h_gradea")}</b><p>${t("h_gradea_d")}</p><em>GRD-103</em></div>
-        <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p><em>PRV-102</em></div>
-        <div class="grade-card gC rv" style="--d:180ms"><span class="gbadge">C</span><b>${t("h_gradec")}</b><p>${t("h_gradec_d")}</p><em>RET-101</em></div>
+        <div class="grade-card gA rv" style="--d:0ms"><span class="gbadge">A</span><b>${t("h_gradea")}</b><p>${t("h_gradea_d")}</p></div>
+        <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p></div>
+        <div class="grade-card gC rv" style="--d:180ms"><span class="gbadge">C</span><b>${t("h_gradec")}</b><p>${t("h_gradec_d")}</p></div>
       </div>
       <div class="pgrid">
         ${refurbs.map((p, i) => card(p, { i })).join("")}
@@ -229,17 +229,6 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  <section class="wrap">
-    ${sectionHead("4.7 / 5 · 12,400+ verified reviews", t("h_testi"))}
-    <div class="testi-grid">
-      ${DB.testimonials.map((x, i) => `<figure class="testi rv" style="--d:${i * 70}ms">
-        <span class="t-ava">${esc(x.n.split(" ").map(w => w[0]).slice(0, 2).join(""))}</span>
-        <blockquote>${esc(x.t)}</blockquote>
-        <figcaption><b>${esc(x.n)}</b><span>${esc(x.r)}</span>${stars(5, 1)}</figcaption>
-      </figure>`).join("")}
-    </div>
-  </section>
-
   <section class="support-band">
     <div class="wrap sb-in">
       <div class="rv">
@@ -256,17 +245,9 @@ VIEWS.home = function () {
     </div>
   </section>
 
-  <section class="app-band">
-    <div class="wrap ab-in">
-      <div class="rv">
-        <span class="sec-kick light">${t("changelog_t")}</span>
-        <h2>${t("h_app_t")}</h2>
-        <p>${t("h_app_d")}</p>
-        <p class="ab-note">${t("changelog_d")}</p>
-        <div class="ab-btns"><span class="ab-store">🤖 Google Play</span><span class="ab-store">🍎 App Store</span></div>
-      </div>
-      <div class="ab-phone rv" style="--d:120ms"><div class="ab-screen"><img src="img/W5.jpg" alt="" loading="lazy"><div class="ab-chip">Fixit Drive</div></div></div>
-    </div>
+  <section class="wrap fd-help-band">
+    <div><h2>Can't find your part?</h2><p>Share your vehicle and part reference to explore replacement options.</p></div>
+    <a class="btn btn-acc" href="#/rfq">${t("request_part")}</a>
   </section>`;
 };
 

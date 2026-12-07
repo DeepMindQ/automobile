@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A1220">
-<title>Fixit Drive — India's Most Trustworthy Car Parts Marketplace</title>
-<meta name="description" content="Fixit Drive: pure marketplace for car spare parts. Genuine OEM, OES and certified refurbished parts from 40+ verified sellers across Delhi NCR, Mumbai, Pune, Chennai and Bengaluru. Guaranteed fitment, transparent A/B/C grading, condition-wise returns. Demo prototype built on discovery AMD-2026-1029.">
+<title>Fixit Drive | Automotive Parts Marketplace</title>
+<meta name="description" content="Find automotive spare parts by vehicle, part name or OEM reference. Compare dealer offers, part condition, delivery estimates and warranty information on Fixit Drive.">
 <meta property="og:title" content="Fixit Drive — Car Parts Marketplace">
-<meta property="og:description" content="The correct part. The first time. Genuine + OES + certified refurbished parts with guaranteed fitment.">
+<meta property="og:description" content="Find the right part for your car. Compare automotive parts and dealer offers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1220'/%3E%3Cpath d='M6.5 18.5a9.5 9.5 0 0 1 19 0' fill='none' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23FF6B1A'/%3E%3Cpath d='M16 22v5.5' stroke='%23FF6B1A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=9">
 <link rel="stylesheet" href="styles-x.css?v=8">
-<link rel="stylesheet" href="experience.css?v=2">
+<link rel="stylesheet" href="experience.css?v=3">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -38,7 +38,7 @@
     <div class="utop-r">
       <a href="#/support" data-i18n="top_support">Support</a>
       <a href="#/orders" data-i18n="top_track">Track order</a>
-      <a href="#/seller" class="utop-sell" data-i18n="top_sell">Sell on Fixit Drive</a>
+      <a href="tour/?role=dealer" class="utop-sell" data-i18n="top_sell">Sell on Fixit Drive</a>
       <span class="utop-div"></span>
       <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
         <button data-action="set-lang" data-lang="en" class="on">EN</button><i></i>
@@ -99,22 +99,6 @@
         </span>
         <span id="navCartLbl" data-i18n="nav_cart">Cart</span>
       </a>
-      <div class="role-switch" id="roleSwitch">
-        <button class="role-btn" data-action="role-menu" id="roleBtn" aria-haspopup="true" aria-expanded="false">
-          <svg viewBox="0 0 24 24" class="ic ic-16"><path d="M3 12h4l2.5-6 4 12 2.5-6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span id="roleLbl">Investor walkthrough</span>
-          <svg viewBox="0 0 24 24" class="ic ic-12 chev"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="role-menu" id="roleMenu" hidden>
-          <a class="walk-link" href="tour/operations.html"><b>Interactive order workspace</b><small>Buyer, two dealers and finance</small></a>
-          <a class="walk-link" href="tour/operations.html?role=admin"><b>Operations dashboard</b><small>Dispatch, returns and payout cases</small></a>
-          <a class="walk-link" href="tour/order.html"><b>Guided two-dealer order</b><small>Original sample walkthrough</small></a>
-          <button data-action="set-role" data-role="buyer"><b>Buyer</b><small data-i18n="role_buyer">browse &amp; buy as a car owner</small></button>
-          <button data-action="set-role" data-role="garage"><b data-i18n="role_garage">Garage / B2B</b><small data-i18n="ws_sub">Dedicated B2B workspace</small></button>
-          <button data-action="set-role" data-role="seller"><b data-i18n="role_seller">Seller portal</b><small data-i18n="sl_sub">Listings, orders &amp; payouts</small></button>
-          <button data-action="set-role" data-role="admin"><b data-i18n="role_admin">Admin console</b><small data-i18n="ad_daily">Founder's daily summary</small></button>
-        </div>
-      </div>
     </nav>
   </div>
   <!-- category strip -->
@@ -132,19 +116,19 @@
     <div class="foot-brand">
       <span class="brand-mark light"><svg viewBox="0 0 32 32"><path d="M6.5 18.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="3" fill="currentColor"/><path d="M16 22v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
       <p class="foot-tag" data-i18n="hero_t2">The correct part. The first time.</p>
-      <p class="foot-note" data-i18n="footer_note">Fixit Drive is a pure marketplace. Sellers own all stock. Private limited entity. Serving Delhi NCR, Mumbai, Pune, Chennai and Bengaluru.</p>
+      <p class="foot-note" >Find automotive parts by vehicle, compare dealer offers and explore replacement options.</p>
       <div class="foot-pay">
         <span>UPI</span><span>VISA</span><span>Mastercard</span><span>RuPay</span><span data-i18n="pm_nb">Net banking</span>
       </div>
     </div>
     <div class="foot-col"><h4 data-i18n="footer_shop">Shop</h4><a href="#/search" data-i18n="h_cat">Shop by category</a><a href="#/search?cat=brakes">Brakes</a><a href="#/search?cat=filters">Filters</a><a href="#/search?cat=lubricants">Oils &amp; fluids</a><a href="#/search?cat=ev">EV parts</a><a href="#/search?sort=deal" data-i18n="h_deals">Deals of the day</a></div>
-    <div class="foot-col"><h4 data-i18n="footer_partners">Partners</h4><a href="tour/?role=dealer" data-i18n="role_seller">Seller portal</a><a href="#/workspace" data-i18n="ws_title">Garage workspace</a><a href="#/trust" data-i18n="tr_insp_t">Inspection &amp; grading</a><a href="#/admin" data-i18n="role_admin">Admin console</a></div>
+    <div class="foot-col"><h4 data-i18n="footer_partners">Partners</h4><a href="tour/?role=dealer" data-i18n="role_seller">Seller portal</a><a href="#/workspace" data-i18n="ws_title">Garage workspace</a><a href="#/trust" data-i18n="tr_insp_t">Inspection &amp; grading</a><a href="tour/?role=admin" data-i18n="role_admin">Admin console</a></div>
     <div class="foot-col"><h4 data-i18n="footer_company">Company</h4><a href="#/trust" data-i18n="tr_title">Why trust Fixit Drive</a><a href="#/policy/returns" data-i18n="pol_returns">Returns policy</a><a href="#/policy/warranty" data-i18n="pol_warranty">Warranty policy</a><a href="#/policy/privacy" data-i18n="pol_privacy">Privacy notice</a><a href="#/rfq" data-i18n="rfq_t">Request a part</a></div>
     <div class="foot-col"><h4 data-i18n="footer_help">Help</h4><a href="#/support" data-i18n="sp_title">Help &amp; support</a><a href="#/orders" data-i18n="nav_orders">Orders</a><a href="#/garage" data-i18n="nav_garage">My Garage</a><a href="#/compare" data-i18n="nav_compare">Compare</a></div>
   </div>
-  <div class="foot-base">
-    <span>© 2026 Fixit Drive — demo prototype for the Automotive Marketplace discovery (client: Fixit drive, Vinod Singh). Sample data; not a live store. <span id="demo-count" role="status">Loading sample catalogue…</span></span>
-    <span data-i18n="grievance">Grievance officer — details published as per legal review</span>
+  <div class="foot-base fd-footer-base">
+    <span>© 2026 Fixit Drive. All rights reserved.</span>
+    <nav aria-label="Legal and support"><a href="#/policy/privacy">Privacy</a><a href="#/policy/returns">Returns</a><a href="#/support">Contact us</a></nav>
   </div>
 </footer>
 
@@ -185,14 +169,14 @@
 </button>
 
 <script src="data.js?v=10"></script>
-<script src="core.js?v=10"></script>
-<script src="views.js?v=11"></script>
-<script src="views2.js?v=8"></script>
-<script src="views3.js?v=8"></script>
+<script src="core.js?v=11"></script>
+<script src="views.js?v=12"></script>
+<script src="views2.js?v=9"></script>
+<script src="views3.js?v=9"></script>
     <script src="views4.js?v=2"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 <script src="guard.js?v=8"></script>
 <script src="account.js?v=4"></script>
-<script src="investor-v9.js?v=10"></script>
+<script src="investor-v9.js?v=11"></script>
 </body>
 </html>

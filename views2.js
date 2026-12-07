@@ -134,7 +134,7 @@ VIEWS.checkout = function () {
           <p class="pay-note">${t("secure_note")} · Razorpay Route / Cashfree split · ${t("pay_receipt_note") || "Receipt issued instantly"}</p>
           <div class="co-nav">
             <button class="btn btn-ghost" data-action="co-back">${t("back")}</button>
-            <button class="btn btn-acc btn-lg" data-action="place-order">🔒 ${t("place_order")} · ${fmt(totals.total)}</button>
+            ${!(window.SH_API && window.SH_API.on) ? `<p class="fd-offer-note" role="note">Test checkout only. No payment will be collected or shipment created. Do not enter real payment details.</p>` : ""}<button class="btn btn-acc btn-lg" data-action="place-order">🔒 ${t("place_order")} · ${fmt(totals.total)}</button>
           </div>
         </div>` : ""}
       </div>
