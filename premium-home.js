@@ -12,3 +12,11 @@ document.addEventListener("submit",e=>{if(e.target.id==="fd-delivery-estimator")
 document.addEventListener("click",e=>{const el=e.target.closest("[data-fd-reminder-remove]");if(el){S.maintenanceReminders=(S.maintenanceReminders||[]).filter(x=>x.id!==el.dataset.fdReminderRemove);save();render();}});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fd-view-step]");if(!b)return;const stage=b.closest(".fd-vehicle-stage"),views=["side","front","rear"];if(!stage)return;const at=views.indexOf(stage.dataset.view),next=(Math.max(0,at)+Number(b.dataset.fdViewStep)+3)%3;const tab=stage.querySelector('[data-view="'+views[next]+'"]');if(tab)fdChangeAnatomy(tab);});
+
+/* Catalogue-backed discovery: symptoms are browsing suggestions, not diagnoses. */
+function fdHomeDiscovery(){
+ const fit=activeVeh()?"&fit=1":"&fit=0";
+ const groups=[["Brakes making noise","brakes","Check braking components"],["Engine overheating","cooling","Explore cooling components"],["AC not cooling","cooling","Explore cooling and AC"],["Car not starting","electrical","Explore electrical components"],["Steering vibration","steering","Explore steering components"],["Poor mileage","filters","Explore service components"]];
+ const brands=Object.entries(DB.carDB).filter(([k,v])=>v.length).sort((a,b)=>b[1].length-a[1].length).slice(0,12);
+ return `<section class="wrap fd-discovery"><header><h2>Shop by vehicle brand</h2><a href="#/vehicle-models">All manufacturers →</a></header><div class="fd-discovery-brands">${brands.map(([make,models])=>`<a href="#/vehicle-models?make=${encodeURIComponent(make)}"><b>${esc(make)}</b><small>${models.length} models →</small></a>`).join("")}</div></section><section class="wrap fd-discovery"><header><h2>Shop by vehicle problem</h2></header><p>Explore related parts, not a diagnosis. Have a qualified technician confirm the cause before replacing components.</p><div class="fd-discovery-problems">${groups.filter(x=>DB.cats.some(c=>c.id===x[1])).map(([name,cat,desc])=>`<a href="#/search?cat=${encodeURIComponent(cat)}${fit}"><b>${esc(name)}</b><small>${esc(desc)} →</small></a>`).join("")}</div><p><a href="#/part-assistant">Can't find your part? Prepare an identification request →</a></p></section>`;
+}
