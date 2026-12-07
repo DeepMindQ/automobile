@@ -203,7 +203,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U197 | Shopping tools | Manual dealer review | Blocked / external dependency |
 | U198 | Shopping tools | Identification request timeline | Blocked / external dependency |
 | U199 | Shopping tools | Saved search account sync | Blocked / external dependency |
-| U200 | Shopping tools | Buying assistant query guardrails | Review / verify |
+| U200 | Shopping tools | Buying assistant query guardrails | Partial / verify |
 | U201 | Service and B2B | Manufacturer service interval source | Partial / verify |
 | U202 | Service and B2B | Mileage-based service reminders | Partial / verify |
 | U203 | Service and B2B | Service kit compatibility rules | Blocked / external dependency |
@@ -212,8 +212,8 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U206 | Service and B2B | Service kit live stock check | Partial / verify |
 | U207 | Service and B2B | Service kit total calculation | Source coverage / acceptance pending |
 | U208 | Service and B2B | Service kit substitution warning | Partial / verify |
-| U209 | Service and B2B | Service checklist export | Review / verify |
-| U210 | Service and B2B | Service kit warranty terms | Review / verify |
+| U209 | Service and B2B | Service checklist export | Partial / verify |
+| U210 | Service and B2B | Service kit warranty terms | Partial / verify |
 | U211 | Service and B2B | Bulk reference CSV parser | Source coverage / acceptance pending |
 | U212 | Service and B2B | Native Excel reference import | Blocked / external dependency |
 | U213 | Service and B2B | Bulk reference duplicate handling | Review / verify |

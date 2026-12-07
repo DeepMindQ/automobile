@@ -116,3 +116,7 @@ Supersedes the horizontal scrolling implementation at user request. All eighteen
 ### Browser acceptance follow-up
 
 Run 47779953715 passed 36 checks and failed four desktop/mobile checks. Address creation now works, but the legacy connected-account order-list override replaced the new disconnected order-history view. Restored delegation to the local view when the service is disconnected and kept the search form even for empty history. Category grid geometry and sticky checks reached the final navigation assertion; wait for rendered aria-current state after the hash change, rather than inspecting before render completes. Final acceptance awaits rerun.
+
+## Maintenance kit quantity and checklist functionality
+
+Implemented dedicated oil, air, cabin and additional filter positions, selectable dealer/condition offers, quantities, recorded warranty/stock disclosure, consolidated duplicate quantities, current price/identity validation and existing-cart stock limits. Entire selection is validated before adding; rollback restores cart if a later add fails. CSV checklist exports the actual selected dealer and quantities, not a manufacturer service schedule. U204/U205/U206/U208/U209/U210 receive source evidence, with live stock verification and OEM specification data still outstanding. Three new model checks pending CI.
