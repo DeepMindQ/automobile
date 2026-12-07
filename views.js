@@ -176,6 +176,7 @@ VIEWS.home = function () {
 
   ${fdHomeCoverage(stats)}
   ${fdPremiumTools()}
+  ${fdCampaignHome()}
   <section class="fd-service-strip wrap" aria-label="Shopping tools">
     <a href="#/garage"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14 5 7h14l2 7v5h-3v-2H6v2H3z M3 14h18 M7 14v1 M17 14v1"/></svg></span><div><b>My Garage</b><small>Save and manage your vehicles</small></div><span>↗</span></a>
     <a href="#/compare"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16 M15 3l5 4-5 4 M20 17H4 M9 13l-5 4 5 4"/></svg></span><div><b>Compare parts</b><small>Find the right offer for your car</small></div><span>↗</span></a>

@@ -1,7 +1,7 @@
 "use strict";
 (async function(){
  const $=id=>document.getElementById(id),role=new URLSearchParams(location.search).get("role")==="dealer"?"dealer":"admin",label=role==="dealer"?"Dealer":"Admin";
- $("full-catalogue-link").hidden=role!=="admin";$("theme").href=role+".css";$("role-switch").value=role;$("workspace-label").textContent=label+" workspace";$("crumb-role").textContent=label;$("operations-link").href="operations.html?role="+(role==="dealer"?"dealer-a":"admin");
+ $("campaign-link").hidden=role!=="admin";$("full-catalogue-link").hidden=role!=="admin";$("theme").href=role+".css";$("role-switch").value=role;$("workspace-label").textContent=label+" workspace";$("crumb-role").textContent=label;$("operations-link").href="operations.html?role="+(role==="dealer"?"dealer-a":"admin");
  document.title="Fixit Drive | "+label+" workspace";
  const groups=role==="admin"?[["Overview",["dash"]],["Operations",["orders","dispatch","returns","risk","moderation"]],["Commercial",["finance","products","sellers","customers","coupons"]],["Administration",["announcements","team","settings","log"]]]:[["Overview",["dash"]],["Commerce",["listings","orders","returns","payouts","promos"]],["Customer experience",["reviews","qa"]],["Account",["store"]]];
  const glyphs={dash:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",orders:"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5",dispatch:"M3 5h12v12H3z M15 9h4l3 4v4h-7 M6 19h1 M18 19h1",returns:"M9 5 3 11l6 6 M3 11h12a5 5 0 0 1 5 5",finance:"M4 5h16v14H4z M4 9h16 M8 15h4",products:"M4 7 12 3l8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10",settings:"M4 7h16 M4 12h16 M4 17h16 M8 5v4 M15 10v4 M10 15v4"};

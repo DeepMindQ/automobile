@@ -92,3 +92,7 @@ Run 47776201073 failed two browser date-slicer checks. Order IDs and dates in ad
 ## Premium homepage follow-up A
 
 Added make/model landing pages with independent catalogue scoping, local Hindi/Marathi component synonyms and Unicode search, delivery PIN estimate (not courier serviceability), workshop procurement workspace, technical comparison tied to the selected offer, owner-defined local maintenance reminders and EV-aware service-kit categories. Knowledge centre and homepage entry points added. Genuine exact generation images, verified dealers, external notifications and live delivery are not implied. Four new regression checks. Browser acceptance pending.
+
+## Premium homepage follow-up B
+
+Added scheduled browser-local Admin campaign editor, safe destination whitelist and same-browser preview; expanded exterior angle selector (three reference views, not a true 360-degree render), exact make/model/year/fuel approved-media resolver (empty registry until rights-cleared assets supplied), guided identification instructions and dealer storefront scope with unsupported verification claims removed. Existing photos are representative; exact generation imagery, photorealistic supplier photographs, genuine customer installation photographs, true 360-degree frame sets, live dealer verification and globally published campaigns remain outstanding. Two regression checks and expanded browser journey added. No actual dealer verification, courier connection or global publication is implied.

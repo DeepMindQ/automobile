@@ -1,0 +1,3 @@
+"use strict";
+// Only approved rights-cleared assets may be registered. Empty by default.
+const FDMedia=(()=>{const entries=[];function resolve(v,view){if(!v||!Number.isInteger(+v.year))return null;return entries.find(x=>x.make===v.make&&x.model===v.model&&x.year===+v.year&&x.fuel===v.fuel&&x.view===view&&x.approved===true&&x.license&&x.source&&/^img\/approved\/[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp|avif)$/i.test(x.path)&&!x.path.includes(".."))||null;}return {resolve,entries};})();

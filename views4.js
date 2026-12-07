@@ -17,16 +17,9 @@ VIEWS.shop = function (r) {
     <div class="wrap sh-body">
       <div class="sh-logo">${esc(initials)}</div>
       <div class="sh-id">
-        <h1>${esc(sl.name)} ${sl.verified ? '<i class="vbadge" title="Verified">✓</i>' : ""}</h1>
+        <h1>${esc(sl.name)} ${""}</h1>
         <p>${esc(sl.type || "")} · ${esc(sl.city || "")} · ${t("shop_since")} ${sl.since || "—"}</p>
-        <div class="sh-meta">
-          ${stars(sl.rating, 1)} <b>${sl.rating}</b>
-          <span class="dot">•</span> ${t("shop_orders")}: <b>${esc(sl.orders || "—")}</b>
-          <span class="dot">•</span> ${t("shop_ret")}: <b>${sl.ret != null ? sl.ret + "%" : "—"}</b>
-          <span class="dot">•</span> ${t("shop_resp").replace("{n}", sl.resp || 2)}
-          ${sl.plan ? `<span class="chip c-sal">${esc(sl.plan)}</span>` : ""}
-          ${sl.kyc_verified ? `<span class="chip c-oes">🛡 ${t("kyc_v")}</span>` : ""}
-        </div>
+        <div class="sh-meta"><span>Catalogue dealer profile · verification not independently confirmed</span><span class="chip c-oes">${parts.filter(p=>p.offers.some(o=>o.seller===sl.id&&o.stock>0)).length} available part records</span></div>
         ${sl.spec ? `<p class="sh-spec">${esc(sl.spec)}</p>` : ""}
         ${sl.shop_tag ? `<p class="sh-spec">“${esc(sl.shop_tag)}”</p>` : ""}
       </div>
@@ -35,8 +28,8 @@ VIEWS.shop = function (r) {
   </div>
   <div class="wrap">
     <h1 class="pg-title rv">${t("shop_title")} <span class="pg-note">${t("shop_listings").replace("{n}", parts.length)}</span></h1>
-    <div class="pgrid pg-grid">
-      ${parts.map((p, i) => card(p, { i,seller:sl.id })).join("") || `<p class="pg-note">${t("no_results_t")}</p>`}
+    <p><a class="btn btn-ghost" href="#/search?seller=${encodeURIComponent(sl.id)}&amp;stock=1&amp;fit=0">Browse all available dealer offers →</a></p><div class="pgrid pg-grid">
+      ${parts.slice(0,24).map((p, i) => card(p, { i,seller:sl.id })).join("") || `<p class="pg-note">${t("no_results_t")}</p>`}
     </div>
   </div>`;
 };
