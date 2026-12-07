@@ -10,14 +10,14 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U004 | Homepage | Hero image responsive sources | Review / verify |
 | U005 | Homepage | Hero loading priority | Review / verify |
 | U006 | Homepage | Category merchandising rules | Review / verify |
-| U007 | Homepage | Saved-vehicle hero shortcut | Review / verify |
-| U008 | Homepage | Garage-specific recommendations | Review / verify |
+| U007 | Homepage | Saved-vehicle hero shortcut | Implemented / acceptance pending |
+| U008 | Homepage | Garage-specific recommendations | Implemented / acceptance pending |
 | U009 | Homepage | Recently viewed empty state | Review / verify |
 | U010 | Homepage | Popular search evidence | Review / verify |
 | U011 | Homepage | Search entry analytics | Review / verify |
-| U012 | Homepage | Editorial campaign landing links | Review / verify |
+| U012 | Homepage | Editorial campaign landing links | Implemented / acceptance pending |
 | U013 | Homepage | Condition education navigation | Review / verify |
-| U014 | Homepage | Accessibility of car hotspots | Review / verify |
+| U014 | Homepage | Accessibility of car hotspots | Implemented / acceptance pending |
 | U015 | Homepage | Homepage section configuration | Review / verify |
 | U016 | Homepage | Catalogue coverage disclosure | Review / verify |
 | U017 | Homepage | Local language homepage labels | Review / verify |
@@ -25,93 +25,93 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U019 | Homepage | Tablet hero visual acceptance | Review / verify |
 | U020 | Homepage | Mobile first-screen performance | Review / verify |
 | U021 | Automotive explorer | Front and rear vehicle views | Review / verify |
-| U022 | Automotive explorer | Engine system subcategories | Review / verify |
-| U023 | Automotive explorer | Brake component hierarchy | Review / verify |
-| U024 | Automotive explorer | Suspension component hierarchy | Review / verify |
-| U025 | Automotive explorer | Electrical component hierarchy | Review / verify |
-| U026 | Automotive explorer | Cooling component hierarchy | Review / verify |
-| U027 | Automotive explorer | Drivetrain component hierarchy | Review / verify |
-| U028 | Automotive explorer | Steering component hierarchy | Review / verify |
-| U029 | Automotive explorer | Lighting component hierarchy | Review / verify |
-| U030 | Automotive explorer | Body component hierarchy | Review / verify |
-| U031 | Automotive explorer | Wheel and tyre component hierarchy | Review / verify |
-| U032 | Automotive explorer | Interior component hierarchy | Review / verify |
-| U033 | Automotive explorer | EV component hierarchy | Review / verify |
-| U034 | Automotive explorer | Hotspot keyboard traversal | Review / verify |
-| U035 | Automotive explorer | Hotspot focus indicator | Review / verify |
+| U022 | Automotive explorer | Engine system subcategories | Implemented / acceptance pending |
+| U023 | Automotive explorer | Brake component hierarchy | Implemented / acceptance pending |
+| U024 | Automotive explorer | Suspension component hierarchy | Implemented / acceptance pending |
+| U025 | Automotive explorer | Electrical component hierarchy | Implemented / acceptance pending |
+| U026 | Automotive explorer | Cooling component hierarchy | Implemented / acceptance pending |
+| U027 | Automotive explorer | Drivetrain component hierarchy | Implemented / acceptance pending |
+| U028 | Automotive explorer | Steering component hierarchy | Implemented / acceptance pending |
+| U029 | Automotive explorer | Lighting component hierarchy | Implemented / acceptance pending |
+| U030 | Automotive explorer | Body component hierarchy | Implemented / acceptance pending |
+| U031 | Automotive explorer | Wheel and tyre component hierarchy | Implemented / acceptance pending |
+| U032 | Automotive explorer | Interior component hierarchy | Implemented / acceptance pending |
+| U033 | Automotive explorer | EV component hierarchy | Implemented / acceptance pending |
+| U034 | Automotive explorer | Hotspot keyboard traversal | Implemented / acceptance pending |
+| U035 | Automotive explorer | Hotspot focus indicator | Implemented / acceptance pending |
 | U036 | Automotive explorer | Model-specific schematic licensing | Review / verify |
 | U037 | Automotive explorer | Diagram version control | Review / verify |
-| U038 | Automotive explorer | Part position legend | Review / verify |
-| U039 | Automotive explorer | Explorer category availability | Review / verify |
-| U040 | Automotive explorer | Explorer fallback without SVG | Review / verify |
-| U041 | Vehicle garage | Unique garage vehicle identifiers | Review / verify |
-| U042 | Vehicle garage | Exact variant capture | Review / verify |
-| U043 | Vehicle garage | Engine code capture | Review / verify |
-| U044 | Vehicle garage | Transmission capture | Review / verify |
-| U045 | Vehicle garage | Registration year validation | Review / verify |
+| U038 | Automotive explorer | Part position legend | Implemented / acceptance pending |
+| U039 | Automotive explorer | Explorer category availability | Implemented / acceptance pending |
+| U040 | Automotive explorer | Explorer fallback without SVG | Implemented / acceptance pending |
+| U041 | Vehicle garage | Unique garage vehicle identifiers | Implemented / acceptance pending |
+| U042 | Vehicle garage | Exact variant capture | Implemented / acceptance pending |
+| U043 | Vehicle garage | Engine code capture | Implemented / acceptance pending |
+| U044 | Vehicle garage | Transmission capture | Implemented / acceptance pending |
+| U045 | Vehicle garage | Registration year validation | Implemented / acceptance pending |
 | U046 | Vehicle garage | VIN prefix validation | Review / verify |
 | U047 | Vehicle garage | VIN year uncertainty handling | Review / verify |
 | U048 | Vehicle garage | VIN supplier integration | Review / verify |
-| U049 | Vehicle garage | Vehicle duplicate management | Review / verify |
-| U050 | Vehicle garage | Active vehicle consistency | Review / verify |
+| U049 | Vehicle garage | Vehicle duplicate management | Implemented / acceptance pending |
+| U050 | Vehicle garage | Active vehicle consistency | Implemented / acceptance pending |
 | U051 | Vehicle garage | Garage device sync | Review / verify |
 | U052 | Vehicle garage | Garage account sync | Review / verify |
-| U053 | Vehicle garage | Vehicle rename | Review / verify |
-| U054 | Vehicle garage | Vehicle removal confirmation | Review / verify |
+| U053 | Vehicle garage | Vehicle rename | Implemented / acceptance pending |
+| U054 | Vehicle garage | Vehicle removal confirmation | Implemented / acceptance pending |
 | U055 | Vehicle garage | Service history attachment | Review / verify |
-| U056 | Vehicle garage | Mileage field validation | Review / verify |
+| U056 | Vehicle garage | Mileage field validation | Implemented / acceptance pending |
 | U057 | Vehicle garage | Vehicle-specific wishlist | Review / verify |
-| U058 | Vehicle garage | Vehicle-specific search history | Review / verify |
-| U059 | Vehicle garage | Garage privacy controls | Review / verify |
+| U058 | Vehicle garage | Vehicle-specific search history | Implemented / acceptance pending |
+| U059 | Vehicle garage | Garage privacy controls | Implemented / acceptance pending |
 | U060 | Vehicle garage | Garage accessibility acceptance | Review / verify |
-| U061 | Search relevance | Exact OEM prioritisation | Review / verify |
-| U062 | Search relevance | Manufacturer alias dictionary | Review / verify |
-| U063 | Search relevance | Spelling candidate ranking | Review / verify |
+| U061 | Search relevance | Exact OEM prioritisation | Implemented / acceptance pending |
+| U062 | Search relevance | Manufacturer alias dictionary | Implemented / acceptance pending |
+| U063 | Search relevance | Spelling candidate ranking | Implemented / acceptance pending |
 | U064 | Search relevance | Synonym administration | Review / verify |
 | U065 | Search relevance | Regional language tokenisation | Review / verify |
 | U066 | Search relevance | Part category query intent | Review / verify |
 | U067 | Search relevance | Vehicle intent recognition | Review / verify |
-| U068 | Search relevance | Punctuation-normalised OEM search | Review / verify |
-| U069 | Search relevance | Autocomplete keyboard control | Review / verify |
+| U068 | Search relevance | Punctuation-normalised OEM search | Implemented / acceptance pending |
+| U069 | Search relevance | Autocomplete keyboard control | Implemented / acceptance pending |
 | U070 | Search relevance | Autocomplete result grouping | Review / verify |
-| U071 | Search relevance | Search recent queries | Review / verify |
-| U072 | Search relevance | Search history removal | Review / verify |
+| U071 | Search relevance | Search recent queries | Implemented / acceptance pending |
+| U072 | Search relevance | Search history removal | Implemented / acceptance pending |
 | U073 | Search relevance | Query analytics anonymisation | Review / verify |
-| U074 | Search relevance | No-match category suggestions | Review / verify |
+| U074 | Search relevance | No-match category suggestions | Implemented / acceptance pending |
 | U075 | Search relevance | Search synonym audit | Review / verify |
 | U076 | Search relevance | Search index refresh | Review / verify |
 | U077 | Search relevance | Large catalogue latency target | Review / verify |
-| U078 | Search relevance | Search pagination stability | Review / verify |
-| U079 | Search relevance | Search query share links | Review / verify |
+| U078 | Search relevance | Search pagination stability | Implemented / acceptance pending |
+| U079 | Search relevance | Search query share links | Implemented / acceptance pending |
 | U080 | Search relevance | Search relevance golden dataset | Review / verify |
-| U081 | Catalogue discovery | Category landing descriptions | Review / verify |
-| U082 | Catalogue discovery | Category hero photography | Review / verify |
-| U083 | Catalogue discovery | Subcategory navigation | Review / verify |
+| U081 | Catalogue discovery | Category landing descriptions | Implemented / acceptance pending |
+| U082 | Catalogue discovery | Category hero photography | Implemented / acceptance pending |
+| U083 | Catalogue discovery | Subcategory navigation | Implemented / acceptance pending |
 | U084 | Catalogue discovery | Category specification guides | Review / verify |
-| U085 | Catalogue discovery | Condition facet counts | Review / verify |
-| U086 | Catalogue discovery | In-stock facet counts | Review / verify |
-| U087 | Catalogue discovery | Fitment-aware facet counts | Review / verify |
-| U088 | Catalogue discovery | Manufacturer facet search | Review / verify |
+| U085 | Catalogue discovery | Condition facet counts | Implemented / acceptance pending |
+| U086 | Catalogue discovery | In-stock facet counts | Implemented / acceptance pending |
+| U087 | Catalogue discovery | Fitment-aware facet counts | Implemented / acceptance pending |
+| U088 | Catalogue discovery | Manufacturer facet search | Implemented / acceptance pending |
 | U089 | Catalogue discovery | Multiple condition selection | Review / verify |
 | U090 | Catalogue discovery | Multiple brand selection | Review / verify |
-| U091 | Catalogue discovery | Delivery estimate filter | Review / verify |
-| U092 | Catalogue discovery | Warranty duration filter | Review / verify |
-| U093 | Catalogue discovery | Price range validation | Review / verify |
-| U094 | Catalogue discovery | Delivered-price sorting | Review / verify |
-| U095 | Catalogue discovery | Saved filter restoration | Review / verify |
+| U091 | Catalogue discovery | Delivery estimate filter | Implemented / acceptance pending |
+| U092 | Catalogue discovery | Warranty duration filter | Implemented / acceptance pending |
+| U093 | Catalogue discovery | Price range validation | Implemented / acceptance pending |
+| U094 | Catalogue discovery | Delivered-price sorting | Implemented / acceptance pending |
+| U095 | Catalogue discovery | Saved filter restoration | Implemented / acceptance pending |
 | U096 | Catalogue discovery | Grid density options | Review / verify |
-| U097 | Catalogue discovery | List-view alignment | Review / verify |
+| U097 | Catalogue discovery | List-view alignment | Implemented / acceptance pending |
 | U098 | Catalogue discovery | Scroll position restoration | Review / verify |
 | U099 | Catalogue discovery | Result skeleton state | Review / verify |
-| U100 | Catalogue discovery | Catalogue empty/error recovery | Review / verify |
+| U100 | Catalogue discovery | Catalogue empty/error recovery | Implemented / acceptance pending |
 | U101 | Product presentation | Genuine supplier photos | Review / verify |
 | U102 | Product presentation | Image provenance metadata | Review / verify |
-| U103 | Product presentation | Image zoom keyboard support | Review / verify |
+| U103 | Product presentation | Image zoom keyboard support | Implemented / acceptance pending |
 | U104 | Product presentation | Multiple actual product angles | Review / verify |
 | U105 | Product presentation | Image responsive sizing | Review / verify |
 | U106 | Product presentation | Variant comparison thumbnails | Review / verify |
-| U107 | Product presentation | Reference copy control | Review / verify |
-| U108 | Product presentation | Technical specification taxonomy | Review / verify |
+| U107 | Product presentation | Reference copy control | Implemented / acceptance pending |
+| U108 | Product presentation | Technical specification taxonomy | Implemented / acceptance pending |
 | U109 | Product presentation | Material field | Review / verify |
 | U110 | Product presentation | Dimensions field | Review / verify |
 | U111 | Product presentation | Weight field validation | Review / verify |
@@ -121,7 +121,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U115 | Product presentation | Product documentation attachment | Review / verify |
 | U116 | Product presentation | Product data update timestamp | Review / verify |
 | U117 | Product presentation | Product content moderation | Review / verify |
-| U118 | Product presentation | Missing specification disclosure | Review / verify |
+| U118 | Product presentation | Missing specification disclosure | Implemented / acceptance pending |
 | U119 | Product presentation | Product detail accessibility | Review / verify |
 | U120 | Product presentation | Product page structured metadata | Review / verify |
 | U121 | Fitment evidence | Manufacturer compatibility ingestion | Review / verify |
@@ -144,11 +144,11 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U138 | Fitment evidence | Fitment evidence audit history | Review / verify |
 | U139 | Fitment evidence | Fitment search accuracy test | Review / verify |
 | U140 | Fitment evidence | Compatibility dataset licence review | Review / verify |
-| U141 | Condition and inspection | Grade A offer availability | Review / verify |
-| U142 | Condition and inspection | Grade A exact-offer selection | Review / verify |
+| U141 | Condition and inspection | Grade A offer availability | Implemented / acceptance pending |
+| U142 | Condition and inspection | Grade A exact-offer selection | Implemented / acceptance pending |
 | U143 | Condition and inspection | Grade B offer selection | Review / verify |
-| U144 | Condition and inspection | Condition-specific pricing | Review / verify |
-| U145 | Condition and inspection | Condition-specific return terms | Review / verify |
+| U144 | Condition and inspection | Condition-specific pricing | Implemented / acceptance pending |
+| U145 | Condition and inspection | Condition-specific return terms | Implemented / acceptance pending |
 | U146 | Condition and inspection | Inspection certificate attachment | Review / verify |
 | U147 | Condition and inspection | Inspector verification | Review / verify |
 | U148 | Condition and inspection | Inspection date validation | Review / verify |
@@ -156,17 +156,17 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U150 | Condition and inspection | Bench-test evidence field | Review / verify |
 | U151 | Condition and inspection | Repair disclosure field | Review / verify |
 | U152 | Condition and inspection | Component replacement list | Review / verify |
-| U153 | Condition and inspection | Product provenance document | Review / verify |
-| U154 | Condition and inspection | Refurbished photography | Review / verify |
+| U153 | Condition and inspection | Product provenance document | Implemented / acceptance pending |
+| U154 | Condition and inspection | Refurbished photography | Implemented / acceptance pending |
 | U155 | Condition and inspection | Condition severity taxonomy | Review / verify |
 | U156 | Condition and inspection | Inspection expiry policy | Review / verify |
 | U157 | Condition and inspection | Condition dispute workflow | Review / verify |
-| U158 | Condition and inspection | Grade correction approval | Review / verify |
-| U159 | Condition and inspection | Condition card consistency | Review / verify |
+| U158 | Condition and inspection | Grade correction approval | Implemented / acceptance pending |
+| U159 | Condition and inspection | Condition card consistency | Implemented / acceptance pending |
 | U160 | Condition and inspection | Refurbished grid visual acceptance | Review / verify |
 | U161 | Dealer offer comparison | Total delivered price calculation | Review / verify |
-| U162 | Dealer offer comparison | Shipping fee breakdown | Review / verify |
-| U163 | Dealer offer comparison | Location-dependent ETA | Review / verify |
+| U162 | Dealer offer comparison | Shipping fee breakdown | Implemented / acceptance pending |
+| U163 | Dealer offer comparison | Location-dependent ETA | Implemented / acceptance pending |
 | U164 | Dealer offer comparison | Dealer inventory freshness | Review / verify |
 | U165 | Dealer offer comparison | Offer condition filter | Review / verify |
 | U166 | Dealer offer comparison | Offer stock filter | Review / verify |
@@ -175,7 +175,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U169 | Dealer offer comparison | Dealer fulfilment indicator | Review / verify |
 | U170 | Dealer offer comparison | Seller policy link | Review / verify |
 | U171 | Dealer offer comparison | Offer selection persistence | Review / verify |
-| U172 | Dealer offer comparison | Offer identity across refresh | Review / verify |
+| U172 | Dealer offer comparison | Offer identity across refresh | Implemented / acceptance pending |
 | U173 | Dealer offer comparison | Lowest available price badge | Review / verify |
 | U174 | Dealer offer comparison | Out-of-stock offer ordering | Review / verify |
 | U175 | Dealer offer comparison | Cross-seller alternative comparison | Review / verify |
@@ -204,20 +204,20 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U198 | Shopping tools | Identification request timeline | Review / verify |
 | U199 | Shopping tools | Saved search account sync | Review / verify |
 | U200 | Shopping tools | Buying assistant query guardrails | Review / verify |
-| U201 | Service and B2B | Manufacturer service interval source | Review / verify |
-| U202 | Service and B2B | Mileage-based service reminders | Review / verify |
+| U201 | Service and B2B | Manufacturer service interval source | Implemented / acceptance pending |
+| U202 | Service and B2B | Mileage-based service reminders | Implemented / acceptance pending |
 | U203 | Service and B2B | Service kit compatibility rules | Review / verify |
-| U204 | Service and B2B | Service kit multiple filters | Review / verify |
-| U205 | Service and B2B | Service kit quantity requirements | Review / verify |
-| U206 | Service and B2B | Service kit live stock check | Review / verify |
-| U207 | Service and B2B | Service kit total calculation | Review / verify |
-| U208 | Service and B2B | Service kit substitution warning | Review / verify |
+| U204 | Service and B2B | Service kit multiple filters | Implemented / acceptance pending |
+| U205 | Service and B2B | Service kit quantity requirements | Implemented / acceptance pending |
+| U206 | Service and B2B | Service kit live stock check | Implemented / acceptance pending |
+| U207 | Service and B2B | Service kit total calculation | Implemented / acceptance pending |
+| U208 | Service and B2B | Service kit substitution warning | Implemented / acceptance pending |
 | U209 | Service and B2B | Service checklist export | Review / verify |
 | U210 | Service and B2B | Service kit warranty terms | Review / verify |
 | U211 | Service and B2B | Bulk reference CSV parser | Review / verify |
-| U212 | Service and B2B | Native Excel reference import | Review / verify |
+| U212 | Service and B2B | Native Excel reference import | Implemented / acceptance pending |
 | U213 | Service and B2B | Bulk reference duplicate handling | Review / verify |
-| U214 | Service and B2B | Bulk quantity capture | Review / verify |
+| U214 | Service and B2B | Bulk quantity capture | Implemented / acceptance pending |
 | U215 | Service and B2B | Bulk match ambiguity review | Review / verify |
 | U216 | Service and B2B | Bulk quote request | Review / verify |
 | U217 | Service and B2B | Garage business profile | Review / verify |
@@ -352,8 +352,8 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U346 | Admin catalogue BI | Low-stock alert threshold | Review / verify |
 | U347 | Admin catalogue BI | Catalogue coverage by vehicle | Review / verify |
 | U348 | Admin catalogue BI | Category coverage heatmap | Review / verify |
-| U349 | Admin catalogue BI | Missing OEM reference report | Review / verify |
-| U350 | Admin catalogue BI | Missing images report | Review / verify |
+| U349 | Admin catalogue BI | Missing OEM reference report | Implemented / acceptance pending |
+| U350 | Admin catalogue BI | Missing images report | Implemented / acceptance pending |
 | U351 | Admin catalogue BI | Missing fitment evidence report | Review / verify |
 | U352 | Admin catalogue BI | Duplicate reference report | Review / verify |
 | U353 | Admin catalogue BI | Part moderation status | Review / verify |
@@ -362,7 +362,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U356 | Admin catalogue BI | Stock turnover calculation | Review / verify |
 | U357 | Admin catalogue BI | Unsuccessful search report | Review / verify |
 | U358 | Admin catalogue BI | Catalogue gap prioritisation | Review / verify |
-| U359 | Admin catalogue BI | Inventory workbook | Review / verify |
+| U359 | Admin catalogue BI | Inventory workbook | Implemented / acceptance pending |
 | U360 | Admin catalogue BI | Catalogue KPI reconciliation | Review / verify |
 | U361 | Admin customer BI | Customer count definition | Review / verify |
 | U362 | Admin customer BI | New customer registration trend | Review / verify |
@@ -381,7 +381,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U375 | Admin customer BI | Consent-aware segmentation | Review / verify |
 | U376 | Admin customer BI | Customer data pseudonymisation | Review / verify |
 | U377 | Admin customer BI | Customer role exclusion | Review / verify |
-| U378 | Admin customer BI | Customer dashboard export | Review / verify |
+| U378 | Admin customer BI | Customer dashboard export | Implemented / acceptance pending |
 | U379 | Admin customer BI | Privacy access restrictions | Review / verify |
 | U380 | Admin customer BI | Customer metric validation | Review / verify |
 | U381 | Admin finance BI | Gross collections ledger | Review / verify |
@@ -401,8 +401,8 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U395 | Admin finance BI | Settlement waterfall | Review / verify |
 | U396 | Admin finance BI | Cash balance bridge | Review / verify |
 | U397 | Admin finance BI | Financial date slicing | Review / verify |
-| U398 | Admin finance BI | Finance-only access | Review / verify |
-| U399 | Admin finance BI | Financial workbook export | Review / verify |
+| U398 | Admin finance BI | Finance-only access | Implemented / acceptance pending |
+| U399 | Admin finance BI | Financial workbook export | Implemented / acceptance pending |
 | U400 | Admin finance BI | Independent reconciliation acceptance | Review / verify |
 | U401 | Dealer BI and pricing | Dealer sales overview | Review / verify |
 | U402 | Dealer BI and pricing | Dealer order trend | Review / verify |
@@ -421,7 +421,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U415 | Dealer BI and pricing | Buy-box methodology | Review / verify |
 | U416 | Dealer BI and pricing | Dealer conversion measure | Review / verify |
 | U417 | Dealer BI and pricing | Dealer return rate | Review / verify |
-| U418 | Dealer BI and pricing | Dealer cancellation rate | Review / verify |
+| U418 | Dealer BI and pricing | Dealer cancellation rate | Implemented / acceptance pending |
 | U419 | Dealer BI and pricing | Dealer report download | Review / verify |
 | U420 | Dealer BI and pricing | Dealer analytics permissions | Review / verify |
 | U421 | Dealer operational workspace | Listing creation validation | Review / verify |
@@ -431,7 +431,7 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U425 | Dealer operational workspace | Stock change audit | Review / verify |
 | U426 | Dealer operational workspace | Price change approval rules | Review / verify |
 | U427 | Dealer operational workspace | Dealer order board | Review / verify |
-| U428 | Dealer operational workspace | Order acceptance workflow | Review / verify |
+| U428 | Dealer operational workspace | Order acceptance workflow | Implemented / acceptance pending |
 | U429 | Dealer operational workspace | Dispatch tracking input | Review / verify |
 | U430 | Dealer operational workspace | Returns queue | Review / verify |
 | U431 | Dealer operational workspace | Return reason capture | Review / verify |
@@ -451,21 +451,21 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U445 | Visual design and accessibility | Responsive card aspect ratios | Review / verify |
 | U446 | Visual design and accessibility | Desktop sidebar persistence | Review / verify |
 | U447 | Visual design and accessibility | Mobile sidebar keyboard navigation | Review / verify |
-| U448 | Visual design and accessibility | Mobile bottom navigation | Review / verify |
-| U449 | Visual design and accessibility | Mobile cart badge | Review / verify |
-| U450 | Visual design and accessibility | Modal focus restoration | Review / verify |
-| U451 | Visual design and accessibility | Modal focus trap | Review / verify |
+| U448 | Visual design and accessibility | Mobile bottom navigation | Implemented / acceptance pending |
+| U449 | Visual design and accessibility | Mobile cart badge | Implemented / acceptance pending |
+| U450 | Visual design and accessibility | Modal focus restoration | Implemented / acceptance pending |
+| U451 | Visual design and accessibility | Modal focus trap | Implemented / acceptance pending |
 | U452 | Visual design and accessibility | Accessible form labels | Review / verify |
 | U453 | Visual design and accessibility | Error message announcements | Review / verify |
-| U454 | Visual design and accessibility | Reduced-motion support | Review / verify |
+| U454 | Visual design and accessibility | Reduced-motion support | Implemented / acceptance pending |
 | U455 | Visual design and accessibility | Sticky control collision audit | Review / verify |
 | U456 | Visual design and accessibility | Touch target sizing | Review / verify |
 | U457 | Visual design and accessibility | Screen-reader navigation | Review / verify |
 | U458 | Visual design and accessibility | RTL readiness assessment | Review / verify |
 | U459 | Visual design and accessibility | Locale formatting | Review / verify |
 | U460 | Visual design and accessibility | Cross-browser visual regression | Review / verify |
-| U461 | Infrastructure and security | Production PHP repository recovery | Review / verify |
-| U462 | Infrastructure and security | Database schema migration | Review / verify |
+| U461 | Infrastructure and security | Production PHP repository recovery | Implemented / acceptance pending |
+| U462 | Infrastructure and security | Database schema migration | Implemented / acceptance pending |
 | U463 | Infrastructure and security | Staging environment separation | Review / verify |
 | U464 | Infrastructure and security | Server inventory source | Review / verify |
 | U465 | Infrastructure and security | Server checkout validation | Review / verify |
@@ -484,11 +484,11 @@ This is an expanded engineering backlog, not a claim that 500 improvements are c
 | U478 | Infrastructure and security | Database restore rehearsal | Review / verify |
 | U479 | Infrastructure and security | Deployment rollback plan | Review / verify |
 | U480 | Infrastructure and security | Privacy and legal release review | Review / verify |
-| U481 | Quality and release | Acceptance register ownership | Review / verify |
-| U482 | Quality and release | Source traceability | Review / verify |
-| U483 | Quality and release | Unit test suite | Review / verify |
+| U481 | Quality and release | Acceptance register ownership | Implemented / acceptance pending |
+| U482 | Quality and release | Source traceability | Implemented / acceptance pending |
+| U483 | Quality and release | Unit test suite | Implemented / acceptance pending |
 | U484 | Quality and release | Catalogue data validation suite | Review / verify |
-| U485 | Quality and release | Cart regression suite | Review / verify |
+| U485 | Quality and release | Cart regression suite | Implemented / acceptance pending |
 | U486 | Quality and release | Payment reconciliation suite | Review / verify |
 | U487 | Quality and release | Order state machine suite | Review / verify |
 | U488 | Quality and release | Role permission suite | Review / verify |
