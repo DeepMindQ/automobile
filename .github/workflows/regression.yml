@@ -1,0 +1,25 @@
+name: Fixit Drive regression checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Storefront and catalogue
+        run: node tests/storefront.cjs
+      - name: BI calculations and native workbook
+        run: node tests/bi.cjs
+      - name: Order operations model
+        run: node tour/operations-test.cjs
+      - name: Syntax checks
+        run: find . -maxdepth 2 -name '*.js' -print0 | xargs -0 -n1 node --check
