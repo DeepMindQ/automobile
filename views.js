@@ -14,6 +14,8 @@ function card(p, o) {
   if(!picked)return "";
   const best = picked.o, oi = picked.i, displayPrice = best.price;
   const productUrl = "#/product/" + encodeURIComponent(p.id) + "?" + new URLSearchParams({cond:best.cond,seller:best.seller}).toString();
+  const availableSellers = new Set(p.offers.filter(x=>x.stock>0).map(x=>x.seller)).size;
+  const dealerName = sellerById(best.seller)?.name;
   const deal = p.opts.deal || 0;
   const wished = S.wish.includes(p.id);
   const cmpd = S.cmp.includes(p.id);
@@ -36,16 +38,17 @@ function card(p, o) {
       <div class="pc-cats">${`<span class="chip ${condCls(best.cond)}">${esc(condLabel(best.cond))}</span>`}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
       <a class="pc-name" href="${productUrl}">${esc(p.name)}</a>
       <div class="pc-brand">${esc(p.brand)}<span class="pc-oem">REF / ${esc(p.oem)}</span></div>
-      <div class="pc-rate"><span class="fd-part-ref">${p.offers.length} ${p.offers.length===1?"dealer offer":"dealer offers"} available in catalogue</span></div>
+      <div class="pc-rate"><span class="fd-part-ref">${availableSellers} ${S.lang==="hi"?"स्टॉक वाले विक्रेता":S.lang==="mr"?"स्टॉक असलेले विक्रेते":availableSellers===1?"dealer with stock":"dealers with stock"}</span></div>
+      ${dealerName?`<div class="pc-brand fd-card-dealer">${esc(dealerName)}</div>`:""}
       <div class="pc-price">
         <b>${fmt(displayPrice)}</b>${p.mrp > displayPrice && !o.condition ? `<s>${fmt(p.mrp)}</s><em>${t("you_save")} ${fmt(p.mrp - displayPrice)}</em>` : ""}
       </div>
       <div class="pc-meta">
         <span class="pc-eta"><svg viewBox="0 0 24 24" class="ic ic-12"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>${etaLabel(best.eta)}</span>
         <span class="pc-stock ${best.stock <= 5 ? "low" : ""}">${best.stock<=0?"Out of stock":best.stock <= 5 ? t("low_stock") : t("in_stock")}</span>
-        ${fit === true ? `<span class="pc-fit ok">Model match · ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : ""}
+        ${fit === true ? `<span class="pc-fit ok">Model match · ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : `<a class="pc-fit" href="#/garage">${S.lang==="hi"?"फिटमेंट जांचें":S.lang==="mr"?"फिटमेंट तपासा":"Check fitment"}</a>`}
       </div>
-      <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button>${fdWatchButton(p,best)}</div>
+      <div class="fd-card-tools"><a class="fd-card-compare-offers" href="${productUrl}">${S.lang==="hi"?"ऑफर देखें":S.lang==="mr"?"ऑफर पहा":"Compare offers"} →</a><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button>${fdWatchButton(p,best)}</div>
       <div class="pc-row">
         <span class="pc-offers">${esc(best.wty||"Warranty not specified")}</span>
         <button class="btn btn-cart" data-action="add-cart" data-id="${p.id}" data-oi="${oi}" ${best.stock<=0||fit===false?"disabled":""}>${t("add_cart")}</button>
