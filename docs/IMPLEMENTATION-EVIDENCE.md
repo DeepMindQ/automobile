@@ -100,3 +100,7 @@ Added scheduled browser-local Admin campaign editor, safe destination whitelist 
 ## Buyer account local workspace and order history
 
 Disconnected storefront now exposes an explicitly device-only account workspace, local test address CRUD/default selection, checkout address reuse, local privacy clearing, order ID/part-reference search, record-type filtering and pagination. Connected account branch preserved. U267–U270 and U279/U280 have additional local source coverage; real authentication, server account deletion, address synchronization, returns and payment verification remain external dependencies. Four model checks and desktop/mobile browser journeys added. No personal data should be entered in the public disconnected storefront.
+
+## Persistent category menu
+
+The original 18 component categories remain in the primary sticky header. Replaced multi-row wrapping and clipping masks with one horizontally scrollable row, previous/next controls, keyboard Home/End/arrows, selected-category state, retained scroll position, and active-vehicle-aware links. Header height is measured to offset sticky desktop filters and content scrolling. Desktop/mobile browser tests cover scroll persistence, access to the last category and selected-state navigation. CI acceptance pending.
