@@ -36,5 +36,20 @@ const base="http://127.0.0.1:8080",before="http://127.0.0.1:8081";
   await run(name+" no uncaught browser errors",async()=>assert.deepEqual(errors,[]));
   await ctx.close();
  }
+ for(const [width,height] of [[320,640],[360,800],[430,932],[600,960],[768,1024],[820,1180],[1024,768],[844,390]]){
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:"reduce"});const page=await ctx.newPage();
+  await run("responsive "+width+"x"+height+" homepage and navigation",async()=>{
+   await open(page,base+"/","#heroQuery");
+   assert.equal(await page.locator(".fd-refurb-grid .pcard").count(),10);
+   assert.equal(await page.locator(".fd-refurb-grid").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length),width<=760?2:3);
+   assert.ok(await page.locator("#topbar .topbar-in").evaluate(e=>e.scrollWidth<=e.clientWidth+1),"Header overflow");
+   if(width<=760)await page.locator("#ar-category-toggle").click();
+   await page.locator('#catNav [data-category=brakes]').click();
+   await page.waitForURL(url=>url.hash.includes("cat=brakes"));
+   await page.locator("#fd-catalogue-input").waitFor({state:"visible"});
+   assert.ok(await page.locator("#fd-catalogue-query").evaluate(e=>e.scrollWidth<=e.clientWidth+1),"Search overflow");
+  });
+  await ctx.close();
+ }
  await browser.close();fs.writeFileSync("visual-evidence/results.json",JSON.stringify(results,null,2));for(const r of results)console.log((r.pass?"PASS ":"FAIL ")+r.name+(r.error?" "+r.error:""));if(results.some(r=>!r.pass))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
