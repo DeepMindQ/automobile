@@ -64,3 +64,7 @@ Added accepted-price snapshots and acknowledgement for stale or legacy prices, 9
 ## Local order journey evidence gate
 
 Extended desktop/mobile browser coverage to add a Grade A item, cart, local verification, invalid PIN rejection, address entry, non-credential payment selection, local order confirmation and cart clearing. Order summaries no longer imply tax invoice or payment receipt; new local orders are explicitly identified in list and detail. Corrected invalid PIN and delayed OTP input edge cases. U240/U489/U490 receive targeted browser journey coverage, not end-to-end production acceptance.
+
+## RVR-01A — model-family visual assets
+
+Added 18 curated model-family visual sets (54 side/front/rear SVGs), plus a generic right-hand-drive cabin reference. Distinct paint, glazing, body proportions, wheel stance, light treatment, trim and fascia are used. All assets are original, approximate non-OEM design references, not exact model-year images. The resolver preserves the twelve body-class fallback sets for the remainder of the catalogue. Asset coverage and distinct model-family references are regression-gated. U023/U024/U028/U037 receive additional source evidence; exact OEM imagery remains outstanding.

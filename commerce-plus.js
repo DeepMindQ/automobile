@@ -67,7 +67,7 @@ document.addEventListener("input",e=>{if(e.target.id!=="fd-brand-filter")return;
 
 /* Automotive visual navigation. Generic illustration, not a manufacturer fitment drawing. */
 const FD_HERO_POINTS=[["engine","Engine",84,44],["brakes","Brakes",79,68],["suspension","Suspension",21,68],["lamps","Lighting",93,46],["body","Body",50,34],["clutch","Drivetrain",55,66]];
-function fdProfileNote(v){const p=FDVehicle.resolve(v);return !v?"Select make and model to personalise this view.":p.known?"Visual adapted to "+p.label.toLowerCase()+" profile. Confirm exact part fitment.":"Vehicle profile not yet available. General component reference shown.";}
+function fdProfileNote(v){const p=FDVehicle.resolve(v);return !v?"Select make and model to personalise this view.":p.known?(p.modelAsset?"Model-family design reference · not an OEM image. Confirm exact fit.":"Visual adapted to "+p.label.toLowerCase()+" profile. Confirm exact part fitment."):"Vehicle profile not yet available. General component reference shown.";}
 function fdActivateVehicle(v){S.veh=v;S.fitDraft=v?{brand:v.make,model:v.model,year:v.year,fuel:v.fuel}:{};}
 function fdDraftVehicle(){const d=S.fitDraft||{};return d.brand&&d.model?{make:d.brand,model:d.model,year:d.year||"",fuel:d.fuel||""}:null;}
 function fdHeroVehicleState(preview=false){const draft=preview?fdDraftVehicle():null,active=activeVeh(),v=draft||active,pending=!!draft&&(!active||["make","model","year","fuel"].some(k=>String(draft[k])!==String(active[k])));return {v,pending};}
