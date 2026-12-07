@@ -59,6 +59,13 @@ function startTicker() {
   _tickTimer = setInterval(() => { _tickIdx = (_tickIdx + 1) % TICKER_KEYS.length; tickPromo(); }, 3800);
 }
 const ACT = {
+  "fd-quick": el=>fdQuickView(el.dataset.id,+el.dataset.oi),
+  "fd-watch": el=>fdToggleWatch(el.dataset.id),
+  "fd-zoom": el=>fdZoom(el.dataset.id),
+  "fd-spec-download": el=>fdSpecsDownload(el.dataset.id),
+  "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){S.veh=v;save();render();}},
+  "fd-car-system": el=>{const key=el.dataset.cat;go("#/search?cat="+encodeURIComponent(key)+(activeVeh()?"&fit=1":"&fit=0"));},
+  "fd-clear-recent": ()=>{S.recentParts=[];save();render();},
   /* chrome */
   "ribbon-off": () => { const ribbon = $("#demoRibbon"); if (ribbon) ribbon.hidden = true; },
   "set-lang": el => { S.lang = el.dataset.lang; save(); applyI18n(); render(); startTicker(); },
@@ -164,7 +171,7 @@ const ACT = {
     if (i >= 0) S.wish.splice(i, 1); else S.wish.push(id);
     save(); updateChrome();
     el.classList.toggle("on", S.wish.includes(id));
-    el.querySelector("path").setAttribute("fill", S.wish.includes(id) ? "currentColor" : "none");
+    el.querySelector("path")?.setAttribute("fill", S.wish.includes(id) ? "currentColor" : "none");
     toast(S.wish.includes(id) ? "❤️ " + t("nav_wishlist") : "♡ " + t("remove"));
     const cur = route().name;
     if (cur === "wishlist") render();
@@ -637,6 +644,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".searchbar")) {
 
 /* capture failed fitment searches */
 document.addEventListener("view:rendered", ev => {
+  if(ev.detail.name==="product" && partById(ev.detail.id)){S.recentParts=FDCommerce.recent(S.recentParts,ev.detail.id);save();}
   closeCbx();   /* drop any stray mobile sheet left over from the previous view */
   const r = ev.detail;
   if (r.name === "search" && r.params.q) {

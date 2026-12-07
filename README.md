@@ -62,3 +62,7 @@ PHP/MySQL integration remains a separate acceptance gate: connect the actual dev
 ### Business workspace and storefront visual upgrade
 
 The storefront includes automotive system navigation, category/editorial collections, brand-to-vehicle selection and refined catalogue/product layouts. The admin and dealer workspaces expose all 15 and 9 existing captured screens through grouped sidebar navigation. Table filters, numeric/text sort, status distribution, CSV export (formula escaped) and print work on captured records; original mutation controls remain disabled because the PHP/MySQL backend is not in this repository. No production credentials or actual BI vendor integration is included.
+
+### Commerce enrichment
+
+Ten distinct in-stock Grade A products are selected (five columns on wide screens). Condition-scoped cards preserve the selected offer index and price. Added vehicle system explorer, active-garage recommendations, maintenance category planner, local price watch and recent history, quick view, larger image and specification download, reference alias search and technical comparison. Catalogue model match does not imply engine-level compatibility. The planner uses category browsing rather than invented service intervals. Browser-local features are not backend notifications or live dealer integrations.

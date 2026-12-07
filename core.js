@@ -8,7 +8,7 @@ const DEFAULT_STATE = {
   veh: null, vehicles: [],
   cart: [], wish: [], cmp: [],
   orders: [], rfqs: [], tickets: [], reviews: {},
-  fitFails: [], pin: "411001",
+  fitFails: [], pin: "411001", recentParts: [], priceWatch: {},
   co: { step: 1, phone: "", otpOk: false, addr: null, pay: "upi", wa: true, notif: true },
   coupon: null, chat: [], ribbon: true,
   sellerPlan: "pro", ads: { budget: 500, cpc: 12 }, wsExGst: true,
@@ -113,22 +113,18 @@ function searchParts(q, o) {
   let list = DB.parts.slice();
   const nq = norm(q);
   if (nq) {
-    list = list.filter(p =>
-      norm(p.name).includes(nq) || norm(p.brand).includes(nq) ||
-      norm(p.oem).includes(nq) || p.oes.some(x => norm(x).includes(nq)) ||
-      norm(catName(p.cat)).includes(nq) ||
-      (o.veh && p.fits.includes(o.veh.make + "|" + o.veh.model) && norm(p.name).includes(nq))
-    );
+    list = list.filter(p => FDCommerce.match(p,q,catName(p.cat)));
   }
   // condition filter
-  if (o.cond) list = list.filter(p => p.conds.includes(o.cond));
+  if (o.cond) list = list.filter(p => p.offers.some(x=>x.cond===o.cond));
   // category
   if (o.cat) list = list.filter(p => p.cat === o.cat);
   // part brand
   if (o.brand) list = list.filter(p => p.brand === o.brand);
   // price
-  if (o.min) list = list.filter(p => p.from >= +o.min);
-  if (o.max) list = list.filter(p => p.from <= +o.max);
+  const comparePrice=p=>FDCommerce.offer(p,o.cond)?.o.price??p.from;
+  if (o.min) list = list.filter(p => comparePrice(p) >= +o.min);
+  if (o.max) list = list.filter(p => comparePrice(p) <= +o.max);
   // rating
   if (o.rating) list = list.filter(p => p.rating >= +o.rating);
   // warranty filter (Q383): has any offer with warranty ≥ 12 months wording
@@ -144,8 +140,8 @@ function searchParts(q, o) {
   }
   // sort
   switch (o.sort) {
-    case "price_l": list.sort((a, b) => a.from - b.from); break;
-    case "price_h": list.sort((a, b) => b.from - a.from); break;
+    case "price_l": list.sort((a, b) => comparePrice(a) - comparePrice(b)); break;
+    case "price_h": list.sort((a, b) => comparePrice(b) - comparePrice(a)); break;
     case "rating": list.sort((a, b) => b.rating - a.rating || b.rc - a.rc); break;
     case "new": list.sort((a, b) => (b.id > a.id ? 1 : -1)); break;
     case "fast": list.sort((a, b) => Math.min(...a.offers.map(x => x.eta)) - Math.min(...b.offers.map(x => x.eta))); break;

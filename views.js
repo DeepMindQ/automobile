@@ -10,12 +10,15 @@ function card(p, o) {
   o = o || {};
   const veh = activeVeh();
   const fit = veh ? fitsPart(p, veh) : null;
-  const best = p.offers[0];
+  const picked = FDCommerce.offer(p,o.condition) || FDCommerce.offer(p,"");
+  if(!picked)return "";
+  const best = picked.o, oi = picked.i, displayPrice = best.price;
+  const productUrl = "#/product/" + encodeURIComponent(p.id) + (o.condition ? "?cond=" + encodeURIComponent(o.condition) : "");
   const deal = p.opts.deal || 0;
   const wished = S.wish.includes(p.id);
   const cmpd = S.cmp.includes(p.id);
   return `<article class="pcard rv ${o.cls || ""}" data-pid="${p.id}" style="--d:${(o.i % 8) * 60}ms">
-    <a class="pc-img" href="#/product/${p.id}" aria-label="${esc(p.name)}">
+    <a class="pc-img" href="${productUrl}" aria-label="${esc(p.name)}">
       <img src="img/${p.img}.jpg" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/P03.jpg'">
       ${deal ? `<span class="pc-deal">-${deal}%</span>` : ""}
       ${p.opts.sponsored ? `<span class="pc-spn">${t("sponsored")}</span>` : ""}
@@ -30,21 +33,22 @@ function card(p, o) {
       </button>
     </div>
     <div class="pc-body">
-      <div class="pc-cats">${condChips(p)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
-      <a class="pc-name" href="#/product/${p.id}">${esc(p.name)}</a>
+      <div class="pc-cats">${o.condition ? `<span class="chip ${condCls(best.cond)}">${esc(condLabel(best.cond))}</span>` : condChips(p)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}</div>
+      <a class="pc-name" href="${productUrl}">${esc(p.name)}</a>
       <div class="pc-brand">${esc(p.brand)} · <span class="pc-oem">${esc(p.oem)}</span></div>
       <div class="pc-rate"><span class="fd-part-ref">Compare ${p.offers.length} ${p.offers.length===1?"offer":"offers"}</span></div>
       <div class="pc-price">
-        <b>${fmt(p.from)}</b>${p.mrp > p.from ? `<s>${fmt(p.mrp)}</s><em>${t("you_save")} ${fmt(p.mrp - p.from)}</em>` : ""}
+        <b>${fmt(displayPrice)}</b>${p.mrp > displayPrice && !o.condition ? `<s>${fmt(p.mrp)}</s><em>${t("you_save")} ${fmt(p.mrp - displayPrice)}</em>` : ""}
       </div>
       <div class="pc-meta">
         <span class="pc-eta"><svg viewBox="0 0 24 24" class="ic ic-12"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>${etaLabel(best.eta)}</span>
         <span class="pc-stock ${best.stock <= 5 ? "low" : ""}">${best.stock <= 5 ? t("low_stock") : t("in_stock")}</span>
         ${fit === true ? `<span class="pc-fit ok">✓ ${t("fits_your")} ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : ""}
       </div>
+      <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
       <div class="pc-row">
-        <span class="pc-offers">${p.nOffers} ${t("offers_from")}</span>
-        <button class="btn btn-cart" data-action="add-cart" data-id="${p.id}" data-oi="0">${t("add_cart")}</button>
+        <span class="pc-offers">${o.condition ? esc(best.wty) : p.nOffers+" "+t("offers_from")}</span>
+        <button class="btn btn-cart" data-action="add-cart" data-id="${p.id}" data-oi="${oi}" ${best.stock<=0||fit===false?"disabled":""}>${t("add_cart")}</button>
       </div>
     </div>
   </article>`;
@@ -147,7 +151,7 @@ VIEWS.home = function () {
   const dealIds = new Set(DB.parts.filter(p => p.opts.deal).map(p => p.id));
   const featured = DB.parts.filter(p => p.opts.sponsored && !dealIds.has(p.id)).slice(0, 4)
     .concat(DB.parts.filter(p => !p.opts.sponsored && !dealIds.has(p.id) && p.rating >= 4.7).slice(0, 6));
-  const refurbs = DB.parts.filter(p => p.conds.includes("REFA")).slice(0, 6);
+  const refurbs = FDCommerce.refurbished(DB.parts);
   const brands = Object.keys(DB.carDB);
   return `
   <section class="hero fd-hero">
@@ -183,6 +187,8 @@ VIEWS.home = function () {
     <a href="#/rfq"><span class="fd-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 9h8 M8 13h5 M8 17h8"/></svg></span><div><b>Request a part</b><small>Search for hard-to-find replacements</small></div><span>↗</span></a>
   </section>
 
+  ${fdGarageHome()}
+  ${fdCarExplorer()}
   <section class="wrap fd-category-section">
     ${sectionHead(t("h_cat_sub"), t("h_cat"), "#/search")}
     <div class="cat-grid fd-system-grid">
@@ -193,6 +199,7 @@ VIEWS.home = function () {
     </div>
   </section>
 
+  ${fdMaintenanceHome()}
   <section class="wrap fd-feature-band">
     <div class="fd-editorial-grid">
       <a class="fd-editorial fd-editorial-main" href="#/search?cond=OEM" style="--fd-photo:url('img/W2.jpg')"><div><small>REPLACEMENT PARTS</small><h2>Explore OEM parts</h2><p>Search by manufacturer reference and vehicle.</p><span>Explore collection →</span></div></a>
@@ -225,8 +232,8 @@ VIEWS.home = function () {
         <div class="grade-card gB rv" style="--d:90ms"><span class="gbadge">B</span><b>${t("h_gradeb")}</b><p>${t("h_gradeb_d")}</p></div>
         <div class="grade-card gC rv" style="--d:180ms"><span class="gbadge">C</span><b>${t("h_gradec")}</b><p>${t("h_gradec_d")}</p></div>
       </div>
-      <div class="pgrid">
-        ${refurbs.map((p, i) => card(p, { i })).join("")}
+      <div class="pgrid fd-refurb-grid">
+        ${refurbs.map((p, i) => card(p, { i, condition:"REFA" })).join("")}
       </div>
     </div>
   </section>
@@ -263,6 +270,7 @@ VIEWS.home = function () {
     </div>
   </section>
 
+  ${fdRecentHome()}
   <section class="wrap fd-help-band">
     <div><h2>Can't find your part?</h2><p>Share your vehicle and part reference to explore replacement options.</p></div>
     <a class="btn btn-acc" href="#/rfq">${t("request_part")}</a>
@@ -364,7 +372,7 @@ VIEWS.search = function (r) {
             </div>
           </div>` : `
           <div class="pgrid pg-list">
-            ${list.map((x, i) => card(x, { i })).join("")}
+            ${list.map((x, i) => card(x, { i, condition:o.cond })).join("")}
           </div>
           ${resEff.list.length > shown ? `<div class="load-more"><button class="btn btn-ghost" data-action="load-more">${t("load_more")} (${resEff.list.length - shown})</button></div>` : ""}`}
       </div>
@@ -379,7 +387,8 @@ VIEWS.product = function (r) {
   const veh = activeVeh();
   const fit = fitsPart(p, veh);
   // selected offer (persisted per product)
-  const sel = (S.pdSel && S.pdSel.pid === p.id) ? S.pdSel.oi : 0;
+  const requested = r.params?.cond ? FDCommerce.offer(p,r.params.cond) : null;
+  const sel = (S.pdSel && S.pdSel.pid === p.id && (!requested||p.offers[S.pdSel.oi]?.cond===r.params.cond)) ? S.pdSel.oi : (requested?.i ?? 0);
   const of = p.offers[Math.min(sel, p.offers.length - 1)];
   const sl = sellerById(of.seller);
   const condOffers = p.conds.map(c => p.offers.filter(x => x.cond === c));
@@ -431,6 +440,7 @@ VIEWS.product = function (r) {
         <div class="pd-head rv">
           <div class="pc-cats">${condChips(p, 6)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}${p.opts.verifiedOnly ? `<span class="chip c-oem">${t("verified_only_note")}</span>` : ""}</div>
           <h1>${esc(p.name)}</h1>
+          <div class="fd-product-utility"><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
           <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
             <span class="pd-brand">${esc(p.brand)}</span> ${stars(p.rating)}<b>${p.rating}</b><a href="#/product/${p.id}" onclick="return false" class="pd-revlink">${p.rc} ${t("reviews_t").toLowerCase()}</a>

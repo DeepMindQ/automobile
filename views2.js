@@ -265,6 +265,7 @@ VIEWS.garage = function () {
         </div>
       </div>`).join("")}
     </div>
+    ${fdWatchPanel()}
     <div class="gg-add rv">
       <h3>＋ ${t("add_vehicle")}</h3>
       ${vehSelector("ggSel")}
@@ -289,7 +290,11 @@ VIEWS.compare = function () {
     ["", p => `<img class="cp-img" src="img/${p.img}.jpg" alt="">`],
     ["", p => `<a class="cp-name" href="#/product/${p.id}">${esc(p.name)}</a>`],
     [t("f_price"), p => `<b class="cp-price">${fmt(p.from)}</b>`],
-    [t("f_rating"), p => `${stars(p.rating, 1)} ${p.rating} (${p.rc})`],
+    ["Estimated delivered price", p => {const o=FDCommerce.offer(p,"");return o?fmt(FDCommerce.delivered(p,o.o,!!pinZone(S.pin)?.remote)):"—";}],
+    ["Catalogue fitment", p => activeVeh()?(fitsPart(p,activeVeh())?"Model match · verify exact fit":"Not matched"):"Select vehicle"],
+    ["Installation position", p=>esc(p.side||"Not specified")],
+    ["Cross references", p=>esc((p.oes||[]).join(" · ")||"Not listed")],
+    ["Weight", p=>esc(p.weight||"Not listed")],
     [t("f_cond"), p => p.conds.map(c => `<span class="chip ${condCls(c)}">${esc(condLabel(c))}</span>`).join(" ")],
     [t("f_warranty"), p => esc(p.warranty)],
     [t("f_delivery"), p => etaLabel(Math.min(...p.offers.map(x => x.eta)))],
@@ -300,7 +305,7 @@ VIEWS.compare = function () {
     ["", p => `<button class="btn btn-cart btn-sm" data-action="add-cart" data-id="${p.id}" data-oi="0">${t("add_cart")}</button>`],
   ];
   return `<div class="wrap cmp-page">
-    <h1 class="pg-title rv">${t("cmp_title")}</h1>
+    <h1 class="pg-title rv">${t("cmp_title")}</h1><p class="fd-offer-note">Compare catalogue specifications, vehicle model match and estimated single-unit delivery totals. Verify exact fit and dealer terms before purchase.</p>
     ${list.length === 0 ? `<div class="empty-state rv"><div class="es-ic">⇄</div><h2>${t("nav_compare")}</h2><p>${t("cmp_empty")}</p><a class="btn btn-acc" href="#/search">${t("keep_shopping")}</a></div>` : `
     <div class="cmp-tbl-wrap rv"><table class="cmp-tbl">
       ${rows.map(([lbl, fn]) => `<tr><th>${lbl}</th>${list.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}
