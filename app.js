@@ -112,12 +112,12 @@ const ACT = {
   },
   "search": () => { const q = $("#q").value.trim(); go("#/search" + (q ? "?q=" + encodeURIComponent(q) : "")); },
 
-  "home-make": el => { S.fitDraft = {brand:el.dataset.make,model:"",year:"",fuel:""}; save(); const panel=document.getElementById("heroSel"); if(panel){panel.outerHTML=vehSelector("heroSel"); const target=document.getElementById("heroSel"); target.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); target.querySelector('[data-action="cbx-open"][data-k="model"]')?.focus({preventScroll:true});} },
+  "home-make": el => { S.fitDraft = {brand:el.dataset.make,model:"",year:"",fuel:""}; save(); const panel=document.getElementById("heroSel"); if(panel){panel.outerHTML=vehSelector("heroSel");fdRefreshVehiclePreview(); const target=document.getElementById("heroSel"); target.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); target.querySelector('[data-action="cbx-open"][data-k="model"]')?.focus({preventScroll:true});} },
   /* fitment */
   "fit-brand": el => { S.fitDraft = { brand: el.value, model: "", year: "", fuel: "" }; save(); render(); },
   "fit-model": el => { S.fitDraft = Object.assign(S.fitDraft || {}, { model: el.value, year: "", fuel: "" }); save(); render(); },
-  "fit-year": el => updateFitOption("year", el.value),
-  "fit-fuel": el => updateFitOption("fuel", el.value),
+  "fit-year": el => {updateFitOption("year", el.value);fdRefreshVehiclePreview();},
+  "fit-fuel": el => {updateFitOption("fuel", el.value);fdRefreshVehiclePreview();},
   /* searchable combobox (brand / model) */
   "cbx-open": el => {
     const box = el.closest(".cbx");
@@ -146,6 +146,7 @@ const ACT = {
     else if (k === "model") S.fitDraft = Object.assign(S.fitDraft || {}, { model: v, year: "", fuel: "" });
     save(); closeCbx();
     document.querySelectorAll(".vsel").forEach(panel => { panel.outerHTML = vehSelector(panel.id); });
+    fdRefreshVehiclePreview();
     /* after re-render, move focus to the next control for fast keyboard flow */
     const next = document.querySelector('.vsel [data-action="cbx-open"][data-k="' + (k === "brand" ? "model" : "brand") + '"]');
     if (next && k === "brand") { try { next.focus({ preventScroll: true }); } catch (err) {} }
@@ -155,7 +156,7 @@ const ACT = {
     if (!d.brand || !d.model || !d.year || !d.fuel) return;
     const veh = { make: d.brand, model: d.model, year: +d.year, fuel: d.fuel, variant: "", plate: "" };
     if(!FDCommerce.validateVehicle(veh,DB.carDB)){toast("Choose a valid vehicle year and fuel.","bad");return;}
-    fdUpsertVehicle(veh);save();
+    fdUpsertVehicle(veh);S.fitDraft={brand:veh.make,model:veh.model,year:veh.year,fuel:veh.fuel};save();
     const query = route().name === "home" ? (document.getElementById("heroQuery")?.value || "").trim() : "";
     toast("🚗 " + vehLabel(veh)); go("#/search?fit=1" + (query ? "&q=" + encodeURIComponent(query) : ""));
   },

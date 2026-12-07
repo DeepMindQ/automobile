@@ -244,8 +244,9 @@ VIEWS.orders = function () {
 
 /* ---------------- GARAGE ---------------- */
 VIEWS.garage = function () {
+  const v=activeVeh();
   return `<div class="wrap garage-page">
-    <div class="fd-garage-showroom"><div><span class="sec-kick">YOUR VEHICLES / YOUR PARTS</span><h2>Your personal garage.</h2><p>Manage the vehicles you shop for. Confirm exact part compatibility before purchasing.</p><a href="#/search?fit=1" class="btn btn-acc">Explore matching parts</a></div><img src="img/fixit-car-profile.svg" alt="Illustrative vehicle silhouette" width="1000" height="440"></div>
+    <div class="fd-garage-showroom"><div><span class="sec-kick">YOUR VEHICLES / YOUR PARTS</span><h2>${v?esc(FDVehicle.identity(v)):"Your personal garage."}</h2><p>${esc(fdProfileNote(v))}</p><a href="#/search?fit=1" class="btn btn-acc">Explore matching parts</a></div><img src="${fdVehicleImage(v)}" alt="${esc(FDVehicle.resolve(v).label+" reference visual")}" width="1000" height="440" data-vehicle-profile="${FDVehicle.resolve(v).type}"></div>
     <div class="gg-head rv">
       <div><h1>${t("my_vehicles")}</h1><p>${t("vehicles_note")}</p><p class="gg-rc">🔒 ${t("no_rc")}</p></div>
       <div class="gg-acts">
@@ -260,7 +261,7 @@ VIEWS.garage = function () {
           <div><b>${esc(v.nickname||v.make+" "+v.model)}</b><span>${esc(v.make+" "+v.model)} · ${esc(v.year)} · ${esc(v.fuel)}${v.variant ? " · " + esc(v.variant) : ""}</span></div>
           ${fdSameVehicle(S.veh,v) ? `<span class="chip c-oem">${t("active_v")}</span>` : `<button class="btn btn-ghost btn-xs" data-action="veh-active" data-i="${i}">${t("set_active")}</button>`}
         </div>
-        <div class="vc-plate">${v.mileage!=null?esc(Number(v.mileage).toLocaleString("en-IN"))+" km":"Mileage not entered"}${v.engineCode?" · Engine "+esc(v.engineCode):""}${v.transmission?" · "+esc(v.transmission):""}</div>
+        <div class="fd-garage-car"><img src="${fdVehicleImage(v)}" alt="" width="1000" height="440" loading="lazy"><small>${esc(FDVehicle.resolve(v).label)} · ${esc(v.fuel)}</small></div><div class="vc-plate">${v.mileage!=null?esc(Number(v.mileage).toLocaleString("en-IN"))+" km":"Mileage not entered"}${v.engineCode?" · Engine "+esc(v.engineCode):""}${v.transmission?" · "+esc(v.transmission):""}</div>
         <div class="vc-acts">
           <a class="btn btn-cart btn-sm" href="#/search?fit=1" data-action="veh-shop" data-i="${i}">${t("shop_this")}</a>
           <button class="btn btn-ghost btn-xs" data-action="fd-vehicle-edit" data-i="${i}">Edit details</button><button class="btn btn-ghost btn-xs" data-action="veh-rm" data-i="${i}">${t("remove_v")}</button>

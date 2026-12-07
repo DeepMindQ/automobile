@@ -32,3 +32,7 @@ Previous inner-page release ea274a6 passed regression and browser acceptance. Th
 ## Analytical calculation follow-up
 
 Dealer pricing and inventory workspaces now derive listing price gaps, recorded price position, stock threshold status and retail listing value from captured tables; dealer and admin settlement workspaces calculate arithmetic reconciliation differences. Eleven new pure-model checks cover price gaps, thresholds, signed deductions and missing values. U345, U392, U403, U406, U409 have further source coverage, not financial acceptance. Source comparison fields do not prove same-condition market prices; captured retail listing value is not accounting inventory cost. Live settlement and financial integrity remain blocked.
+
+## Vehicle selection visual resolver
+
+Explicit model-to-body-profile mapping, ten body styles with side/front/rear assets, neutral unknown-profile fallback, immediate make/model draft preview, class-adjusted navigation points and selected make/model/year/fuel identity across homepage, catalogue, product and Garage. Draft previews do not navigate using an unconfirmed vehicle. The assets are body-style references, not exact manufacturer drawings. Five new source/model checks and browser selection tests cover distinct profiles, fallback, full vehicle identity, preview, persistence and cross-page images. Extended catalogue unmapped models use a disclosed general fallback; exact per-model manufacturer imagery remains a separate data dependency.
