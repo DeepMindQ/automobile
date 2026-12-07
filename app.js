@@ -60,7 +60,9 @@ function startTicker() {
 }
 const ACT = {
   "fd-quick": el=>fdQuickView(el.dataset.id,+el.dataset.oi),
-  "fd-watch": el=>fdToggleWatch(el.dataset.id),
+  "fd-watch": el=>fdToggleWatch(el.dataset.id,el.dataset.seller,el.dataset.cond),
+  "fd-watch-remove":el=>{delete (S.priceWatch||{})[el.dataset.key];save();render();},
+  "fd-watch-target":el=>fdWatchTarget(el),
   "fd-zoom": el=>fdZoom(el.dataset.id),
   "fd-spec-download": el=>fdSpecsDownload(el.dataset.id),
   "fd-garage-select": el=>{const v=S.vehicles[+el.value];if(v){fdActivateVehicle(v);save();render();}},

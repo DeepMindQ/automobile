@@ -45,7 +45,7 @@ function card(p, o) {
         <span class="pc-stock ${best.stock <= 5 ? "low" : ""}">${best.stock<=0?"Out of stock":best.stock <= 5 ? t("low_stock") : t("in_stock")}</span>
         ${fit === true ? `<span class="pc-fit ok">Model match · ${esc(veh.model)}</span>` : fit === false ? `<span class="pc-fit no">✕ ${t("not_fit")}</span>` : ""}
       </div>
-      <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
+      <div class="fd-card-tools"><button type="button" data-action="fd-quick" data-id="${esc(p.id)}" data-oi="${oi}">Quick view</button>${fdWatchButton(p,best)}</div>
       <div class="pc-row">
         <span class="pc-offers">${esc(best.wty||"Warranty not specified")}</span>
         <button class="btn btn-cart" data-action="add-cart" data-id="${p.id}" data-oi="${oi}" ${best.stock<=0||fit===false?"disabled":""}>${t("add_cart")}</button>
@@ -436,7 +436,7 @@ VIEWS.product = function (r) {
         <div class="pd-head rv">
           <div class="pc-cats">${condChips(p, 6)}${p.opts.expert ? `<span class="chip c-exp">${t("expert_ok")}</span>` : ""}${p.opts.verifiedOnly ? `<span class="chip c-oem">${t("verified_only_note")}</span>` : ""}</div>
           <h1>${esc(p.name)}</h1>
-          <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-copy-reference" data-id="${esc(p.id)}">Copy OEM reference</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button><button type="button" data-action="fd-watch" data-id="${esc(p.id)}" aria-pressed="${!!(S.priceWatch||{})[p.id]}">${(S.priceWatch||{})[p.id]?"Watching":"Watch price"}</button></div>
+          <div class="fd-product-utility"><button type="button" data-action="fd-copy-link">Copy product link</button><button type="button" data-action="fd-copy-reference" data-id="${esc(p.id)}">Copy OEM reference</button><button type="button" data-action="fd-print">Print specifications</button><button type="button" data-action="fd-zoom" data-id="${esc(p.id)}">View larger image</button><button type="button" data-action="fd-spec-download" data-id="${esc(p.id)}">Save specifications</button>${fdWatchButton(p,of)}</div>
           <div class="fd-fit-summary"><b>OEM / manufacturer reference: ${esc(p.oem)}</b><span>${veh ? (fit ? "Catalogue model match: " + esc(vehLabel(veh)) : "Not matched to " + esc(vehLabel(veh))) : "Select a vehicle to check model compatibility."}</span><small>Sample listing and representative image. Exact engine, year, part number and dealer confirmation are required before purchase.</small></div>
           <div class="pd-sub">
             <span class="pd-brand">${esc(p.brand)}</span><span class="fd-offer-note">${window.SH_API?.on?"See customer reviews below":"Customer reviews require a connected purchase history"}</span>

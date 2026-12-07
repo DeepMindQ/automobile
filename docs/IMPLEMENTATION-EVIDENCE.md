@@ -44,3 +44,7 @@ Added an automatic audit that decompresses the full catalogue in CI, reports all
 ## Full-catalogue body-profile mapping and EV reference
 
 CI audit at 55955ac exposed 116 unmapped names in the 305-model extended catalogue. This follow-up maps those exact catalogue names to approximate body styles (including sports coupe/roadster and estate/wagon), and adds an explicit zero-unmapped-model CI gate. The electric chassis reference uses battery/motor/power electronics, not a combustion drivetrain, when Electric fuel is selected. Reference visuals are not OEM-approved drawings and model classification is for visual navigation only. Sources checked for less obvious categories: https://www.citroen.in/models/c3.html ; https://www.hyundai.com/in/en/find-a-car/ioniq-5/highlights ; https://www.autocarindia.com/cars/mg/windsor/specifications . Full model/asset audit and browser acceptance must pass before closure.
+
+## Commercial functionality follow-up
+
+Price watches now use part + seller + condition as the identity, compare only that offer, support local target prices and identify legacy watches without seller identity as non-comparable. Bulk reference enquiries deduplicate normalized references, label ambiguity, and invalidate exports immediately on edits or rejected queries. No external alerts or actual dealer quote submissions are implied. Three additional regression checks cover offer identity and bulk validation. U186–U190 and U197–U199 receive further source coverage, with remote alerts/quotes still external dependencies.
