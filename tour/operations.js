@@ -10,7 +10,7 @@ const params=new URLSearchParams(location.search);if(M.roles.includes(params.get
 const labels={dispatch:"Awaiting dispatch",overdue:"Overdue dispatch (>24h)",returns:"Returns awaiting action",payout:"Dealer payouts due"};
 const roleNames={buyer:"Buyer","dealer-a":"Dealer A","dealer-b":"Dealer B",finance:"Finance",admin:"Admin"};
 function action(name,data={}){try{if(!storageOK)throw Error("Reset the workspace before proceeding");const raw=localStorage.getItem(key);if(raw)state=JSON.parse(raw);const next=M.transition(state,$("role").value,name,data);localStorage.setItem(key,JSON.stringify(next));state=next;showError("");render();}catch(e){showError(e.message);}}
-function button(name,label,disabled=false){return '<button class="primary" data-action="'+name+'" '+(disabled?"disabled":"")+'>'+label+'</button>';}
+function button(name,label,disabled=false){return '<button type="button" class="primary" data-action="'+name+'" '+(disabled?"disabled":"")+'>'+label+'</button>';}
 function render(){
  const role=$("role").value,o=state.order,m=M.metrics(o,Date.now());$("metrics").hidden=role!=="admin";$("case").hidden=role!=="admin";
  $("metrics").innerHTML=Object.entries(labels).map(([k,l])=>'<button data-queue="'+k+'" aria-pressed="'+(queue===k)+'"><b>'+(k==="payout"?money(m[k]):m[k])+'</b>'+l+'</button>').join("");

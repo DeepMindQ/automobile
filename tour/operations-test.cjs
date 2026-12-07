@@ -13,3 +13,5 @@ assert.equal(M.earnings(s.order,"b"),352000);assert.equal(M.metrics(s.order,now)
 assert.throws(()=>M.transition(s,"finance","refund",{},now));step("finance","payout");
 assert.deepEqual(s.order.payout,{a:900000,b:352000});assert.equal(M.metrics(s.order,now).payout,0);assert.throws(()=>M.transition(s,"finance","payout",{},now));
 assert.equal(s.order.events.length,9);assert.equal(s.order.id,"FDX-ABC123");console.log("Operations model checks passed");
+
+let early=M.initial();for(const [role,action,data] of [["buyer","place",{id:"FDX-ABC124"}],["finance","pay"],["dealer-b","dispatch",{tracking:"B-123"}],["dealer-b","deliver"],["buyer","return"],["finance","refund"]])early=M.transition(early,role,action,data,now);assert.equal(M.metrics(early.order,now).payout,0);assert.throws(()=>M.transition(early,"finance","payout",{},now));

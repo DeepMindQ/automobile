@@ -156,7 +156,7 @@ VIEWS.home = function () {
       <div class="hero-l">
         <span class="fd-kicker">FIXIT DRIVE / PARTS MARKETPLACE</span>
         <h1>${S.lang === "hi" ? "अपनी कार के लिए सही पार्ट खोजें।" : S.lang === "mr" ? "आपल्या कारसाठी योग्य भाग शोधा." : "Find the right part for your car."}</h1>
-        <p class="hero-sub">${t("hero_sub")}</p>
+        <p class="hero-sub">${S.lang === "hi" ? "वाहन चुनें, पार्ट नंबर खोजें और डीलर के ऑफर की तुलना करें।" : S.lang === "mr" ? "वाहन निवडा, भाग क्रमांक शोधा आणि विक्रेत्यांच्या ऑफरची तुलना करा." : "Choose your vehicle, search by part number and compare dealer offers in one place."}</p>
         <div class="fd-finder">
           <div class="fd-finder-label">01 / Select your vehicle</div>
           <div class="hero-sel">${vehSelector("heroSel")}</div>
@@ -408,10 +408,10 @@ VIEWS.product = function (r) {
     <div class="pd-grid">
       <div class="pd-l">
         <div class="pd-gal rv">
-          <div class="pd-main"><img id="pdMain" src="img/${gallery[0]}.jpg" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='img/P03.jpg'">
-            ${p.opts.evidence ? `<span class="pd-360">360°</span>` : ""}${p.opts.deal ? `<span class="pc-deal big">-${p.opts.deal}%</span>` : ""}</div>
+          <div class="pd-main"><img id="pdMain" src="img/${gallery[0]}.jpg" alt="Representative catalogue image: ${esc(p.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="fd-no-photo" hidden>Representative photo unavailable</span>
+            ${p.opts.deal ? `<span class="pc-deal big">-${p.opts.deal}%</span>` : ""}</div>
           <div class="pd-thumbs">${gallery.map((g, i) => `<button class="pd-th ${i === 0 ? "on" : ""}" data-action="gal" data-i="${i}"><img src="img/${g}.jpg" alt="" loading="lazy"></button>`).join("")}
-            ${p.opts.evidence ? `<button class="pd-th ev" data-action="gal" data-i="3"><span>${t("evid_360")}</span></button>` : ""}</div>
+            </div>
         </div>
         <div class="pd-tabs rv">
           <div class="pdt-nav">
@@ -549,11 +549,13 @@ function pdSpecs(p) {
 }
 function pdFit(p, fit, veh) {
   const models = vehMatchesForFit(p.fits);
+  const modelRows = p.fits.includes("*") ? [] : p.fits.slice(0, 12).map(key => { const [make, model] = key.split("|"); const found = (DB.carDB[make] || []).find(m => m.m === model); return found ? {make, model, years: found.y.join("–"), fuels: found.f.join(", ")} : null; }).filter(Boolean);
   return `<div class="pdt-pane" data-pane="fit">
     ${veh ? (fit ? `<div class="fit-ok"><b>✓ ${t("fits_your")} ${esc(vehLabel(veh))}</b><span>Catalogue model match only · ${p.fits.includes("*") ? t("all_fit") : p.fits.length + " model(s)"}</span></div>`
         : `<div class="fit-no"><b>✕ ${esc(vehLabel(veh))} — ${t("not_fit")}</b><span>${t("block_fit")}</span></div>`)
       : `<div class="fit-ask"><p>${t("h_how1_d")}</p>${vehSelector("pdSel")}</div>`}
     ${models ? `<div class="fit-models"><span>${t("h_shopbrand")}:</span>${models.map(m => `<em>${esc(m)}</em>`).join("")}${p.fits.length > 4 ? `<em>+${p.fits.length - 4}</em>` : ""}</div>` : `<div class="fit-models"><span>${t("all_fit")}</span></div>`}
+    ${modelRows.length ? `<div class="fd-fit-matrix"><h4>Catalogue vehicle ranges</h4><p>Model production years and fuel options, not verified part-specific compatibility. Exact engine and variant require dealer evidence.</p><table><thead><tr><th>Vehicle</th><th>Model years</th><th>Fuel options</th></tr></thead><tbody>${modelRows.map(m=>`<tr><td>${esc(m.make+" "+m.model)}</td><td>${esc(m.years)}</td><td>${esc(m.fuels)}</td></tr>`).join("")}</tbody></table></div>` : ""}
   </div>`;
 }
 function pdReviews(p, revs, bars) {
@@ -585,7 +587,7 @@ function pdEvidence(p, of) {
   ];
   return `<div class="pd-evidence rv" style="--d:180ms">
     <h3>🔒 ${t("evidence")}</h3>
-    <p class="pe-sub">${t("tr_insp_d")}</p>
-    <div class="pe-grid">${items.map(([k, note]) => `<div class="pe-item"><b>${t(k)}</b><span>${note}</span><i class="pe-check">✓</i></div>`).join("")}</div>
+    <p class="pe-sub">Evidence checklist for dealer confirmation. The sample catalogue does not provide authenticated inspection documents.</p>
+    <div class="pe-grid">${items.map(([k, note]) => `<div class="pe-item"><b>${t(k)}</b><span>${note}</span><small>Required</small></div>`).join("")}</div>
   </div>`;
 }

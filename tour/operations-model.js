@@ -10,7 +10,7 @@ const FixitOperations = (function operationsModel(){
   };
   const metrics=(o,now)=>{if(!o)return {dispatch:0,overdue:0,returns:0,payout:0};
     const awaiting=o.paid?["a","b"].filter(d=>o.ship[d].status==="awaiting"):[]; 
-    return {dispatch:awaiting.length,overdue:awaiting.filter(()=>now-o.paidAt>=86400000).length,returns:o.returnStatus==="requested"?1:0,payout:o.returnStatus==="refunded"&&!o.payout?earnings(o,"a")+earnings(o,"b"):0};
+    return {dispatch:awaiting.length,overdue:awaiting.filter(()=>now-o.paidAt>=86400000).length,returns:o.returnStatus==="requested"?1:0,payout:o.ship.a.status==="delivered"&&o.ship.b.status==="delivered"&&o.returnStatus==="refunded"&&!o.payout?earnings(o,"a")+earnings(o,"b"):0};
   };
   function transition(state,role,action,data={},now=Date.now()){
     need(roles.includes(role),"Unknown role");
